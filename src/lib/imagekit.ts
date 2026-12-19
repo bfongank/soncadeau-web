@@ -44,7 +44,10 @@ const getUploadAuth = async () => {
   const isJson = (response.headers.get('content-type') || '').includes('application/json');
   if (!response.ok || !isJson) {
     const detail = isJson ? (await response.json()).error : '';
-    throw new Error(detail || "Le service d'envoi de fichiers n'est pas disponible (fonction imagekit-auth).");
+    throw new Error(
+      detail ||
+        "Le service d'envoi de fichiers ne répond pas (fonction imagekit-auth). En local, relancez « npm run dev » ; en ligne, vérifiez que la fonction Netlify est déployée.",
+    );
   }
   return (await response.json()) as { token: string; expire: number; signature: string };
 };

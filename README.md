@@ -22,8 +22,9 @@ npm run dev
 
 Le site est servi sur http://localhost:3000. `npm run build` produit le dossier `build/`.
 
-L'envoi de fichiers passe par la fonction Netlify : en local, lancez le site avec
-`netlify dev` (Netlify CLI) pour qu'elle soit disponible.
+L'envoi de fichiers passe par la fonction `imagekit-auth`. En local, `npm run dev` la sert
+directement : il suffit que `IMAGEKIT_PRIVATE_KEY` soit dans `.env.local` (relancez le
+serveur après toute modification de ce fichier).
 
 ## Configuration (variables d'environnement)
 
