@@ -1,112 +1,78 @@
-import { motion } from 'framer-motion';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ChevronDownIcon } from '@heroicons/react/24/outline';
 
-const FAQ = () => {
-  const [activeIndex, setActiveIndex] = useState(null);
+const FAQ_ITEMS = [
+  {
+    question: 'Comment passer une commande ?',
+    answer:
+      'Parcourez le catalogue, ajoutez les produits à votre panier puis validez la commande en indiquant le destinataire, la date et le lieu de livraison.',
+  },
+  {
+    question: 'Quels modes de paiement acceptez-vous ?',
+    answer:
+      'Ils dépendent du pays depuis lequel vous payez : MTN Mobile Money, Orange Money, carte bancaire ou paiement à la livraison au Cameroun ; carte bancaire, PayPal ou virement SEPA depuis l’Europe ; carte bancaire ou PayPal depuis le reste du monde. Les modes disponibles vous sont proposés au moment de valider la commande.',
+  },
+  {
+    question: 'Dans quelle devise sont affichés les prix ?',
+    answer:
+      'Les prix sont fixés en francs CFA. Selon votre pays, ils sont aussi affichés convertis dans votre devise, à titre indicatif.',
+  },
+  {
+    question: 'Puis-je faire livrer un cadeau à un proche dans un autre pays ?',
+    answer:
+      'Oui : choisissez le pays de livraison dans le catalogue. Vous pouvez commander et payer depuis l’étranger, nos agents remettent le cadeau à votre proche.',
+  },
+  {
+    question: 'Puis-je personnaliser un cadeau ?',
+    answer:
+      'Certains produits acceptent un texte, une photo, une taille ou une date : les options apparaissent sur la fiche du produit.',
+  },
+  {
+    question: 'Comment suivre ma commande ?',
+    answer:
+      'Dans « Commandes », vous retrouvez le statut de chaque commande et de son paiement. Tant que la commande est en traitement, vous pouvez encore modifier la date de livraison.',
+  },
+];
 
-  const faqItems = [
-    {
-      question: "How do I place an order?",
-      answer: "You can place an order through our website by browsing products, adding them to your cart, and proceeding to checkout."
-    },
-    {
-      question: "What payment methods do you accept?",
-      answer: "We accept all major credit cards, PayPal, and bank transfers."
-    },
-    {
-      question: "How long does shipping take?",
-      answer: "Standard shipping takes 3-5 business days. Express shipping is available for faster delivery."
-    },
-    {
-      question: "Can I return or exchange a product?",
-      answer: "Yes, we offer a 30-day return policy. Items must be in original condition with tags attached."
-    },
-    {
-      question: "Do you ship internationally?",
-      answer: "Yes, we ship to most countries worldwide. Additional customs fees may apply."
-    }
-  ];
-
-  const toggleFAQ = (index: any) => {
-    setActiveIndex(activeIndex === index ? null : index);
-  };
+const FAQPage = () => {
+  const [activeIndex, setActiveIndex] = useState<number | null>(0);
 
   return (
-    <motion.div
-      className="max-w-4xl mx-auto px-4 py-12"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.3 }}
-    >
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="text-center mb-12"
-      >
-        <h1 className="text-4xl font-bold mb-4">Frequently Asked Questions</h1>
-        <p className="text-gray-600">Find answers to common questions about our products and services.</p>
-      </motion.div>
+    <div className="container max-w-3xl py-12">
+      <div className="mb-10 text-center">
+        <h1 className="page-title mb-3">Questions fréquentes</h1>
+        <p className="text-gray-600">Les réponses aux questions que l'on nous pose le plus souvent.</p>
+      </div>
 
-      <motion.div className="space-y-4">
-        {faqItems.map((item, index) => (
-          <motion.div
-            key={index}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
-            className="border rounded-lg overflow-hidden"
-          >
-            <motion.button
-              className="w-full flex justify-between items-center p-6 text-left bg-gray-50 hover:bg-gray-100"
-              onClick={() => toggleFAQ(index)}
-              whileHover={{ backgroundColor: "rgba(243, 244, 246, 1)" }}
-            >
-              <h3 className="font-medium text-lg">{item.question}</h3>
-              <motion.span
-                animate={{ rotate: activeIndex === index ? 180 : 0 }}
-                transition={{ duration: 0.3 }}
+      <div className="space-y-3">
+        {FAQ_ITEMS.map((item, index) => {
+          const open = activeIndex === index;
+          return (
+            <div key={item.question} className="card overflow-hidden">
+              <button
+                type="button"
+                className="flex w-full items-center justify-between gap-4 p-5 text-left hover:bg-gray-50"
+                onClick={() => setActiveIndex(open ? null : index)}
+                aria-expanded={open}
               >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </motion.span>
-            </motion.button>
+                <span className="font-semibold">{item.question}</span>
+                <ChevronDownIcon className={`h-5 w-5 shrink-0 text-gray-500 transition-transform ${open ? 'rotate-180' : ''}`} />
+              </button>
+              {open && <p className="px-5 pb-5 text-gray-600">{item.answer}</p>}
+            </div>
+          );
+        })}
+      </div>
 
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{
-                height: activeIndex === index ? "auto" : 0,
-                opacity: activeIndex === index ? 1 : 0
-              }}
-              transition={{ duration: 0.3 }}
-              className="overflow-hidden"
-            >
-              <div className="p-6 pt-0">
-                <p className="text-gray-600">{item.answer}</p>
-              </div>
-            </motion.div>
-          </motion.div>
-        ))}
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.6 }}
-        className="mt-12 text-center"
-      >
-        <h3 className="text-xl font-medium mb-4">Still have questions?</h3>
-        <motion.button
-          className="bg-primary text-white px-6 py-3 rounded-lg font-medium"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          Contact Us
-        </motion.button>
-      </motion.div>
-    </motion.div>
+      <div className="mt-12 text-center">
+        <h2 className="mb-4 text-lg font-semibold">Vous ne trouvez pas votre réponse ?</h2>
+        <Link to="/contact" className="btn btn-primary">
+          Contactez-nous
+        </Link>
+      </div>
+    </div>
   );
 };
 
-export default FAQ;
+export default FAQPage;

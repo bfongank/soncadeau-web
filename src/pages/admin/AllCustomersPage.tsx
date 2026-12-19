@@ -1,291 +1,254 @@
-import { useState, useEffect } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { onValue, ref, remove, update } from 'firebase/database';
+import { EnvelopeIcon, MagnifyingGlassIcon, PhoneIcon, TrashIcon } from '@heroicons/react/24/outline';
+import Spinner from '../../components/Spinner';
+import { countryLabel } from '../../config/countries';
+import { useUser } from '../../contexts/UserContext';
 import { database } from '../../firebase/firebaseConfig';
-import { ref, onValue, remove } from 'firebase/database';
-import { motion, AnimatePresence } from 'framer-motion';
-import { PencilIcon, TrashIcon, EnvelopeIcon, PhoneIcon, MapPinIcon, UserIcon } from '@heroicons/react/24/outline';
+import { formatDate, formatXAF } from '../../lib/format';
+import { getLineItems, normalizeStatus, orderRecipient, statusColor, toList } from '../../lib/orders';
 
 const AllCustomersPage = () => {
+  const { currentUser } = useUser();
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [expandedUser, setExpandedUser] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [error, setError] = useState('');
 
-  useEffect(() => {
-    const usersRef = ref(database, 'users');
-    const unsubscribe = onValue(usersRef, (snapshot) => {
-      const data = snapshot.val();
-      if (data) {
-        const usersArray = Object.entries(data).map(([key, value]) => {
-          const userValue = value as {
-            orders?: Record<string, unknown>;
-            "wished products"?: {
-              "number of wished products"?: number;
-            };
-            // Add other known properties here
-            name?: string;
-            surname?: string;
-            email?: string;
-            mobileNumber?: string;
-            country?: string;
-            // ... other properties from your user data structure
-          };
-
+  useEffect(
+    () =>
+      onValue(ref(database, 'users'), (snapshot) => {
+        const list = toList(snapshot.val()).map((user: any) => {
+          const orders = toList(user.orders).sort((a: any, b: any) =>
+            String(b.order_date || '').localeCompare(String(a.order_date || '')),
+          );
           return {
-            id: key,
-            ...userValue,
-            // Extract orders count
-            ordersCount: userValue.orders ? Object.keys(userValue.orders).filter(k => k !== "number of orders").length : 0,
-            // Extract wished products count
-            wishedProductsCount: userValue["wished products"] ? userValue["wished products"]["number of wished products"] || 0 : 0
+            ...user,
+            town: user.town || user.city || '',
+            mobileNumber: user.mobileNumber || user.phone || '',
+            orderList: orders,
+            wishedCount: getLineItems(user['wished products']).length,
           };
         });
-        setUsers(usersArray);
-      }
-      setLoading(false);
-    });
+        list.sort((a, b) => `${a.name || ''} ${a.surname || ''}`.localeCompare(`${b.name || ''} ${b.surname || ''}`));
+        setUsers(list);
+        setLoading(false);
+      }),
+    [],
+  );
 
-    return () => unsubscribe();
-}, []);
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return users;
+    return users.filter((user) =>
+      [user.name, user.surname, user.email, user.mobileNumber, user.country].join(' ').toLowerCase().includes(query),
+    );
+  }, [users, search]);
 
-  const handleDeleteUser = async (userId: string) => {
-    if (window.confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?')) {
-      try {
-        const userRef = ref(database, `users/${userId}`);
-        await remove(userRef);
-      } catch (error) {
-        console.error('Erreur lors de la suppression de l\'utilisateur:', error);
-      }
+  const changeRole = async (user: any, role: string) => {
+    const fullName = `${user.name || ''} ${user.surname || ''}`.trim() || user.email;
+    const question =
+      role === 'admin'
+        ? `Donner les droits d'administration à ${fullName} ?`
+        : `Retirer les droits d'administration de ${fullName} ?`;
+    if (!window.confirm(question)) return;
+    setError('');
+    try {
+      await update(ref(database, `users/${user.id}`), { role });
+    } catch (err) {
+      console.error('Erreur lors du changement de rôle :', err);
+      setError("Le rôle n'a pas pu être modifié.");
     }
   };
 
-  const toggleUserExpansion = (userId: string) => {
-    setExpandedUser(expandedUser === userId ? null : userId);
-  };
-
-  const formatCurrency = (amount: number, currency: string = 'FCFA') => {
-    return new Intl.NumberFormat('fr-FR', {
-      style: 'currency',
-      currency: currency
-    }).format(amount);
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: (i: number) => ({
-      opacity: 1,
-      y: 0,
-      transition: {
-        delay: i * 0.05,
-        duration: 0.3
-      }
-    })
-  };
-
-  const expandVariants = {
-    hidden: { opacity: 0, height: 0 },
-    visible: { 
-      opacity: 1, 
-      height: 'auto',
-      transition: {
-        duration: 0.3
-      }
-    },
-    exit: { 
-      opacity: 0, 
-      height: 0,
-      transition: {
-        duration: 0.3
-      }
+  const deleteUser = async (user: any) => {
+    const fullName = `${user.name || ''} ${user.surname || ''}`.trim() || user.email;
+    if (
+      !window.confirm(
+        `Supprimer la fiche de ${fullName} ?\n\nSon profil, son panier et son historique sont effacés de la base. Son identifiant de connexion reste à supprimer dans la console Firebase.`,
+      )
+    ) {
+      return;
+    }
+    setError('');
+    try {
+      await remove(ref(database, `users/${user.id}`));
+    } catch (err) {
+      console.error("Erreur lors de la suppression de l'utilisateur :", err);
+      setError("La fiche n'a pas pu être supprimée.");
     }
   };
+
+  if (loading) return <Spinner />;
 
   return (
-    <div className="p-6">
-      <motion.h1 
-        className="text-2xl font-bold mb-6"
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-      >
-        Gestion des Clients
-      </motion.h1>
+    <div>
+      <div className="relative mb-4 max-w-md">
+        <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+        <input
+          type="search"
+          className="field pl-10"
+          placeholder="Nom, e-mail, téléphone, pays…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          aria-label="Rechercher un client"
+        />
+      </div>
 
-      {loading ? (
-        <div className="flex justify-center items-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
-        </div>
-      ) : (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5 }}
-          className="bg-white rounded-lg shadow overflow-hidden"
-        >
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Client</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Coordonnées</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Commandes</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Liste de souhaits</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                <AnimatePresence>
-                  {users.map((user, i) => (
-                    <motion.tr
-                      key={user.id}
-                      custom={i}
-                      initial="hidden"
-                      animate="visible"
-                      variants={itemVariants}
-                      className="hover:bg-gray-50"
-                    >
-                      <td className="px-6 py-4">
-                        <div className="flex items-center">
-                          <div className="flex-shrink-0 h-10 w-10 bg-primary rounded-full flex items-center justify-center text-white">
-                            <UserIcon className="h-6 w-6" />
-                          </div>
-                          <div className="ml-4">
-                            <div className="font-medium text-gray-900">{user.name} {user.surname}</div>
-                            <div className="text-sm text-gray-500">{user.country}</div>
+      {error && <p className="alert alert-error mb-4">{error}</p>}
+      <p className="mb-3 text-sm text-gray-500">
+        {filtered.length} client{filtered.length > 1 ? 's' : ''}
+      </p>
+
+      <div className="card overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Client</th>
+                <th>Coordonnées</th>
+                <th>Commandes</th>
+                <th>Souhaits</th>
+                <th>Rôle</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((user) => {
+                const isSelf = user.id === currentUser?.uid;
+                const expanded = expandedUser === user.id;
+                const initials = `${(user.name || '?').charAt(0)}${(user.surname || '').charAt(0)}`.toUpperCase();
+                return (
+                  <Fragment key={user.id}>
+                    <tr className="hover:bg-gray-50">
+                      <td>
+                        <div className="flex items-center gap-3">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pink-100 text-sm font-semibold text-primary">
+                            {initials}
+                          </span>
+                          <div>
+                            <div className="font-medium text-gray-900">
+                              {`${user.name || ''} ${user.surname || ''}`.trim() || 'Sans nom'}
+                              {isSelf && <span className="ml-2 text-xs font-normal text-gray-400">(vous)</span>}
+                            </div>
+                            <div className="text-xs text-gray-500">
+                              {[user.town, countryLabel(user.country)].filter(Boolean).join(', ') || '—'}
+                            </div>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4">
-                        <div className="text-sm text-gray-900 flex items-center">
-                          <EnvelopeIcon className="h-4 w-4 mr-1" />
-                          {user.email}
-                        </div>
-                        <div className="text-sm text-gray-500 flex items-center mt-1">
-                          <PhoneIcon className="h-4 w-4 mr-1" />
-                          {user.mobileNumber}
-                        </div>
+                      <td>
+                        {user.email && (
+                          <a href={`mailto:${user.email}`} className="flex items-center gap-1.5 text-gray-700 hover:text-primary">
+                            <EnvelopeIcon className="h-4 w-4 shrink-0" />
+                            {user.email}
+                          </a>
+                        )}
+                        {user.mobileNumber && (
+                          <a href={`tel:${user.mobileNumber}`} className="mt-1 flex items-center gap-1.5 text-gray-500 hover:text-primary">
+                            <PhoneIcon className="h-4 w-4 shrink-0" />
+                            {user.mobileNumber}
+                          </a>
+                        )}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm text-gray-900">{user.ordersCount} commande(s)</div>
-                        {user.ordersCount > 0 && (
-                          <button 
-                            onClick={() => toggleUserExpansion(user.id)}
-                            className="text-xs text-primary hover:underline mt-1"
+                      <td className="whitespace-nowrap">
+                        {user.orderList.length}
+                        {user.orderList.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setExpandedUser(expanded ? null : user.id)}
+                            className="ml-2 text-xs font-medium text-primary hover:underline"
+                            aria-expanded={expanded}
                           >
-                            {expandedUser === user.id ? 'Masquer les détails' : 'Voir les détails'}
+                            {expanded ? 'Masquer' : 'Voir'}
                           </button>
                         )}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm text-gray-900">{user.wishedProductsCount} produit(s)</div>
+                      <td>{user.wishedCount}</td>
+                      <td>
+                        <select
+                          className="field w-auto py-1"
+                          value={user.role === 'admin' ? 'admin' : 'client'}
+                          onChange={(e) => changeRole(user, e.target.value)}
+                          disabled={isSelf}
+                          title={isSelf ? 'Vous ne pouvez pas modifier votre propre rôle' : undefined}
+                          aria-label={`Rôle de ${user.name || user.email}`}
+                        >
+                          <option value="client">Client</option>
+                          <option value="admin">Admin</option>
+                        </select>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                        <motion.button
-                          className="text-indigo-600 hover:text-indigo-900 flex items-center"
-                          whileHover={{ scale: 1.1 }}
-                          whileTap={{ scale: 0.9 }}
+                      <td>
+                        <button
+                          type="button"
+                          onClick={() => deleteUser(user)}
+                          disabled={isSelf}
+                          className="rounded p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-30"
+                          title={isSelf ? 'Vous ne pouvez pas supprimer votre propre fiche' : 'Supprimer la fiche'}
+                          aria-label={`Supprimer la fiche de ${user.name || user.email}`}
                         >
-                          <PencilIcon className="h-5 w-5 mr-1" />
-                          <span className="hidden md:inline">Modifier</span>
-                        </motion.button>
-                        <motion.button
-                          onClick={() => handleDeleteUser(user.id)}
-                          className="text-red-600 hover:text-red-900 flex items-center"
-                          whileHover={{ scale: 1.1 }}
-                          whileTap={{ scale: 0.9 }}
-                        >
-                          <TrashIcon className="h-5 w-5 mr-1" />
-                          <span className="hidden md:inline">Supprimer</span>
-                        </motion.button>
+                          <TrashIcon className="h-5 w-5" />
+                        </button>
                       </td>
-                    </motion.tr>
-                  ))}
-                </AnimatePresence>
-              </tbody>
-            </table>
-          </div>
+                    </tr>
 
-          {/* Expanded order details */}
-          <AnimatePresence>
-            {expandedUser && (
-              <motion.div
-                variants={expandVariants}
-                initial="hidden"
-                animate="visible"
-                exit="exit"
-                className="bg-gray-50 p-6"
-              >
-                <h3 className="text-lg font-medium mb-4">Détails des Commandes</h3>
-                {users.find(u => u.id === expandedUser)?.orders && (
-                  <div className="space-y-6">
-                    {Object.entries(users.find(u => u.id === expandedUser).orders)
-                      .filter(([key]) => key !== "number of orders")
-                      .map(([orderId, order]: [string, any]) => (
-                        <motion.div 
-                          key={orderId}
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          transition={{ duration: 0.3 }}
-                          className="bg-white p-4 rounded-lg shadow"
-                        >
-                          <div className="flex justify-between items-start">
-                            <div>
-                              <h4 className="font-medium">Commande #{orderId}</h4>
-                              <p className="text-sm text-gray-500">
-                                Date: {order.delivery_date || 'Non spécifiée'}
-                              </p>
-                            </div>
-                            <div className="text-right">
-                              <p className="font-medium">{formatCurrency(order.total)}</p>
-                              <p className="text-sm text-gray-500">
-                                {order.order} produit(s)
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                              <h5 className="text-sm font-medium text-gray-700 mb-2 flex items-center">
-                                <MapPinIcon className="h-4 w-4 mr-1" />
-                                Livraison
-                              </h5>
-                              <div className="text-sm">
-                                <p>{order.delivery_name}</p>
-                                <p>{order.delivery_street}</p>
-                                <p>{order.delivery_zip_Town}</p>
-                                <p>{order.delivery_country}</p>
-                                <p className="mt-1">Type: {order.delivery_type}</p>
-                              </div>
-                            </div>
-
-                            <div>
-                              <h5 className="text-sm font-medium text-gray-700 mb-2">Produits</h5>
-                              <div className="space-y-2">
-                                {Object.entries(order)
-                                  .filter(([key]) => !isNaN(Number(key)))
-                                  .map(([productId, product]: [string, any]) => (
-                                    <div key={productId} className="flex items-center space-x-3">
-                                      <img 
-                                        src={product.image} 
-                                        alt={product.name} 
-                                        className="h-10 w-10 rounded object-cover"
-                                      />
-                                      <div>
-                                        <p className="text-sm font-medium">{product.name}</p>
-                                        <p className="text-xs text-gray-500">{formatCurrency(product.price)}</p>
-                                      </div>
+                    {expanded && (
+                      <tr>
+                        <td colSpan={6} className="bg-gray-50">
+                          <ul className="grid gap-3 py-2 md:grid-cols-2">
+                            {user.orderList.map((order: any) => {
+                              const items = getLineItems(order);
+                              return (
+                                <li key={order.id} className="rounded-lg border border-gray-200 bg-white p-4">
+                                  <div className="flex items-start justify-between gap-3">
+                                    <div>
+                                      <p className="font-medium">Commande n° {order.orderNumber ?? order.id}</p>
+                                      <p className="text-xs text-gray-500">{formatDate(order.order_date)}</p>
                                     </div>
-                                  ))}
-                              </div>
-                            </div>
-                          </div>
-                        </motion.div>
-                      ))}
-                  </div>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.div>
-      )}
+                                    <div className="text-right">
+                                      <p className="font-semibold">{formatXAF(order.total)}</p>
+                                      <span className={`badge ${statusColor(order.status)}`}>
+                                        {normalizeStatus(order.status)}
+                                      </span>
+                                    </div>
+                                  </div>
+                                  <p className="mt-2 text-xs text-gray-600">
+                                    Pour {orderRecipient(order) || '—'}
+                                    {order.delivery_country && ` · ${countryLabel(order.delivery_country)}`}
+                                    {order.delivery_date && ` · ${formatDate(order.delivery_date)}`}
+                                  </p>
+                                  <p className="mt-1 text-xs text-gray-500">
+                                    {items.map((item) => `${item.name} × ${item.quantity}`).join(', ') || 'Aucun article'}
+                                  </p>
+                                  <Link
+                                    to={`/admin/orders/${order.id}`}
+                                    className="mt-2 inline-block text-xs font-medium text-primary hover:underline"
+                                  >
+                                    Ouvrir la commande →
+                                  </Link>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="py-8 text-center text-gray-500">
+                    Aucun client ne correspond.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 };

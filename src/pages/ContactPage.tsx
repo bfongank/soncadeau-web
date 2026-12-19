@@ -1,120 +1,86 @@
-import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { EnvelopeIcon } from '@heroicons/react/24/outline';
+import { FacebookIcon, InstagramIcon, WhatsAppIcon } from '../components/icons';
+import { SITE, WHATSAPP_AGENTS } from '../config/site';
 
-const Contact = () => {
-  const formVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.6,
-        ease: "easeOut"
-      }
-    }
+const ContactPage = () => {
+  const [name, setName] = useState('');
+  const [message, setMessage] = useState('');
+
+  const channels = [
+    ...WHATSAPP_AGENTS.map((agent) => ({
+      key: agent.id,
+      icon: WhatsAppIcon,
+      title: `WhatsApp — ${agent.name}`,
+      text: agent.description,
+      href: `https://wa.me/${agent.number}`,
+    })),
+    ...(SITE.contactEmail
+      ? [{ key: 'email', icon: EnvelopeIcon, title: 'E-mail', text: SITE.contactEmail, href: `mailto:${SITE.contactEmail}` }]
+      : []),
+    { key: 'facebook', icon: FacebookIcon, title: 'Facebook', text: 'Écrivez-nous sur notre page', href: SITE.facebook },
+    { key: 'instagram', icon: InstagramIcon, title: 'Instagram', text: 'Suivez nos réalisations', href: SITE.instagram },
+  ];
+
+  // Le formulaire prépare un e-mail dans la messagerie du visiteur.
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const subject = encodeURIComponent(`Message de ${name.trim()} — Son Cadeau`);
+    const body = encodeURIComponent(message.trim());
+    window.location.href = `mailto:${SITE.contactEmail}?subject=${subject}&body=${body}`;
   };
 
   return (
-    <motion.div
-      className="max-w-4xl mx-auto px-4 py-12"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.3 }}
-    >
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-        className="text-center mb-12"
-      >
-        <h1 className="text-4xl font-bold mb-4">Get In Touch</h1>
-        <p className="text-gray-600 max-w-2xl mx-auto">
-          Have questions or feedback? We'd love to hear from you!
+    <div className="container max-w-4xl py-12">
+      <div className="mb-10 text-center">
+        <h1 className="page-title mb-3">Contactez-nous</h1>
+        <p className="mx-auto max-w-2xl text-gray-600">
+          Une question, une demande particulière ou un retour sur votre commande ? Nous sommes à votre écoute.
         </p>
-      </motion.div>
-
-      <div className="grid md:grid-cols-2 gap-12">
-        <motion.div
-          variants={formVariants}
-          initial="hidden"
-          animate="visible"
-          className="bg-white p-8 rounded-lg shadow-md"
-        >
-          <h2 className="text-2xl font-semibold mb-6">Send Us a Message</h2>
-          <form className="space-y-4">
-            <motion.div whileHover={{ scale: 1.01 }}>
-              <input
-                type="text"
-                placeholder="Your Name"
-                className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-              />
-            </motion.div>
-            <motion.div whileHover={{ scale: 1.01 }}>
-              <input
-                type="email"
-                placeholder="Your Email"
-                className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-              />
-            </motion.div>
-            <motion.div whileHover={{ scale: 1.01 }}>
-              <textarea
-                placeholder="Your Message"
-                className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-              ></textarea>
-            </motion.div>
-            <motion.button
-              type="submit"
-              className="w-full bg-primary text-white py-3 rounded-lg font-medium"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              Send Message
-            </motion.button>
-          </form>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4 }}
-          className="space-y-6"
-        >
-          <motion.div 
-            className="p-6 bg-gray-50 rounded-lg"
-            whileHover={{ x: 5 }}
-          >
-            <h3 className="text-xl font-semibold mb-2">Contact Information</h3>
-            <p className="text-gray-600">123 Business Street, City, Country</p>
-          </motion.div>
-
-          <motion.div 
-            className="p-6 bg-gray-50 rounded-lg"
-            whileHover={{ x: 5 }}
-          >
-            <h3 className="text-xl font-semibold mb-2">Email Us</h3>
-            <p className="text-gray-600">contact@example.com</p>
-          </motion.div>
-
-          <motion.div 
-            className="p-6 bg-gray-50 rounded-lg"
-            whileHover={{ x: 5 }}
-          >
-            <h3 className="text-xl font-semibold mb-2">Call Us</h3>
-            <p className="text-gray-600">+1 (123) 456-7890</p>
-          </motion.div>
-
-          <motion.div 
-            className="p-6 bg-gray-50 rounded-lg"
-            whileHover={{ x: 5 }}
-          >
-            <h3 className="text-xl font-semibold mb-2">Business Hours</h3>
-            <p className="text-gray-600">Monday - Friday: 9am - 5pm</p>
-            <p className="text-gray-600">Saturday: 10am - 2pm</p>
-          </motion.div>
-        </motion.div>
       </div>
-    </motion.div>
+
+      <div className={`grid gap-8 ${SITE.contactEmail ? 'md:grid-cols-2' : ''}`}>
+        {SITE.contactEmail && (
+          <form onSubmit={handleSubmit} className="card space-y-4 p-6">
+            <h2 className="text-lg font-bold">Envoyez-nous un message</h2>
+            <div>
+              <label htmlFor="contact-name" className="field-label">Votre nom</label>
+              <input id="contact-name" type="text" className="field" value={name} onChange={(e) => setName(e.target.value)} required />
+            </div>
+            <div>
+              <label htmlFor="contact-message" className="field-label">Votre message</label>
+              <textarea id="contact-message" rows={6} className="field" value={message} onChange={(e) => setMessage(e.target.value)} required />
+            </div>
+            <button type="submit" className="btn btn-primary w-full">
+              Écrire l'e-mail
+            </button>
+            <p className="text-xs text-gray-500">Votre messagerie s'ouvre avec le message prêt à être envoyé.</p>
+          </form>
+        )}
+
+        <ul className={`grid gap-4 ${SITE.contactEmail ? '' : 'sm:grid-cols-2'}`}>
+          {channels.map(({ key, icon: Icon, title, text, href }) => (
+            <li key={key}>
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="card flex items-center gap-4 p-5 transition-shadow hover:shadow-md"
+              >
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-pink-100 text-primary">
+                  <Icon className="h-6 w-6" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-semibold text-gray-900">{title}</span>
+                  <span className="block truncate text-sm text-gray-600">{text}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 };
 
-export default Contact;
+export default ContactPage;

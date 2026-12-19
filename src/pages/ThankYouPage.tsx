@@ -1,71 +1,46 @@
-import { useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { CheckCircleIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import { CheckCircleIcon } from '@heroicons/react/24/outline';
+import PaymentInstructions from '../components/PaymentInstructions';
+import { paymentMethodLabel } from '../config/payments';
+import { formatXAF } from '../lib/format';
 
 const ThankYouPage = () => {
   const { state } = useLocation();
-  const navigate = useNavigate();
 
-  useEffect(() => {
-    if (!state?.orderNumber) {
-      navigate('/');
-    }
-  }, [state, navigate]);
-
-  if (!state?.orderNumber) {
-    return null;
-  }
+  if (!state?.orderNumber) return <Navigate to="/" replace />;
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-      className="min-h-screen flex items-center justify-center bg-gray-50"
-    >
-      <motion.div
-        initial={{ y: 20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.2 }}
-        className="bg-white p-8 rounded-lg shadow-xl max-w-md w-full text-center"
-      >
-        <motion.div
-          initial={{ scale: 0.8 }}
-          animate={{ scale: 1 }}
-          transition={{ type: 'spring', stiffness: 300 }}
-          className="flex justify-center mb-6"
-        >
-          <CheckCircleIcon className="h-16 w-16 text-green-500" />
-        </motion.div>
-
-        <h1 className="text-3xl font-bold mb-4">Thank You for Your Order!</h1>
-        <p className="text-gray-600 mb-6">
-          Your order #{state.orderNumber} has been placed successfully. We've sent a confirmation to your email.
+    <div className="container flex justify-center py-12">
+      <div className="card w-full max-w-lg p-8 text-center">
+        <CheckCircleIcon className="mx-auto mb-4 h-16 w-16 text-green-500" />
+        <h1 className="mb-3 text-2xl font-bold sm:text-3xl">Merci pour votre commande !</h1>
+        <p className="mb-6 text-gray-600">
+          Votre commande n° <strong>{state.orderNumber}</strong> a bien été enregistrée.
         </p>
 
-        <div className="space-y-4">
-          <motion.button
-            onClick={() => navigate('/orders')}
-            className="btn btn-primary w-full"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            View Order Details
-          </motion.button>
+        <dl className="mb-6 space-y-2 rounded-lg bg-gray-50 p-4 text-left text-sm">
+          <div className="flex justify-between gap-4">
+            <dt className="text-gray-600">Total</dt>
+            <dd className="font-semibold">{formatXAF(state.total)}</dd>
+          </div>
+          <div className="flex justify-between gap-4">
+            <dt className="text-gray-600">Mode de paiement</dt>
+            <dd className="font-semibold">{paymentMethodLabel(state.paymentMethod)}</dd>
+          </div>
+        </dl>
 
-          <motion.button
-            onClick={() => navigate('/products')}
-            className="btn btn-ghost w-full flex items-center justify-center"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            <ArrowLeftIcon className="h-5 w-5 mr-2" />
-            Continue Shopping
-          </motion.button>
+        <PaymentInstructions methodId={state.paymentMethod} total={state.total} orderNumber={state.orderNumber} />
+
+        <div className="mt-6 space-y-3">
+          <Link to={state.orderId ? `/orders/${state.orderId}` : '/orders'} className="btn btn-primary w-full">
+            Voir ma commande
+          </Link>
+          <Link to="/products" className="btn btn-ghost w-full">
+            Continuer mes achats
+          </Link>
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 };
 

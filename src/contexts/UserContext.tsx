@@ -1,10 +1,9 @@
-// src/contexts/UserContext.tsx
 import { createContext, useContext, useEffect, useState } from 'react';
-import { auth, database } from '../firebase/firebaseConfig';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { ref, onValue } from 'firebase/database';
+import { onValue, ref } from 'firebase/database';
+import { auth, database } from '../firebase/firebaseConfig';
 
-interface UserData {
+export interface UserData {
   name: string;
   surname: string;
   email: string;
@@ -20,14 +19,36 @@ interface UserData {
 interface UserContextType {
   currentUser: User | null;
   userData: UserData | null;
+  isAdmin: boolean;
   loading: boolean;
 }
 
 const UserContext = createContext<UserContextType>({
   currentUser: null,
   userData: null,
+  isAdmin: false,
   loading: true,
 });
+
+/**
+ * Les anciens comptes créés depuis le site utilisaient `city` et `phone` ;
+ * le reste de l'application lit `town` et `mobileNumber`.
+ */
+const normalizeUserData = (data: Record<string, any> | null, user: User): UserData | null => {
+  if (!data) return null;
+  return {
+    name: data.name || '',
+    surname: data.surname || '',
+    email: data.email || user.email || '',
+    birthday: data.birthday || '',
+    country: data.country || '',
+    street: data.street || '',
+    town: data.town || data.city || '',
+    zipCode: data.zipCode || '',
+    mobileNumber: data.mobileNumber || data.phone || '',
+    role: data.role || 'client',
+  };
+};
 
 export function UserProvider({ children }: { children: React.ReactNode }) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -35,26 +56,44 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
+    let unsubscribeProfile: (() => void) | undefined;
+
+    const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
+      unsubscribeProfile?.();
+      unsubscribeProfile = undefined;
       setCurrentUser(user);
-      if (user) {
-        const userRef = ref(database, `users/${user.uid}`);
-        onValue(userRef, (snapshot) => {
-          const data = snapshot.val();
-          setUserData(data);
-          setLoading(false);
-        });
-      } else {
+
+      if (!user) {
         setUserData(null);
         setLoading(false);
+        return;
       }
+
+      setLoading(true);
+      unsubscribeProfile = onValue(
+        ref(database, `users/${user.uid}`),
+        (snapshot) => {
+          setUserData(normalizeUserData(snapshot.val(), user));
+          setLoading(false);
+        },
+        (error) => {
+          console.error('Erreur de lecture du profil :', error);
+          setUserData(null);
+          setLoading(false);
+        },
+      );
     });
 
-    return unsubscribe;
+    return () => {
+      unsubscribeProfile?.();
+      unsubscribeAuth();
+    };
   }, []);
 
+  const isAdmin = Boolean(currentUser && userData?.role === 'admin');
+
   return (
-    <UserContext.Provider value={{ currentUser, userData, loading }}>
+    <UserContext.Provider value={{ currentUser, userData, isAdmin, loading }}>
       {children}
     </UserContext.Provider>
   );

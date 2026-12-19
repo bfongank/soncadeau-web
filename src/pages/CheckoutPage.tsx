@@ -1,530 +1,507 @@
-// src/pages/CheckoutPage.tsx
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  get,
+  limitToLast,
+  onValue,
+  orderByKey,
+  push,
+  query,
+  ref,
+  runTransaction,
+  update,
+} from 'firebase/database';
+import {
+  BanknotesIcon,
+  BuildingLibraryIcon,
+  CreditCardIcon,
+  DevicePhoneMobileIcon,
+  WalletIcon,
+} from '@heroicons/react/24/outline';
+import LoginPrompt from '../components/LoginPrompt';
+import Spinner from '../components/Spinner';
+import { COUNTRIES, countryLabel, resolveCountry } from '../config/countries';
+import { getPaymentMethods, PaymentKind, PaymentMethodId } from '../config/payments';
+import { SITE } from '../config/site';
+import { useCurrency } from '../contexts/CurrencyContext';
 import { useUser } from '../contexts/UserContext';
 import { database } from '../firebase/firebaseConfig';
-import { ref, onValue, update, push, get, remove } from 'firebase/database';
-import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { CurrencyEuroIcon, CreditCardIcon, DevicePhoneMobileIcon } from '@heroicons/react/24/outline';
+import { formatXAF, todayISO } from '../lib/format';
+import { getLineItems, itemsSubtotal, toList } from '../lib/orders';
+
+const KIND_ICONS: Record<PaymentKind, typeof CreditCardIcon> = {
+  mobile_money: DevicePhoneMobileIcon,
+  card: CreditCardIcon,
+  wallet: WalletIcon,
+  transfer: BuildingLibraryIcon,
+  cash: BanknotesIcon,
+};
+
+const DELIVERY_TYPES = ['Agent Son Cadeau', 'Envoi par poste'];
+const FALLBACK_DELIVERY_COUNTRIES = ['Cameroun', 'France', 'Canada', 'États-Unis', 'Allemagne'];
+
+/**
+ * Numéro de la prochaine commande. Le compteur « orders/number of orders » est
+ * incrémenté dans une transaction pour que deux commandes simultanées
+ * n'obtiennent pas le même numéro.
+ */
+const reserveOrderNumber = async (): Promise<number> => {
+  let lastSeen = 0;
+  try {
+    const snapshot = await get(query(ref(database, 'orders'), orderByKey(), limitToLast(3)));
+    snapshot.forEach((child) => {
+      const value = child.val();
+      const number = typeof value === 'object' ? Number(value?.orderNumber) : Number(value);
+      if (Number.isFinite(number)) lastSeen = Math.max(lastSeen, number);
+    });
+  } catch (error) {
+    console.warn('Lecture du dernier numéro de commande impossible :', error);
+  }
+  try {
+    const result = await runTransaction(
+      ref(database, 'orders/number of orders'),
+      (current) => Math.max(Number(current) || 0, lastSeen) + 1,
+    );
+    const number = Number(result.snapshot.val());
+    if (result.committed && Number.isFinite(number)) return number;
+  } catch (error) {
+    console.warn('Compteur de commandes indisponible :', error);
+  }
+  return lastSeen > 0 ? lastSeen + 1 : Number(String(Date.now()).slice(-8));
+};
 
 const CheckoutPage = () => {
-  const { currentUser, userData } = useUser();
-  const [cart, setCart] = useState<any>({});
-  const [loading, setLoading] = useState(true);
-  const [deliveryType, setDeliveryType] = useState('Agent Son Cadeau');
-  const [deliveryDate, setDeliveryDate] = useState('');
-  const [deliveryCountry, setDeliveryCountry] = useState('Cameroon');
-  const [recipientName, setRecipientName] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('card');
-  const [cardDetails, setCardDetails] = useState({
-    number: '',
-    expiry: '',
-    cvv: '',
-    name: ''
-  });
-  const [lastOrderNumber, setLastOrderNumber] = useState<number | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { currentUser, userData, loading: userLoading } = useUser();
+  const { formatPrice, isConverted, country: visitorCountry } = useCurrency();
   const navigate = useNavigate();
+
+  const [cart, setCart] = useState<Record<string, any>>({});
+  const [loading, setLoading] = useState(true);
+  const [deliveryCountries, setDeliveryCountries] = useState<string[]>(FALLBACK_DELIVERY_COUNTRIES);
+
+  const [deliveryType, setDeliveryType] = useState(DELIVERY_TYPES[0]);
+  const [deliveryDate, setDeliveryDate] = useState('');
+  const [deliveryCountry, setDeliveryCountry] = useState('');
+  const [recipientName, setRecipientName] = useState('');
+  const [recipientPhone, setRecipientPhone] = useState('');
+  const [deliveryStreet, setDeliveryStreet] = useState('');
+  const [deliveryTown, setDeliveryTown] = useState('');
+
+  const [payerCountryCode, setPayerCountryCode] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId | ''>('');
+  const [paymentPhone, setPaymentPhone] = useState('');
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!currentUser) return;
-
-    const cartRef = ref(database, `users/${currentUser.uid}/cart`);
-    const unsubscribe = onValue(cartRef, (snapshot) => {
-      const data = snapshot.val();
-      setCart(data || {});
+    return onValue(ref(database, `users/${currentUser.uid}/cart`), (snapshot) => {
+      setCart(snapshot.val() || {});
       setLoading(false);
     });
-
-    const fetchLastOrderNumber = async () => {
-      try {
-        const orderGlobalRef = ref(database, 'orders');
-        const snapshot = await get(orderGlobalRef);
-
-        if (snapshot.exists()) {
-          const orders = snapshot.val();
-          const orderKeys = Object.keys(orders);
-          const lastOrder = orders[orderKeys[orderKeys.length - 1]];
-          setLastOrderNumber(lastOrder?.orderNumber || 0);
-        } else {
-          setLastOrderNumber(0);
-        }
-      } catch (error) {
-        console.error('Erreur lors de la récupération du dernier numéro de commande:', error);
-        setLastOrderNumber(0);
-      }
-    };
-
-    fetchLastOrderNumber();
-    return () => unsubscribe();
   }, [currentUser]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!currentUser || lastOrderNumber === null) return;
+  // Pays de livraison proposés : ceux du catalogue
+  useEffect(
+    () =>
+      onValue(ref(database, 'Country'), (snapshot) => {
+        const list = toList<{ country?: string }>(snapshot.val())
+          .map((entry) => entry.country)
+          .filter((name): name is string => Boolean(name));
+        if (list.length) setDeliveryCountries(list);
+      }),
+    [],
+  );
+
+  const items = useMemo(() => getLineItems(cart), [cart]);
+
+  // Pays de livraison par défaut : celui des produits du panier
+  useEffect(() => {
+    if (deliveryCountry) return;
+    const fromCart = items.find((item) => item.country)?.country;
+    const match = deliveryCountries.find((name) => resolveCountry(name)?.code === resolveCountry(fromCart)?.code);
+    setDeliveryCountry(match || fromCart || deliveryCountries[0] || '');
+  }, [items, deliveryCountries, deliveryCountry]);
+
+  // Pays de paiement par défaut : celui du profil, sinon celui détecté
+  useEffect(() => {
+    if (payerCountryCode || userLoading) return;
+    const detected = resolveCountry(userData?.country) ?? visitorCountry;
+    if (detected) setPayerCountryCode(detected.code);
+  }, [userData, visitorCountry, userLoading, payerCountryCode]);
+
+  useEffect(() => {
+    if (!paymentPhone && userData?.mobileNumber) setPaymentPhone(userData.mobileNumber);
+  }, [userData, paymentPhone]);
+
+  const methods = useMemo(
+    () => (payerCountryCode ? getPaymentMethods(payerCountryCode, deliveryCountry) : []),
+    [payerCountryCode, deliveryCountry],
+  );
+  const selectedMethod = methods.find((method) => method.id === paymentMethod);
+
+  // Le mode choisi doit rester disponible quand le pays change
+  useEffect(() => {
+    if (methods.length && !methods.some((method) => method.id === paymentMethod)) {
+      setPaymentMethod(methods[0].id);
+    }
+  }, [methods, paymentMethod]);
+
+  if (userLoading) return <Spinner />;
+  if (!currentUser) {
+    return <LoginPrompt title="Paiement" message="Veuillez vous connecter pour finaliser votre commande." />;
+  }
+  if (loading) return <Spinner />;
+
+  if (items.length === 0) {
+    return (
+      <div className="container py-16 text-center">
+        <h1 className="page-title mb-3">Paiement</h1>
+        <p className="mb-6 text-gray-600">Votre panier est vide.</p>
+        <Link to="/products" className="btn btn-primary">
+          Parcourir les produits
+        </Link>
+      </div>
+    );
+  }
+
+  const subtotal = itemsSubtotal(items);
+  const total = subtotal + SITE.deliveryFee;
+  const payerCountry = resolveCountry(payerCountryCode);
+  const profileIncomplete = !userData?.name || !userData?.country || !userData?.mobileNumber;
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (isSubmitting) return;
+    setError('');
+
+    if (!selectedMethod || !payerCountryCode) {
+      setError('Choisissez votre pays et un mode de paiement.');
+      return;
+    }
 
     setIsSubmitting(true);
     try {
-      const newOrderNumber = lastOrderNumber + 1;
-      const cartItems = Object.entries(cart)
-        .filter(([key]) => !['number of products', 'total', 'billing_country'].includes(key))
-        .reduce((obj, [key, val]) => ({ ...obj, [key]: val }), {});
+      const orderNumber = await reserveOrderNumber();
 
-      const orderData = {
-        ...cartItems,
-        orderNumber: newOrderNumber,
-        delivery_type: deliveryType,
-        delivery_date: deliveryDate,
-        deliveryFee: '5000',
-        delivery_country: deliveryCountry,
-        billing_country: userData?.country || '',
-        billing_name: `${userData?.name} ${userData?.surname}`,
-        billing_street: userData?.street || '',
-        billing_zip_Town: `${userData?.zipCode} ${userData?.town}`,
-        delivery_name: recipientName,
-        payment_method: paymentMethod,
+      // Les articles gardent la clé qu'ils avaient dans le panier
+      const orderItems = Object.fromEntries(items.map(({ key }) => [key, cart[key]]));
+      const billingName = [userData?.name, userData?.surname].filter(Boolean).join(' ');
+
+      const orderData: Record<string, unknown> = {
+        ...orderItems,
+        orderNumber,
+        userId: currentUser.uid,
+        customer_email: userData?.email || currentUser.email || '',
         status: 'En traitement',
         order_date: new Date().toISOString(),
-        total: calculateTotal(),
-        userId: currentUser.uid
+        total,
+        deliveryFee: String(SITE.deliveryFee),
+        // Livraison
+        delivery_type: deliveryType,
+        delivery_date: deliveryDate,
+        delivery_country: deliveryCountry,
+        delivery_name: recipientName.trim(),
+        recipient: recipientName.trim(),
+        delivery_phone: recipientPhone.trim(),
+        delivery_street: deliveryStreet.trim(),
+        delivery_zip_Town: deliveryTown.trim(),
+        // Facturation
+        billing_name: billingName,
+        billing_country: userData?.country || payerCountry?.value || '',
+        billing_street: userData?.street || '',
+        billing_zip_Town: [userData?.zipCode, userData?.town].filter(Boolean).join(' '),
+        billing_phone: userData?.mobileNumber || '',
+        // Paiement
+        payment_method: selectedMethod.id,
+        payment_country: payerCountry?.value || 'Autre',
+        payment_status: 'En attente',
+        ...(selectedMethod.needsPayerPhone ? { payment_phone: paymentPhone.trim() } : {}),
       };
 
-      // Ajouter aux commandes de l'utilisateur
-      const userOrderRef = ref(database, `users/${currentUser.uid}/orders`);
-      const newUserOrderRef = push(userOrderRef);
-      await update(newUserOrderRef, orderData);
-
-      // Ajouter aux commandes globales
-      const globalOrderRef = ref(database, 'orders');
-      const newGlobalOrderRef = push(globalOrderRef);
-      await update(newGlobalOrderRef, orderData);
-
-      // Vider complètement le panier
-      const cartRef = ref(database, `users/${currentUser.uid}/cart`);
-      await remove(cartRef);
-
-      navigate(`/thank-you`, { 
-        state: { 
-          orderId: newGlobalOrderRef.key,
-          orderNumber: newOrderNumber 
-        } 
+      // Même identifiant côté client et côté administration, et panier vidé,
+      // en une seule écriture.
+      const orderId = push(ref(database, 'orders')).key as string;
+      await update(ref(database), {
+        [`orders/${orderId}`]: orderData,
+        [`users/${currentUser.uid}/orders/${orderId}`]: orderData,
+        [`users/${currentUser.uid}/cart`]: null,
       });
-    } catch (error) {
-      console.error('Erreur lors de la passation de commande:', error);
-    } finally {
+
+      navigate('/thank-you', {
+        replace: true,
+        state: { orderId, orderNumber, total, paymentMethod: selectedMethod.id },
+      });
+    } catch (err) {
+      console.error('Erreur lors de la passation de commande :', err);
+      setError("La commande n'a pas pu être enregistrée. Vérifiez votre connexion puis réessayez.");
       setIsSubmitting(false);
     }
   };
 
-  const calculateTotal = () => {
-    const cartItems = Object.entries(cart)
-      .filter(([key]) => !['number of products', 'total', 'billing_country'].includes(key));
-    const subtotal = cartItems.reduce((sum, [_, item]: [string, any]) => 
-      sum + (item.price * (item.quantity || 1)), 0);
-    return subtotal + 5000; // frais de livraison
-  };
-
-  const handleCardChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setCardDetails(prev => ({ ...prev, [name]: value }));
-  };
-
-  if (!currentUser) {
-    return (
-      <motion.div 
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="container mx-auto px-4 py-8 text-center"
-      >
-        <h2 className="text-2xl font-bold mb-4">Paiement</h2>
-        <p className="mb-4">Veuillez vous connecter pour procéder au paiement</p>
-        <motion.button
-          className="btn btn-primary"
-          onClick={() => navigate('/login')}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          Connexion
-        </motion.button>
-      </motion.div>
-    );
-  }
-
-  if (loading) {
-    return (
-      <div className="container mx-auto px-4 py-8 text-center">
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
-          className="inline-block h-8 w-8 border-4 border-primary border-t-transparent rounded-full"
-        />
-      </div>
-    );
-  }
-
-  const cartItems = Object.entries(cart)
-    .filter(([key]) => !['number of products', 'total', 'billing_country'].includes(key));
-  const subtotal = cartItems.reduce((sum, [_, item]: [string, any]) => 
-    sum + (item.price * (item.quantity || 1)), 0);
-  const deliveryFee = 5000;
-  const total = subtotal + deliveryFee;
+  const billingRows = [
+    ['Nom', [userData?.name, userData?.surname].filter(Boolean).join(' ')],
+    ['E-mail', userData?.email || currentUser.email],
+    ['Téléphone', userData?.mobileNumber],
+    ['Adresse', [userData?.street, userData?.zipCode, userData?.town].filter(Boolean).join(', ')],
+    ['Pays', countryLabel(userData?.country)],
+  ];
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-      className="container mx-auto px-4 py-8"
-    >
-      <motion.h2 
-        className="text-2xl font-bold mb-6"
-        initial={{ y: -20 }}
-        animate={{ y: 0 }}
-      >
-        Paiement
-      </motion.h2>
+    <div className="container py-8">
+      <h1 className="page-title mb-6">Finaliser la commande</h1>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <motion.div
-          initial={{ x: -20, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ delay: 0.1 }}
-        >
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Section Informations de Facturation */}
-            <motion.div 
-              className="card bg-base-100 shadow-md p-6"
-              whileHover={{ y: -5 }}
-            >
-              <h3 className="text-xl font-bold mb-4">Informations de Facturation</h3>
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="label">
-                      <span className="label-text">Prénom</span>
-                    </label>
-                    <p className="input input-bordered bg-gray-100">
-                      {userData?.name || 'Non renseigné'}
-                    </p>
-                  </div>
-                  <div>
-                    <label className="label">
-                      <span className="label-text">Nom</span>
-                    </label>
-                    <p className="input input-bordered bg-gray-100">
-                      {userData?.surname || 'Non renseigné'}
-                    </p>
-                  </div>
+      <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+          {/* Facturation */}
+          <section className="card p-6">
+            <div className="mb-4 flex items-center justify-between gap-4">
+              <h2 className="text-lg font-bold">Vos coordonnées</h2>
+              <Link to="/account" className="text-sm font-medium text-primary hover:underline">
+                Modifier
+              </Link>
+            </div>
+            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {billingRows.map(([label, value]) => (
+                <div key={label as string}>
+                  <dt className="field-label">{label}</dt>
+                  <dd className="field-static">{value || <span className="text-gray-400">Non renseigné</span>}</dd>
                 </div>
-
-                <div>
-                  <label className="label">
-                    <span className="label-text">Email</span>
-                  </label>
-                  <p className="input input-bordered bg-gray-100">
-                    {userData?.email || currentUser.email || 'Non renseigné'}
-                  </p>
-                </div>
-
-                <div>
-                  <label className="label">
-                    <span className="label-text">Téléphone</span>
-                  </label>
-                  <p className="input input-bordered bg-gray-100">
-                    {userData?.mobileNumber || 'Non renseigné'}
-                  </p>
-                </div>
-
-                <div>
-                  <label className="label">
-                    <span className="label-text">Adresse</span>
-                  </label>
-                  <p className="input input-bordered bg-gray-100">
-                    {userData?.street || 'Non renseigné'}
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="label">
-                      <span className="label-text">Ville</span>
-                    </label>
-                    <p className="input input-bordered bg-gray-100">
-                      {userData?.town || 'Non renseigné'}
-                    </p>
-                  </div>
-                  <div>
-                    <label className="label">
-                      <span className="label-text">Code Postal</span>
-                    </label>
-                    <p className="input input-bordered bg-gray-100">
-                      {userData?.zipCode || 'Non renseigné'}
-                    </p>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="label">
-                    <span className="label-text">Pays</span>
-                  </label>
-                  <p className="input input-bordered bg-gray-100">
-                    {userData?.country || 'Non renseigné'}
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Section Informations de Livraison */}
-            <motion.div 
-              className="card bg-base-100 shadow-md p-6"
-              whileHover={{ y: -5 }}
-            >
-              <h3 className="text-xl font-bold mb-4">Informations de Livraison</h3>
-              <div className="space-y-4">
-                <div className="form-control">
-                  <label className="label">
-                    <span className="label-text">Type de Livraison</span>
-                  </label>
-                  <select
-                    className="select select-bordered"
-                    value={deliveryType}
-                    onChange={(e) => setDeliveryType(e.target.value)}
-                  >
-                    <option value="Agent Son Cadeau">Agent Son Cadeau</option>
-                    <option value="Envoi par poste">Envoi par poste</option>
-                  </select>
-                </div>
-
-                <div className="form-control">
-                  <label className="label">
-                    <span className="label-text">Date de Livraison</span>
-                  </label>
-                  <input
-                    type="date"
-                    className="input input-bordered"
-                    value={deliveryDate}
-                    onChange={(e) => setDeliveryDate(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="form-control">
-                  <label className="label">
-                    <span className="label-text">Nom du Destinataire</span>
-                  </label>
-                  <input
-                    type="text"
-                    className="input input-bordered"
-                    value={recipientName}
-                    onChange={(e) => setRecipientName(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="form-control">
-                  <label className="label">
-                    <span className="label-text">Pays de Livraison</span>
-                  </label>
-                  <select
-                    className="select select-bordered"
-                    value={deliveryCountry}
-                    onChange={(e) => setDeliveryCountry(e.target.value)}
-                  >
-                    <option value="Cameroon">Cameroun</option>
-                    <option value="France">France</option>
-                    <option value="Canada">Canada</option>
-                    <option value="USA">États-Unis</option>
-                    <option value="Germany">Allemagne</option>
-                  </select>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Section Méthode de Paiement */}
-            <motion.div 
-              className="card bg-base-100 shadow-md p-6"
-              whileHover={{ y: -5 }}
-            >
-              <h3 className="text-xl font-bold mb-4">Méthode de Paiement</h3>
-              <div className="space-y-4">
-                <div className="form-control">
-                  <label className="label cursor-pointer justify-start gap-4">
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      className="radio checked:bg-primary"
-                      checked={paymentMethod === 'card'}
-                      onChange={() => setPaymentMethod('card')}
-                    />
-                    <span className="label-text flex items-center">
-                      <CreditCardIcon className="h-5 w-5 mr-2" />
-                      Carte Bancaire
-                    </span>
-                  </label>
-                </div>
-
-                {paymentMethod === 'card' && (
-                  <motion.div 
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    className="space-y-4 ml-8 border-l-2 pl-4 border-primary overflow-hidden"
-                  >
-                    <div className="form-control">
-                      <label className="label">
-                        <span className="label-text">Numéro de Carte</span>
-                      </label>
-                      <input
-                        type="text"
-                        name="number"
-                        className="input input-bordered"
-                        placeholder="1234 5678 9012 3456"
-                        value={cardDetails.number}
-                        onChange={handleCardChange}
-                        required
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="form-control">
-                        <label className="label">
-                          <span className="label-text">Date d'Expiration</span>
-                        </label>
-                        <input
-                          type="text"
-                          name="expiry"
-                          className="input input-bordered"
-                          placeholder="MM/AA"
-                          value={cardDetails.expiry}
-                          onChange={handleCardChange}
-                          required
-                        />
-                      </div>
-                      <div className="form-control">
-                        <label className="label">
-                          <span className="label-text">CVV</span>
-                        </label>
-                        <input
-                          type="text"
-                          name="cvv"
-                          className="input input-bordered"
-                          placeholder="123"
-                          value={cardDetails.cvv}
-                          onChange={handleCardChange}
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    <div className="form-control">
-                      <label className="label">
-                        <span className="label-text">Nom sur la Carte</span>
-                      </label>
-                      <input
-                        type="text"
-                        name="name"
-                        className="input input-bordered"
-                        placeholder="Nom tel qu'il apparaît sur la carte"
-                        value={cardDetails.name}
-                        onChange={handleCardChange}
-                        required
-                      />
-                    </div>
-                  </motion.div>
-                )}
-
-                <div className="form-control">
-                  <label className="label cursor-pointer justify-start gap-4">
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      className="radio checked:bg-primary"
-                      checked={paymentMethod === 'mobile_money'}
-                      onChange={() => setPaymentMethod('mobile_money')}
-                    />
-                    <span className="label-text flex items-center">
-                      <DevicePhoneMobileIcon className="h-5 w-5 mr-2" />
-                      Mobile Money
-                    </span>
-                  </label>
-                </div>
-
-                <div className="form-control">
-                  <label className="label cursor-pointer justify-start gap-4">
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      className="radio checked:bg-primary"
-                      checked={paymentMethod === 'cash'}
-                      onChange={() => setPaymentMethod('cash')}
-                    />
-                    <span className="label-text flex items-center">
-                      <CurrencyEuroIcon className="h-5 w-5 mr-2" />
-                      Paiement à la Livraison
-                    </span>
-                  </label>
-                </div>
-              </div>
-            </motion.div>
-          </form>
-        </motion.div>
-
-        {/* Récapitulatif de Commande */}
-        <motion.div
-          initial={{ x: 20, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ delay: 0.2 }}
-        >
-          <div className="card bg-base-100 shadow-md p-6 sticky top-4">
-            <h3 className="text-xl font-bold mb-4">Votre Commande</h3>
-            <div className="border-b pb-4 mb-4">
-              {cartItems.map(([key, item]: [string, any], index) => (
-                <motion.div 
-                  key={key}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                  className="flex justify-between mb-2"
-                >
-                  <div>
-                    <span className="font-medium">{item.name}</span>
-                    <span className="text-gray-500 text-sm ml-2">x {item.quantity || 1}</span>
-                  </div>
-                  <span>{item.price * (item.quantity || 1)} FCFA</span>
-                </motion.div>
               ))}
+            </dl>
+            {profileIncomplete && (
+              <p className="alert alert-warning mt-4">
+                Votre profil est incomplet : complétez-le depuis « Mon compte » pour que nous puissions vous joindre.
+              </p>
+            )}
+          </section>
+
+          {/* Livraison */}
+          <section className="card p-6">
+            <h2 className="mb-4 text-lg font-bold">Livraison</h2>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="recipient" className="field-label">Nom du destinataire</label>
+                <input
+                  id="recipient"
+                  type="text"
+                  className="field"
+                  value={recipientName}
+                  onChange={(e) => setRecipientName(e.target.value)}
+                  required
+                />
+              </div>
+              <div>
+                <label htmlFor="recipient-phone" className="field-label">Téléphone du destinataire</label>
+                <input
+                  id="recipient-phone"
+                  type="tel"
+                  className="field"
+                  placeholder={`${resolveCountry(deliveryCountry)?.dialCode || '+237'} …`}
+                  value={recipientPhone}
+                  onChange={(e) => setRecipientPhone(e.target.value)}
+                  pattern="[0-9+ \(\)\-]{6,20}"
+                  title="Numéro de téléphone du destinataire"
+                  required
+                />
+              </div>
+              <div>
+                <label htmlFor="delivery-country" className="field-label">Pays de livraison</label>
+                <select
+                  id="delivery-country"
+                  className="field"
+                  value={deliveryCountry}
+                  onChange={(e) => setDeliveryCountry(e.target.value)}
+                  required
+                >
+                  {deliveryCountries.map((name) => (
+                    <option key={name} value={name}>
+                      {countryLabel(name)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="delivery-town" className="field-label">Ville / quartier</label>
+                <input
+                  id="delivery-town"
+                  type="text"
+                  className="field"
+                  value={deliveryTown}
+                  onChange={(e) => setDeliveryTown(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="delivery-street" className="field-label">Adresse ou repère de livraison</label>
+                <input
+                  id="delivery-street"
+                  type="text"
+                  className="field"
+                  placeholder="Rue, immeuble, point de repère…"
+                  value={deliveryStreet}
+                  onChange={(e) => setDeliveryStreet(e.target.value)}
+                />
+              </div>
+              <div>
+                <label htmlFor="delivery-type" className="field-label">Type de livraison</label>
+                <select
+                  id="delivery-type"
+                  className="field"
+                  value={deliveryType}
+                  onChange={(e) => setDeliveryType(e.target.value)}
+                >
+                  {DELIVERY_TYPES.map((type) => (
+                    <option key={type}>{type}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="delivery-date" className="field-label">Date de livraison souhaitée</label>
+                <input
+                  id="delivery-date"
+                  type="date"
+                  className="field"
+                  min={todayISO()}
+                  value={deliveryDate}
+                  onChange={(e) => setDeliveryDate(e.target.value)}
+                  required
+                />
+              </div>
             </div>
-            <div className="space-y-2 mb-4">
-              <div className="flex justify-between">
-                <span>Sous-total</span>
-                <span>{subtotal} FCFA</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Livraison</span>
-                <span>{deliveryFee} FCFA</span>
-              </div>
-              <div className="flex justify-between font-bold text-lg mt-4">
-                <span>Total</span>
-                <span>{total} FCFA</span>
-              </div>
+          </section>
+
+          {/* Paiement */}
+          <section className="card p-6">
+            <h2 className="mb-1 text-lg font-bold">Paiement</h2>
+            <p className="mb-4 text-sm text-gray-600">
+              Les modes de paiement dépendent du pays depuis lequel vous payez.
+            </p>
+
+            <div className="mb-5 max-w-sm">
+              <label htmlFor="payer-country" className="field-label">Je paie depuis</label>
+              <select
+                id="payer-country"
+                className="field"
+                value={payerCountryCode}
+                onChange={(e) => setPayerCountryCode(e.target.value)}
+                required
+              >
+                <option value="" disabled>
+                  Sélectionnez votre pays
+                </option>
+                {COUNTRIES.map((country) => (
+                  <option key={country.code} value={country.code}>
+                    {country.label}
+                  </option>
+                ))}
+                <option value="ZZ">Autre pays</option>
+              </select>
             </div>
-            <motion.button
-              type="submit"
-              className="btn btn-primary w-full mt-4"
-              onClick={handleSubmit}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? (
-                <span className="loading loading-spinner"></span>
-              ) : (
-                'Passer la Commande'
-              )}
-            </motion.button>
-          </div>
-        </motion.div>
-      </div>
-    </motion.div>
+
+            {payerCountryCode && (
+              <fieldset className="space-y-3">
+                <legend className="sr-only">Mode de paiement</legend>
+                {methods.map((method) => {
+                  const Icon = KIND_ICONS[method.kind];
+                  const checked = paymentMethod === method.id;
+                  return (
+                    <label
+                      key={method.id}
+                      className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors ${
+                        checked ? 'border-primary bg-pink-50' : 'border-gray-200 hover:border-gray-300'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        className="mt-1 h-4 w-4 accent-primary"
+                        checked={checked}
+                        onChange={() => setPaymentMethod(method.id)}
+                      />
+                      <Icon className="mt-0.5 h-6 w-6 shrink-0 text-gray-500" />
+                      <span className="min-w-0">
+                        <span className="block font-medium text-gray-900">{method.label}</span>
+                        <span className="block text-sm text-gray-500">{method.description}</span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </fieldset>
+            )}
+
+            {selectedMethod && (
+              <div className="mt-4 space-y-4">
+                {selectedMethod.needsPayerPhone && (
+                  <div className="max-w-sm">
+                    <label htmlFor="payment-phone" className="field-label">
+                      Numéro du compte {selectedMethod.label}
+                    </label>
+                    <input
+                      id="payment-phone"
+                      type="tel"
+                      className="field"
+                      placeholder={`${payerCountry?.dialCode || ''} …`}
+                      value={paymentPhone}
+                      onChange={(e) => setPaymentPhone(e.target.value)}
+                      pattern="[0-9+ \(\)\-]{6,20}"
+                      title="Numéro du compte Mobile Money utilisé pour payer"
+                      required
+                    />
+                  </div>
+                )}
+                <p className="alert alert-info">{selectedMethod.instructions}</p>
+              </div>
+            )}
+          </section>
+        </div>
+
+        {/* Récapitulatif */}
+        <aside className="card h-fit p-6 lg:sticky lg:top-24">
+          <h2 className="mb-4 text-lg font-bold">Votre commande</h2>
+          <ul className="mb-4 space-y-2 border-b border-gray-200 pb-4 text-sm">
+            {items.map((item) => (
+              <li key={item.key} className="flex justify-between gap-4">
+                <span className="min-w-0">
+                  <span className="font-medium">{item.name}</span>
+                  <span className="ml-1 text-gray-500">× {item.quantity}</span>
+                </span>
+                <span className="shrink-0">{formatPrice(item.price * item.quantity)}</span>
+              </li>
+            ))}
+          </ul>
+          <dl className="space-y-2 text-sm">
+            <div className="flex justify-between">
+              <dt>Sous-total</dt>
+              <dd>{formatPrice(subtotal)}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt>Livraison</dt>
+              <dd>{formatPrice(SITE.deliveryFee)}</dd>
+            </div>
+            <div className="flex justify-between border-t border-gray-200 pt-3 text-base font-bold">
+              <dt>Total</dt>
+              <dd>{formatPrice(total)}</dd>
+            </div>
+          </dl>
+          {isConverted && (
+            <p className="mt-2 text-xs text-gray-500">
+              Montant facturé : {formatXAF(total)}. La conversion affichée est indicative.
+            </p>
+          )}
+
+          {error && <p className="alert alert-error mt-4">{error}</p>}
+
+          <button type="submit" className="btn btn-primary mt-6 w-full py-3" disabled={isSubmitting}>
+            {isSubmitting ? 'Enregistrement…' : 'Valider la commande'}
+          </button>
+          <p className="mt-3 text-center text-xs text-gray-500">
+            Le règlement se fait après validation, selon le mode choisi.
+          </p>
+        </aside>
+      </form>
+    </div>
   );
 };
 

@@ -1,199 +1,90 @@
-// src/pages/WishlistPage.tsx
 import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { onValue, ref, remove } from 'firebase/database';
+import { TrashIcon } from '@heroicons/react/24/outline';
+import LoginPrompt from '../components/LoginPrompt';
+import MediaImage from '../components/MediaImage';
+import Spinner from '../components/Spinner';
+import { countryLabel } from '../config/countries';
+import { useCurrency } from '../contexts/CurrencyContext';
 import { useUser } from '../contexts/UserContext';
 import { database } from '../firebase/firebaseConfig';
-import { ref, onValue, remove } from 'firebase/database';
-import { Link } from 'react-router-dom';
+import { getLineItems, LineItem } from '../lib/orders';
 
 const WishlistPage = () => {
-  const { currentUser } = useUser();
-  const [wishlist, setWishlist] = useState<any>({});
+  const { currentUser, loading: userLoading } = useUser();
+  const { formatPrice } = useCurrency();
+  const [items, setItems] = useState<LineItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!currentUser) return;
-
-    const wishlistRef = ref(database, `users/${currentUser.uid}/wished products`);
-    onValue(wishlistRef, (snapshot) => {
-      const data = snapshot.val();
-      setWishlist(data || {});
+    return onValue(ref(database, `users/${currentUser.uid}/wished products`), (snapshot) => {
+      setItems(getLineItems(snapshot.val()));
       setLoading(false);
     });
   }, [currentUser]);
 
-  const removeFromWishlist = async (productId: string) => {
-    if (!currentUser) return;
-    
-    try {
-      const productRef = ref(database, `users/${currentUser.uid}/wished products/${productId}`);
-      await remove(productRef);
-    } catch (error) {
-      console.error('Error removing from wishlist:', error);
-    }
-  };
-
-  // Animation variants
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        when: "beforeChildren",
-        staggerChildren: 0.1
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-        damping: 10
-      }
-    },
-    exit: { 
-      opacity: 0, 
-      scale: 0.8,
-      transition: { duration: 0.2 }
-    }
-  };
-
+  if (userLoading) return <Spinner />;
   if (!currentUser) {
     return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="container mx-auto px-4 py-8 text-center"
-      >
-        <motion.h2 
-          variants={itemVariants}
-          className="text-2xl font-bold mb-4"
-        >
-          Your Wishlist
-        </motion.h2>
-        <motion.p variants={itemVariants} className="mb-4">
-          Please login to view your wishlist
-        </motion.p>
-        <motion.div variants={itemVariants}>
-          <Link to="/login" className="btn btn-primary">Login</Link>
-        </motion.div>
-      </motion.div>
+      <LoginPrompt title="Votre liste de souhaits" message="Veuillez vous connecter pour voir votre liste de souhaits." />
     );
   }
+  if (loading) return <Spinner label="Chargement de la liste…" />;
 
-  if (loading) {
+  const removeItem = (key: string) => {
+    remove(ref(database, `users/${currentUser.uid}/wished products/${key}`)).catch((error) =>
+      console.error('Erreur lors du retrait de la liste de souhaits :', error),
+    );
+  };
+
+  if (items.length === 0) {
     return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="container mx-auto px-4 py-8 text-center"
-      >
-        <motion.div
-          animate={{ 
-            opacity: [0.5, 1, 0.5],
-            transition: { duration: 1.5, repeat: Infinity }
-          }}
-        >
-          Loading wishlist...
-        </motion.div>
-      </motion.div>
+      <div className="container py-16 text-center">
+        <h1 className="page-title mb-3">Votre liste de souhaits</h1>
+        <p className="mb-6 text-gray-600">Votre liste de souhaits est vide.</p>
+        <Link to="/products" className="btn btn-primary">
+          Parcourir les produits
+        </Link>
+      </div>
     );
   }
-
-  const wishlistItems = Object.entries(wishlist).filter(([key]) => key !== 'number of wished products');
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="container mx-auto px-4 py-8"
-    >
-      <motion.h2 
-        initial={{ y: -20 }}
-        animate={{ y: 0 }}
-        transition={{ type: "spring", stiffness: 100 }}
-        className="text-2xl font-bold mb-6"
-      >
-        Your Wishlist
-      </motion.h2>
-      
-      <AnimatePresence>
-        {wishlistItems.length === 0 ? (
-          <motion.div
-            key="empty-wishlist"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="text-center py-10"
-          >
-            <motion.p className="mb-4">
-              Your wishlist is empty
-            </motion.p>
-            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-              <Link to="/" className="btn btn-primary">Browse Products</Link>
-            </motion.div>
-          </motion.div>
-        ) : (
-          <motion.div 
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
-          >
-            <AnimatePresence>
-              {wishlistItems.map(([key, item]: [string, any]) => (
-                <motion.div
-                  key={key}
-                  variants={itemVariants}
-                  layout
-                  initial="hidden"
-                  animate="visible"
-                  exit="exit"
-                  whileHover={{ y: -5 }}
-                  className="card bg-base-100 shadow-md hover:shadow-xl transition-shadow"
-                >
-                  <Link to={`/product/${item.id}`}>
-                    <motion.figure
-                      whileHover={{ scale: 1.03 }}
-                    >
-                      <img 
-                        src={item.image} 
-                        alt={item.name} 
-                        className="h-48 w-full object-cover"
-                      />
-                    </motion.figure>
-                    <div className="card-body p-4">
-                      <h3 className="card-title">{item.name}</h3>
-                      <p className="text-gray-600 line-clamp-2">{item.country}</p>
-                      <div className="card-actions justify-between items-center mt-2">
-                        <span className="font-bold text-pink-600">{item.price.toLocaleString()} FCFA</span>
-                        <motion.button 
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            removeFromWishlist(key);
-                          }}
-                          className="btn btn-xs btn-error"
-                          whileHover={{ scale: 1.1 }}
-                          whileTap={{ scale: 0.9 }}
-                        >
-                          Remove
-                        </motion.button>
-                      </div>
-                    </div>
-                  </Link>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+    <div className="container py-8">
+      <h1 className="page-title mb-6">Votre liste de souhaits</h1>
+      <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+        {items.map((item) => (
+          <div key={item.key} className="card group relative flex flex-col overflow-hidden">
+            <Link to={`/product/${item.id}`} className="flex flex-1 flex-col">
+              <div className="aspect-square overflow-hidden bg-gray-100">
+                <MediaImage
+                  src={item.image}
+                  alt={item.name}
+                  width={480}
+                  height={480}
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              </div>
+              <div className="flex flex-1 flex-col p-4">
+                <h3 className="font-semibold group-hover:text-primary">{item.name}</h3>
+                {item.country && <p className="text-sm text-gray-500">{countryLabel(item.country)}</p>}
+                <p className="mt-auto pt-2 font-bold text-primary">{formatPrice(item.price)}</p>
+              </div>
+            </Link>
+            <button
+              type="button"
+              onClick={() => removeItem(item.key)}
+              className="absolute right-2 top-2 rounded-full bg-white/90 p-2 text-gray-500 shadow hover:bg-red-50 hover:text-red-600"
+              aria-label={`Retirer ${item.name} de la liste de souhaits`}
+            >
+              <TrashIcon className="h-5 w-5" />
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 };
 

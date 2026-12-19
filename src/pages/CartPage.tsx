@@ -1,294 +1,173 @@
-// src/pages/CartPage.tsx
 import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { onValue, ref, remove, update } from 'firebase/database';
+import { TrashIcon } from '@heroicons/react/24/outline';
+import LoginPrompt from '../components/LoginPrompt';
+import MediaImage from '../components/MediaImage';
+import Spinner from '../components/Spinner';
+import { countryLabel } from '../config/countries';
+import { SITE } from '../config/site';
+import { useCurrency } from '../contexts/CurrencyContext';
 import { useUser } from '../contexts/UserContext';
 import { database } from '../firebase/firebaseConfig';
-import { ref, onValue, update, remove } from 'firebase/database';
-import { Link } from 'react-router-dom';
+import { formatXAF } from '../lib/format';
+import { getLineItems, itemsSubtotal, LineItem } from '../lib/orders';
+
+export const ItemOptions = ({ item }: { item: LineItem }) => (
+  <>
+    {item.size && <p className="text-sm text-gray-500">Taille : {item.size}</p>}
+    {item.customDate && <p className="text-sm text-gray-500">Date : {item.customDate}</p>}
+    {item.customText && <p className="text-sm text-gray-500">Texte : « {item.customText} »</p>}
+    {item.customPhoto && (
+      <a
+        href={item.customPhoto}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-sm text-primary hover:underline"
+      >
+        Photo personnalisée
+      </a>
+    )}
+  </>
+);
 
 const CartPage = () => {
-  const { currentUser } = useUser();
-  const [cart, setCart] = useState<any>({});
+  const { currentUser, loading: userLoading } = useUser();
+  const { formatPrice, isConverted } = useCurrency();
+  const [items, setItems] = useState<LineItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!currentUser) return;
-
-    const cartRef = ref(database, `users/${currentUser.uid}/cart`);
-    onValue(cartRef, (snapshot) => {
-      const data = snapshot.val();
-      setCart(data || {});
+    setLoading(true);
+    return onValue(ref(database, `users/${currentUser.uid}/cart`), (snapshot) => {
+      setItems(getLineItems(snapshot.val()));
       setLoading(false);
     });
   }, [currentUser]);
 
-  const removeFromCart = async (productId: string) => {
-    if (!currentUser) return;
-    
-    try {
-      const productRef = ref(database, `users/${currentUser.uid}/cart/${productId}`);
-      await remove(productRef);
-    } catch (error) {
-      console.error('Erreur lors de la suppression du panier:', error);
-    }
-  };
-
-  const updateQuantity = async (productId: string, quantity: number) => {
-    if (!currentUser || quantity < 1) return;
-    
-    try {
-      const productRef = ref(database, `users/${currentUser.uid}/cart/${productId}`);
-      await update(productRef, { quantity });
-    } catch (error) {
-      console.error('Erreur lors de la mise à jour de la quantité:', error);
-    }
-  };
-
-  // Variantes d'animation
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        when: "beforeChildren",
-        staggerChildren: 0.1
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        stiffness: 120,
-        damping: 10
-      }
-    },
-    exit: { opacity: 0, x: -50 }
-  };
-
-  const loadingVariants = {
-    hidden: { opacity: 0 },
-    visible: { 
-      opacity: 1,
-      transition: { duration: 0.5 }
-    }
-  };
-
+  if (userLoading) return <Spinner />;
   if (!currentUser) {
+    return <LoginPrompt title="Votre panier" message="Veuillez vous connecter pour voir votre panier." />;
+  }
+  if (loading) return <Spinner label="Chargement du panier…" />;
+
+  const itemRef = (key: string) => ref(database, `users/${currentUser.uid}/cart/${key}`);
+
+  const updateQuantity = (key: string, quantity: number) => {
+    if (quantity < 1 || quantity > 99) return;
+    update(itemRef(key), { quantity }).catch((error) =>
+      console.error('Erreur lors de la mise à jour de la quantité :', error),
+    );
+  };
+
+  const removeItem = (key: string) => {
+    remove(itemRef(key)).catch((error) => console.error('Erreur lors de la suppression :', error));
+  };
+
+  const subtotal = itemsSubtotal(items);
+  const total = subtotal + SITE.deliveryFee;
+
+  if (items.length === 0) {
     return (
-      <motion.div 
-        initial="hidden"
-        animate="visible"
-        variants={containerVariants}
-        className="container mx-auto px-4 py-8 text-center"
-      >
-        <motion.h2 variants={itemVariants} className="text-2xl font-bold mb-4">Votre Panier</motion.h2>
-        <motion.p variants={itemVariants} className="mb-4">Veuillez vous connecter pour voir votre panier</motion.p>
-        <motion.div variants={itemVariants}>
-          <Link to="/login" className="btn btn-primary">Connexion</Link>
-        </motion.div>
-      </motion.div>
+      <div className="container py-16 text-center">
+        <h1 className="page-title mb-3">Votre panier</h1>
+        <p className="mb-6 text-gray-600">Votre panier est vide.</p>
+        <Link to="/products" className="btn btn-primary">
+          Continuer vos achats
+        </Link>
+      </div>
     );
   }
-
-  if (loading) {
-    return (
-      <motion.div 
-        initial="hidden"
-        animate="visible"
-        variants={loadingVariants}
-        className="container mx-auto px-4 py-8 text-center"
-      >
-        Chargement du panier...
-      </motion.div>
-    );
-  }
-
-  const cartItems = Object.entries(cart).filter(([key]) => key !== 'number of products' && key !== 'total');
-  const subtotal = cartItems.reduce((sum, [_, item]: [string, any]) => sum + (item.price * (item.quantity || 1)), 0);
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="container mx-auto px-4 py-8"
-    >
-      <motion.h2 
-        initial={{ y: -20 }}
-        animate={{ y: 0 }}
-        transition={{ type: "spring", stiffness: 100 }}
-        className="text-2xl font-bold mb-6"
-      >
-        Votre Panier
-      </motion.h2>
-      
-      <AnimatePresence>
-        {cartItems.length === 0 ? (
-          <motion.div
-            key="empty-cart"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="text-center py-10"
-          >
-            <motion.p 
-              className="mb-4"
-              initial={{ scale: 0.9 }}
-              animate={{ scale: 1 }}
-            >
-              Votre panier est vide
-            </motion.p>
-            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-              <Link to="/" className="btn btn-primary">Continuer vos achats</Link>
-            </motion.div>
-          </motion.div>
-        ) : (
-          <motion.div 
-            key="cart-items"
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-1 lg:grid-cols-3 gap-8"
-          >
-            <div className="lg:col-span-2">
-              <div className="overflow-x-auto">
-                <table className="table w-full">
-                  <thead>
-                    <tr>
-                      <th>Produit</th>
-                      <th>Prix</th>
-                      <th>Quantité</th>
-                      <th>Total</th>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <AnimatePresence>
-                      {cartItems.map(([key, item]: [string, any]) => (
-                        <motion.tr
-                          key={key}
-                          variants={itemVariants}
-                          initial="hidden"
-                          animate="visible"
-                          exit="exit"
-                          layout
-                          className="hover:bg-base-100"
-                          whileHover={{ scale: 1.01 }}
-                        >
-                          <td>
-                            <div className="flex items-center gap-4">
-                              <motion.img 
-                                src={item.image} 
-                                alt={item.name} 
-                                className="w-16 h-16 object-cover rounded"
-                                initial={{ scale: 0.9 }}
-                                animate={{ scale: 1 }}
-                                transition={{ type: "spring", stiffness: 200 }}
-                              />
-                              <div>
-                                <h3 className="font-medium">{item.name}</h3>
-                                <p className="text-sm text-gray-500">{item.country}</p>
-                              </div>
-                            </div>
-                          </td>
-                          <td>{item.price} FCFA</td>
-                          <td>
-                            <div className="flex items-center gap-2">
-                              <motion.button 
-                                onClick={() => updateQuantity(key, (item.quantity || 1) - 1)}
-                                className="btn btn-xs btn-square"
-                                whileTap={{ scale: 0.8 }}
-                              >
-                                -
-                              </motion.button>
-                              <motion.span
-                                key={`quantity-${item.quantity}`}
-                                initial={{ scale: 1.2 }}
-                                animate={{ scale: 1 }}
-                              >
-                                {item.quantity || 1}
-                              </motion.span>
-                              <motion.button 
-                                onClick={() => updateQuantity(key, (item.quantity || 1) + 1)}
-                                className="btn btn-xs btn-square"
-                                whileTap={{ scale: 0.8 }}
-                              >
-                                +
-                              </motion.button>
-                            </div>
-                          </td>
-                          <td>{(item.price * (item.quantity || 1))} FCFA</td>
-                          <td>
-                            <motion.button 
-                              onClick={() => removeFromCart(key)}
-                              className="btn btn-xs btn-error"
-                              whileHover={{ scale: 1.05 }}
-                              whileTap={{ scale: 0.95 }}
-                            >
-                              Supprimer
-                            </motion.button>
-                          </td>
-                        </motion.tr>
-                      ))}
-                    </AnimatePresence>
-                  </tbody>
-                </table>
-              </div>
-            </div>
+    <div className="container py-8">
+      <h1 className="page-title mb-6">Votre panier</h1>
 
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="bg-base-200 p-6 rounded-lg"
-            >
-              <h3 className="text-xl font-bold mb-4">Récapitulatif de commande</h3>
-              <div className="space-y-2 mb-6">
-                <motion.div 
-                  className="flex justify-between"
-                  initial={{ x: -10 }}
-                  animate={{ x: 0 }}
-                  transition={{ delay: 0.3 }}
-                >
-                  <span>Sous-total</span>
-                  <span>{subtotal} FCFA</span>
-                </motion.div>
-                <motion.div 
-                  className="flex justify-between"
-                  initial={{ x: -10 }}
-                  animate={{ x: 0 }}
-                  transition={{ delay: 0.4 }}
-                >
-                  <span>Frais de livraison estimés</span>
-                  <span>5 000 FCFA</span>
-                </motion.div>
-                <div className="divider"></div>
-                <motion.div 
-                  className="flex justify-between font-bold text-lg"
-                  initial={{ x: -10 }}
-                  animate={{ x: 0 }}
-                  transition={{ delay: 0.5 }}
-                >
-                  <span>Total</span>
-                  <span>{(subtotal + 5000)} FCFA</span>
-                </motion.div>
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+        <ul className="card divide-y divide-gray-100 lg:col-span-2">
+          {items.map((item) => (
+            <li key={item.key} className="flex gap-4 p-4">
+              <Link to={item.id !== undefined ? `/product/${item.id}` : '#'} className="shrink-0">
+                <MediaImage
+                  src={item.image}
+                  alt={item.name}
+                  width={160}
+                  height={160}
+                  className="h-20 w-20 rounded-lg object-cover sm:h-24 sm:w-24"
+                />
+              </Link>
+              <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <h3 className="font-semibold text-gray-900">{item.name}</h3>
+                  {item.country && <p className="text-sm text-gray-500">{countryLabel(item.country)}</p>}
+                  <ItemOptions item={item} />
+                  <p className="mt-1 text-sm text-gray-500">{formatPrice(item.price)} l’unité</p>
+                </div>
+                <div className="flex items-center gap-4 sm:gap-6">
+                  <div className="inline-flex items-center rounded-lg border border-gray-300">
+                    <button
+                      type="button"
+                      className="px-3 py-1.5 text-lg leading-none hover:bg-gray-100 disabled:opacity-40"
+                      onClick={() => updateQuantity(item.key, item.quantity - 1)}
+                      disabled={item.quantity <= 1}
+                      aria-label={`Diminuer la quantité de ${item.name}`}
+                    >
+                      −
+                    </button>
+                    <span className="w-8 text-center text-sm font-medium">{item.quantity}</span>
+                    <button
+                      type="button"
+                      className="px-3 py-1.5 text-lg leading-none hover:bg-gray-100"
+                      onClick={() => updateQuantity(item.key, item.quantity + 1)}
+                      aria-label={`Augmenter la quantité de ${item.name}`}
+                    >
+                      +
+                    </button>
+                  </div>
+                  <span className="w-28 text-right font-semibold">{formatPrice(item.price * item.quantity)}</span>
+                  <button
+                    type="button"
+                    onClick={() => removeItem(item.key)}
+                    className="rounded-md p-2 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                    aria-label={`Retirer ${item.name} du panier`}
+                  >
+                    <TrashIcon className="h-5 w-5" />
+                  </button>
+                </div>
               </div>
-              <motion.div
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <Link to="/checkout" className="btn btn-primary w-full">Passer la commande</Link>
-              </motion.div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+            </li>
+          ))}
+        </ul>
+
+        <aside className="card h-fit p-6 lg:sticky lg:top-24">
+          <h2 className="mb-4 text-lg font-bold">Récapitulatif</h2>
+          <dl className="space-y-2 text-sm">
+            <div className="flex justify-between">
+              <dt>Sous-total</dt>
+              <dd>{formatPrice(subtotal)}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt>Frais de livraison</dt>
+              <dd>{formatPrice(SITE.deliveryFee)}</dd>
+            </div>
+            <div className="flex justify-between border-t border-gray-200 pt-3 text-base font-bold">
+              <dt>Total</dt>
+              <dd>{formatPrice(total)}</dd>
+            </div>
+          </dl>
+          {isConverted && (
+            <p className="mt-2 text-xs text-gray-500">Soit {formatXAF(total)} (montant facturé).</p>
+          )}
+          <Link to="/checkout" className="btn btn-primary mt-6 w-full py-3">
+            Passer la commande
+          </Link>
+          <Link to="/products" className="mt-3 block text-center text-sm text-gray-600 hover:text-primary">
+            Continuer vos achats
+          </Link>
+        </aside>
+      </div>
+    </div>
   );
 };
 
