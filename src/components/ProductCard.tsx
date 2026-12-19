@@ -1,87 +1,60 @@
-// src/components/ProductCard.tsx
 import { Link } from 'react-router-dom';
-import { useUser } from '../contexts/UserContext';
-import { database } from '../firebase/firebaseConfig';
-import { ref, push } from 'firebase/database';
+import { countryLabel } from '../config/countries';
 import { useCurrency } from '../contexts/CurrencyContext';
+import MediaImage from './MediaImage';
 
-interface ProductCardProps {
-  product: {
-    id: number;
-    name: string;
-    price: number;
-    image: string;
-    description: string;
-    country: string;
-    category: string;
-    starred?: boolean;
-    images?: string[];
-  };
+export interface Product {
+  id: string;
+  name: string;
+  description?: string;
+  price: number;
+  image?: string;
+  images?: string[];
+  video?: string;
+  country?: string;
+  category?: string;
+  category_country?: string;
+  starred?: boolean;
+  favorite?: boolean;
+  hasDate?: boolean;
+  hasPhoto?: boolean;
+  hasSize?: boolean;
+  hasText?: boolean;
 }
 
-const ProductCard = ({ product }: ProductCardProps) => {
-  const { currentUser } = useUser();
+const ProductCard = ({ product }: { product: Product }) => {
   const { formatPrice } = useCurrency();
 
-  const addToWishlist = async () => {
-    if (!currentUser) return;
-    
-    try {
-      const wishlistRef = ref(database, `users/${currentUser.uid}/wished products`);
-      await push(wishlistRef, {
-        id: product.id,
-        name: product.name,
-        price: product.price,
-        image: product.image,
-        country: product.country
-      });
-      alert('Product added to wishlist!');
-    } catch (error) {
-      console.error('Error adding to wishlist:', error);
-    }
-  };
-
   return (
-    <div className="card bg-base-100 shadow-md hover:shadow-xl transition-shadow relative">
-      {product.starred && (
-        <div className="badge badge-secondary absolute top-2 right-2">
-          Popular
+    <Link
+      to={`/product/${product.id}`}
+      className="card group flex h-full flex-col overflow-hidden transition-shadow hover:shadow-md"
+    >
+      <div className="relative aspect-square overflow-hidden bg-gray-100">
+        <MediaImage
+          src={product.image || product.images?.[0]}
+          alt={product.name}
+          width={480}
+          height={480}
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+        />
+        {product.starred && (
+          <span className="badge absolute left-2 top-2 bg-amber-400 text-white shadow">★ Vedette</span>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-4">
+        <h3 className="font-semibold text-gray-900 group-hover:text-primary">{product.name}</h3>
+        {product.description && (
+          <p className="mt-1 text-sm text-gray-500 line-clamp-2">{product.description}</p>
+        )}
+        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+          <span className="font-bold text-primary">{formatPrice(product.price)}</span>
+          {product.country && (
+            <span className="badge bg-gray-100 text-gray-600">{countryLabel(product.country)}</span>
+          )}
         </div>
-      )}
-      
-      <Link to={`/product/${product.id}`}>
-        <figure>
-          <img 
-            src={product.image} 
-            alt={product.name} 
-            className="h-48 w-full object-cover" 
-          />
-        </figure>
-        <div className="card-body p-4">
-          <h3 className="card-title">{product.name}</h3>
-          <p className="text-gray-600 line-clamp-2">{product.description}</p>
-          <div className="flex justify-between items-center mt-2">
-            <span className="font-bold text-pink-600">
-            {formatPrice(product.price)}
-            </span>
-            <span className="badge badge-outline">
-              {product.country}
-            </span>
-          </div>
-        </div>
-      </Link>
-      
-      {currentUser && (
-        <div className="card-actions p-4 pt-0">
-          <button 
-            onClick={addToWishlist}
-            className="btn btn-sm btn-outline btn-primary w-full"
-          >
-            Add to Wishlist
-          </button>
-        </div>
-      )}
-    </div>
+      </div>
+    </Link>
   );
 };
 

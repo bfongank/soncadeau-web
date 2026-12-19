@@ -1,468 +1,628 @@
-import { useState, useEffect } from 'react';
-import { database, storage } from '../../firebase/firebaseConfig';
-import { ref as dbRef, onValue, push, remove, update } from 'firebase/database';
-import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { PencilIcon, TrashIcon, PlusIcon } from '@heroicons/react/24/outline';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useMemo, useState } from 'react';
+import { onValue, push, ref, remove, update } from 'firebase/database';
+import {
+  ArrowUpTrayIcon,
+  MagnifyingGlassIcon,
+  PencilIcon,
+  PlusIcon,
+  StarIcon,
+  TrashIcon,
+  XMarkIcon,
+} from '@heroicons/react/24/outline';
+import MediaImage from '../../components/MediaImage';
+import { Product } from '../../components/ProductCard';
+import Spinner from '../../components/Spinner';
+import { countryLabel } from '../../config/countries';
+import { database } from '../../firebase/firebaseConfig';
+import { formatXAF } from '../../lib/format';
+import {
+  IMAGEKIT_FOLDERS,
+  isFirebaseStorageUrl,
+  isImageKitConfigured,
+  isVideoUrl,
+  uploadToImageKit,
+} from '../../lib/imagekit';
+import { toList } from '../../lib/orders';
+
+interface ProductForm {
+  name: string;
+  description: string;
+  price: string;
+  category: string;
+  country: string;
+  /** Images, la première étant l'image principale */
+  images: string[];
+  video: string;
+  favorite: boolean;
+  starred: boolean;
+  hasDate: boolean;
+  hasPhoto: boolean;
+  hasSize: boolean;
+  hasText: boolean;
+}
+
+const emptyForm = (category = '', country = ''): ProductForm => ({
+  name: '',
+  description: '',
+  price: '',
+  category,
+  country,
+  images: [],
+  video: '',
+  favorite: false,
+  starred: false,
+  hasDate: false,
+  hasPhoto: false,
+  hasSize: false,
+  hasText: false,
+});
+
+const toForm = (product: Product): ProductForm => {
+  const images = (Array.isArray(product.images) ? product.images : []).filter(Boolean);
+  if (product.image) {
+    const index = images.indexOf(product.image);
+    if (index > 0) images.splice(index, 1);
+    if (index !== 0) images.unshift(product.image);
+  }
+  return {
+    name: product.name || '',
+    description: product.description || '',
+    price: String(product.price ?? ''),
+    category: product.category || '',
+    country: product.country || '',
+    images,
+    video: product.video || '',
+    favorite: Boolean(product.favorite),
+    starred: Boolean(product.starred),
+    hasDate: Boolean(product.hasDate),
+    hasPhoto: Boolean(product.hasPhoto),
+    hasSize: Boolean(product.hasSize),
+    hasText: Boolean(product.hasText),
+  };
+};
+
+const OPTIONS: { key: keyof ProductForm; label: string; hint: string }[] = [
+  { key: 'starred', label: 'Produit vedette', hint: "Affiché sur la page d'accueil" },
+  { key: 'favorite', label: 'Coup de cœur', hint: 'Mis en avant dans l’application' },
+  { key: 'hasText', label: 'Texte personnalisé', hint: 'Le client saisit un texte' },
+  { key: 'hasPhoto', label: 'Photo personnalisée', hint: 'Le client envoie une photo' },
+  { key: 'hasSize', label: 'Choix de la taille', hint: 'S, M, L, XL' },
+  { key: 'hasDate', label: 'Choix d’une date', hint: 'Le client indique une date' },
+];
 
 const AllProductsPage = () => {
-  const [products, setProducts] = useState<any[]>([]);
-  const [activeTab, setActiveTab] = useState<'view' | 'add' | 'edit'>('view');
-  const [editingProduct, setEditingProduct] = useState<any>(null);
-  const [newProduct, setNewProduct] = useState({
-    name: '',
-    description: '',
-    price: 0,
-    category: 'packs',
-    category_country: 'packs_Cameroun',
-    country: 'Cameroun',
-    color: [0.976, 0.512, 0.583],
-    favorite: false,
-    hasDate: false,
-    hasPhoto: false,
-    hasSize: false,
-    hasText: false,
-    image: '',
-    images: [],
-    inCart: false,
-    isWished: false,
-    starred: false
-  });
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [countries, setCountries] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+
+  // null = liste ; 'new' = création ; sinon identifiant du produit modifié
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState<ProductForm>(emptyForm());
   const [uploading, setUploading] = useState(false);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [manualUrl, setManualUrl] = useState('');
+  const [migration, setMigration] = useState<{ done: number; total: number } | null>(null);
 
   useEffect(() => {
-    const productsRef = dbRef(database, 'products');
-    onValue(productsRef, (snapshot) => {
-      const data = snapshot.val();
-      if (data) {
-        const productsArray = Object.entries(data).map(([key, value]) => ({
-          id: key,
-          ...(value as any)
-        }));
-        setProducts(productsArray);
-      }
+    const offProducts = onValue(ref(database, 'products'), (snapshot) => {
+      setProducts(toList<Product>(snapshot.val()));
+      setLoading(false);
     });
+    const offCategories = onValue(ref(database, 'Category'), (snapshot) => setCategories(toList(snapshot.val())));
+    const offCountries = onValue(ref(database, 'Country'), (snapshot) => setCountries(toList(snapshot.val())));
+    return () => {
+      offProducts();
+      offCategories();
+      offCountries();
+    };
   }, []);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setSelectedFile(e.target.files[0]);
+  // Catégories et pays proposés : ceux de la base, complétés par ceux déjà utilisés
+  const categoryOptions = useMemo(() => {
+    const options = new Map<string, string>();
+    categories.forEach((category) => category.category && options.set(category.category, category.title || category.category));
+    products.forEach((product) => product.category && !options.has(product.category) && options.set(product.category, product.category));
+    return [...options.entries()];
+  }, [categories, products]);
+
+  const countryOptions = useMemo(() => {
+    const options = new Set<string>();
+    countries.forEach((country) => country.country && options.add(country.country));
+    products.forEach((product) => product.country && options.add(product.country));
+    return [...options];
+  }, [countries, products]);
+
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return products;
+    return products.filter((product) =>
+      [product.name, product.category, product.country].join(' ').toLowerCase().includes(query),
+    );
+  }, [products, search]);
+
+  // Médias encore hébergés sur Firebase Storage : { chemin en base → adresse }
+  const legacyMedia = useMemo(() => {
+    const found: Record<string, string> = {};
+    products.forEach((product) => {
+      if (isFirebaseStorageUrl(product.image)) found[`products/${product.id}/image`] = product.image!;
+      if (isFirebaseStorageUrl(product.video)) found[`products/${product.id}/video`] = product.video!;
+      Object.entries(product.images || {}).forEach(([index, url]) => {
+        if (isFirebaseStorageUrl(url)) found[`products/${product.id}/images/${index}`] = url;
+      });
+    });
+    categories.forEach((category) => {
+      if (isFirebaseStorageUrl(category.picUrl)) found[`Category/${category.id}/picUrl`] = category.picUrl;
+    });
+    countries.forEach((country) => {
+      if (isFirebaseStorageUrl(country.url)) found[`Country/${country.id}/url`] = country.url;
+    });
+    return found;
+  }, [products, categories, countries]);
+  const legacyCount = new Set(Object.values(legacyMedia)).size;
+
+  const openForm = (product?: Product) => {
+    setError('');
+    setNotice('');
+    setManualUrl('');
+    if (product) {
+      setForm(toForm(product));
+      setEditingId(product.id);
+    } else {
+      setForm(emptyForm(categoryOptions[0]?.[0] || '', countryOptions[0] || ''));
+      setEditingId('new');
     }
+    window.scrollTo(0, 0);
   };
 
-  const uploadImage = async () => {
-    if (!selectedFile) return '';
+  const closeForm = () => {
+    setEditingId(null);
+    setError('');
+  };
 
+  const setField = <K extends keyof ProductForm>(key: K, value: ProductForm[K]) =>
+    setForm((prev) => ({ ...prev, [key]: value }));
+
+  const handleFiles = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (files.length === 0) return;
     setUploading(true);
+    setError('');
     try {
-      const fileRef = storageRef(storage, `products/${Date.now()}_${selectedFile.name}`);
-      const snapshot = await uploadBytes(fileRef, selectedFile);
-      const downloadURL = await getDownloadURL(snapshot.ref);
-      return downloadURL;
-    } catch (error) {
-      console.error("Erreur lors de l'upload de l'image:", error);
-      return '';
+      for (const file of files) {
+        const uploaded = await uploadToImageKit(file, { folder: IMAGEKIT_FOLDERS.products });
+        if (file.type.startsWith('video/')) {
+          setForm((prev) => ({ ...prev, video: uploaded.url }));
+        } else {
+          setForm((prev) => ({ ...prev, images: [...prev.images, uploaded.url] }));
+        }
+      }
+    } catch (err: any) {
+      console.error("Erreur lors de l'envoi du média :", err);
+      setError(err?.message || "L'envoi du fichier a échoué.");
     } finally {
       setUploading(false);
     }
   };
 
-  const handleAddProduct = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const imageUrl = await uploadImage();
-    
-    const productToAdd = {
-      ...newProduct,
-      image: imageUrl,
-      images: imageUrl ? [imageUrl] : []
+  const addManualUrl = () => {
+    const url = manualUrl.trim();
+    if (!/^https:\/\/\S+$/.test(url)) {
+      setError("Saisissez l'adresse complète du média (https://…).");
+      return;
+    }
+    setError('');
+    if (isVideoUrl(url)) setField('video', url);
+    else if (!form.images.includes(url)) setField('images', [...form.images, url]);
+    setManualUrl('');
+  };
+
+  const makeMain = (url: string) => setField('images', [url, ...form.images.filter((image) => image !== url)]);
+  const removeImage = (url: string) => setField('images', form.images.filter((image) => image !== url));
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError('');
+    const price = Number(form.price);
+    if (!Number.isFinite(price) || price < 0) {
+      setError('Indiquez un prix valide.');
+      return;
+    }
+    if (form.images.length === 0) {
+      setError('Ajoutez au moins une image du produit.');
+      return;
+    }
+
+    const data = {
+      name: form.name.trim(),
+      description: form.description.trim(),
+      price,
+      category: form.category,
+      country: form.country,
+      // Clé combinée utilisée par les filtres « catégorie + pays »
+      category_country: `${form.category.toLowerCase()}_${form.country}`,
+      image: form.images[0],
+      images: form.images,
+      video: form.video || null,
+      favorite: form.favorite,
+      starred: form.starred,
+      hasDate: form.hasDate,
+      hasPhoto: form.hasPhoto,
+      hasSize: form.hasSize,
+      hasText: form.hasText,
     };
 
+    setSaving(true);
     try {
-      const productsRef = dbRef(database, 'products');
-      await push(productsRef, productToAdd);
-      resetForm();
-      setActiveTab('view');
-    } catch (error) {
-      console.error('Erreur lors de l\'ajout du produit:', error);
+      if (editingId === 'new') {
+        // Champs attendus par l'application mobile
+        await push(ref(database, 'products'), {
+          ...data,
+          color: [0.976, 0.512, 0.583],
+          inCart: false,
+          isWished: false,
+        });
+        setNotice(`« ${data.name} » a été ajouté.`);
+      } else {
+        await update(ref(database, `products/${editingId}`), data);
+        setNotice(`« ${data.name} » a été mis à jour.`);
+      }
+      setEditingId(null);
+    } catch (err) {
+      console.error("Erreur lors de l'enregistrement du produit :", err);
+      setError("Le produit n'a pas pu être enregistré.");
+    } finally {
+      setSaving(false);
     }
   };
 
-  const handleUpdateProduct = async (e: React.FormEvent) => {
-    e.preventDefault();
-    let imageUrl = editingProduct.image;
-    
-    if (selectedFile) {
-      imageUrl = await uploadImage();
-    }
-
-    const productToUpdate = {
-      ...editingProduct,
-      image: imageUrl,
-      images: imageUrl ? [imageUrl, ...editingProduct.images.filter((img: string) => img !== imageUrl)] : editingProduct.images
-    };
-
+  const handleDelete = async (product: Product) => {
+    if (!window.confirm(`Supprimer définitivement « ${product.name} » ?`)) return;
+    setNotice('');
     try {
-      const productRef = dbRef(database, `products/${editingProduct.id}`);
-      await update(productRef, productToUpdate);
-      resetForm();
-      setActiveTab('view');
-    } catch (error) {
-      console.error('Erreur lors de la mise à jour du produit:', error);
+      await remove(ref(database, `products/${product.id}`));
+      setNotice(`« ${product.name} » a été supprimé.`);
+    } catch (err) {
+      console.error('Erreur lors de la suppression du produit :', err);
+      setError("Le produit n'a pas pu être supprimé.");
     }
   };
 
-  const handleDeleteProduct = async (productId: string) => {
-    if (window.confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')) {
+  // ImageKit récupère lui-même chaque fichier Firebase, puis la base pointe vers la nouvelle adresse.
+  const migrateLegacyMedia = async () => {
+    const urls = [...new Set(Object.values(legacyMedia))];
+    if (
+      !window.confirm(
+        `Copier ${urls.length} média(s) de Firebase Storage vers ImageKit et mettre à jour la base ?\n\nLes fichiers d'origine ne sont pas supprimés de Firebase.`,
+      )
+    ) {
+      return;
+    }
+    setError('');
+    setNotice('');
+    setMigration({ done: 0, total: urls.length });
+    const moved = new Map<string, string>();
+    let failed = 0;
+    for (const url of urls) {
       try {
-        const productRef = dbRef(database, `products/${productId}`);
-        await remove(productRef);
-      } catch (error) {
-        console.error('Erreur lors de la suppression du produit:', error);
+        const path = Object.keys(legacyMedia).find((key) => legacyMedia[key] === url) || '';
+        const folder = path.startsWith('Category')
+          ? IMAGEKIT_FOLDERS.categories
+          : path.startsWith('Country')
+            ? IMAGEKIT_FOLDERS.countries
+            : IMAGEKIT_FOLDERS.products;
+        moved.set(url, (await uploadToImageKit(url, { folder })).url);
+      } catch (err) {
+        console.error('Migration impossible pour', url, err);
+        failed += 1;
       }
+      setMigration((prev) => prev && { ...prev, done: prev.done + 1 });
+    }
+    try {
+      const updates: Record<string, string> = {};
+      Object.entries(legacyMedia).forEach(([path, url]) => {
+        const next = moved.get(url);
+        if (next) updates[path] = next;
+      });
+      if (Object.keys(updates).length) await update(ref(database), updates);
+      setNotice(
+        `${moved.size} média(s) migré(s) vers ImageKit.` + (failed ? ` ${failed} n'ont pas pu être copiés.` : ''),
+      );
+    } catch (err) {
+      console.error('Mise à jour de la base impossible après migration :', err);
+      setError("Les fichiers ont été copiés mais la base n'a pas pu être mise à jour.");
+    } finally {
+      setMigration(null);
     }
   };
 
-  const resetForm = () => {
-    setNewProduct({
-      name: '',
-      description: '',
-      price: 0,
-      category: 'packs',
-      category_country: 'packs_Cameroun',
-      country: 'Cameroun',
-      color: [0.976, 0.512, 0.583],
-      favorite: false,
-      hasDate: false,
-      hasPhoto: false,
-      hasSize: false,
-      hasText: false,
-      image: '',
-      images: [],
-      inCart: false,
-      isWished: false,
-      starred: false
-    });
-    setSelectedFile(null);
-    setEditingProduct(null);
-  };
+  if (loading) return <Spinner />;
 
-  const startEditing = (product: any) => {
-    setEditingProduct(product);
-    setActiveTab('edit');
-  };
+  /* ---------- Formulaire ---------- */
+  if (editingId) {
+    return (
+      <form onSubmit={handleSubmit} className="card p-6">
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <h2 className="text-lg font-bold">{editingId === 'new' ? 'Nouveau produit' : 'Modifier le produit'}</h2>
+          <button type="button" onClick={closeForm} className="btn btn-ghost btn-sm">
+            ← Retour à la liste
+          </button>
+        </div>
 
-  const tabVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: -20 }
-  };
+        {error && <p className="alert alert-error mb-4">{error}</p>}
 
-  const itemVariants = {
-    hidden: { opacity: 0, x: -20 },
-    visible: (i: number) => ({
-      opacity: 1,
-      x: 0,
-      transition: {
-        delay: i * 0.05,
-        duration: 0.3
-      }
-    })
-  };
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div>
+            <label htmlFor="product-name" className="field-label">Nom du produit</label>
+            <input id="product-name" type="text" className="field" value={form.name} onChange={(e) => setField('name', e.target.value)} required />
+          </div>
+          <div>
+            <label htmlFor="product-price" className="field-label">Prix (FCFA)</label>
+            <input id="product-price" type="number" min="0" step="1" inputMode="numeric" className="field" value={form.price} onChange={(e) => setField('price', e.target.value)} required />
+          </div>
+          <div>
+            <label htmlFor="product-category" className="field-label">Catégorie</label>
+            <select id="product-category" className="field" value={form.category} onChange={(e) => setField('category', e.target.value)} required>
+              <option value="" disabled>Sélectionnez une catégorie</option>
+              {categoryOptions.map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="product-country" className="field-label">Pays de livraison</label>
+            <select id="product-country" className="field" value={form.country} onChange={(e) => setField('country', e.target.value)} required>
+              <option value="" disabled>Sélectionnez un pays</option>
+              {countryOptions.map((value) => (
+                <option key={value} value={value}>{countryLabel(value)}</option>
+              ))}
+            </select>
+          </div>
+          <div className="md:col-span-2">
+            <label htmlFor="product-description" className="field-label">Description</label>
+            <textarea id="product-description" className="field" rows={4} value={form.description} onChange={(e) => setField('description', e.target.value)} required />
+          </div>
 
+          {/* Médias */}
+          <div className="md:col-span-2">
+            <span className="field-label">Photos et vidéo</span>
+            {!isImageKitConfigured && (
+              <p className="alert alert-warning mb-3">
+                ImageKit n'est pas encore configuré (variables VITE_IMAGEKIT_…) : l'envoi de fichiers est désactivé.
+                Vous pouvez en attendant coller l'adresse d'un média déjà en ligne.
+              </p>
+            )}
+            <div className="flex flex-wrap gap-3">
+              {form.images.map((url, index) => (
+                <div key={url} className={`relative h-28 w-28 overflow-hidden rounded-lg ring-2 ${index === 0 ? 'ring-primary' : 'ring-gray-200'}`}>
+                  <MediaImage src={url} alt="" width={224} height={224} className="h-full w-full object-cover" />
+                  {index === 0 ? (
+                    <span className="absolute bottom-0 left-0 right-0 bg-primary py-0.5 text-center text-[11px] font-semibold text-white">
+                      Principale
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => makeMain(url)}
+                      className="absolute bottom-1 left-1 rounded bg-white/90 p-1 text-gray-700 shadow hover:text-primary"
+                      title="Définir comme image principale"
+                      aria-label="Définir comme image principale"
+                    >
+                      <StarIcon className="h-4 w-4" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => removeImage(url)}
+                    className="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-gray-700 shadow hover:text-red-600"
+                    title="Retirer cette image"
+                    aria-label="Retirer cette image"
+                  >
+                    <XMarkIcon className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+
+              {form.video && (
+                <div className="relative h-28 w-44 overflow-hidden rounded-lg bg-black ring-2 ring-gray-200">
+                  <video src={form.video} className="h-full w-full object-cover" muted playsInline controls />
+                  <button
+                    type="button"
+                    onClick={() => setField('video', '')}
+                    className="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-gray-700 shadow hover:text-red-600"
+                    title="Retirer la vidéo"
+                    aria-label="Retirer la vidéo"
+                  >
+                    <XMarkIcon className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+
+              {isImageKitConfigured && (
+                <label
+                  className={`flex h-28 w-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-gray-300 text-center text-xs text-gray-500 transition-colors hover:border-primary hover:text-primary ${
+                    uploading ? 'pointer-events-none opacity-60' : ''
+                  }`}
+                >
+                  <ArrowUpTrayIcon className="h-6 w-6" />
+                  {uploading ? 'Envoi…' : 'Ajouter'}
+                  <input type="file" accept="image/*,video/*" multiple className="hidden" onChange={handleFiles} disabled={uploading} />
+                </label>
+              )}
+            </div>
+            <p className="mt-2 text-xs text-gray-500">
+              Les fichiers sont envoyés sur ImageKit. Images : 10 Mo max. · Vidéo (une par produit) : 100 Mo max.
+            </p>
+            <div className="mt-3 flex max-w-xl gap-2">
+              <input
+                type="url"
+                className="field"
+                placeholder="Ou collez l'adresse d'un média (https://…)"
+                value={manualUrl}
+                onChange={(e) => setManualUrl(e.target.value)}
+                aria-label="Adresse d'un média déjà en ligne"
+              />
+              <button type="button" onClick={addManualUrl} className="btn btn-outline btn-sm shrink-0" disabled={!manualUrl.trim()}>
+                Ajouter
+              </button>
+            </div>
+          </div>
+
+          {/* Options */}
+          <fieldset className="md:col-span-2">
+            <legend className="field-label">Options</legend>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {OPTIONS.map(({ key, label, hint }) => (
+                <label key={key} className="flex cursor-pointer items-start gap-3 rounded-lg border border-gray-200 p-3 hover:border-gray-300">
+                  <input
+                    type="checkbox"
+                    className="check mt-0.5"
+                    checked={Boolean(form[key])}
+                    onChange={(e) => setField(key, e.target.checked as never)}
+                  />
+                  <span>
+                    <span className="block text-sm font-medium text-gray-900">{label}</span>
+                    <span className="block text-xs text-gray-500">{hint}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+
+        <div className="mt-6 flex justify-end gap-3">
+          <button type="button" onClick={closeForm} className="btn btn-ghost" disabled={saving}>
+            Annuler
+          </button>
+          <button type="submit" className="btn btn-primary" disabled={saving || uploading}>
+            {saving ? 'Enregistrement…' : editingId === 'new' ? 'Ajouter le produit' : 'Enregistrer'}
+          </button>
+        </div>
+      </form>
+    );
+  }
+
+  /* ---------- Liste ---------- */
   return (
-    <div className="p-6">
-      <motion.h1 
-        className="text-2xl font-bold mb-6"
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-      >
-        Tous les Produits
-      </motion.h1>
-      
-      <div className="flex mb-6 border-b">
-        <motion.button
-          className={`px-4 py-2 font-medium ${activeTab === 'view' ? 'border-b-2 border-primary text-primary' : 'text-gray-500'}`}
-          onClick={() => setActiveTab('view')}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          Voir les Produits
-        </motion.button>
-        <motion.button
-          className={`px-4 py-2 font-medium ${activeTab === 'add' ? 'border-b-2 border-primary text-primary' : 'text-gray-500'}`}
-          onClick={() => {
-            resetForm();
-            setActiveTab('add');
-          }}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          Ajouter un Produit
-        </motion.button>
+    <div>
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="relative min-w-[14rem] flex-1">
+          <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+          <input
+            type="search"
+            className="field pl-10"
+            placeholder="Nom, catégorie, pays…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Rechercher un produit"
+          />
+        </div>
+        <button type="button" onClick={() => openForm()} className="btn btn-primary">
+          <PlusIcon className="h-5 w-5" />
+          Ajouter un produit
+        </button>
       </div>
 
-      <AnimatePresence mode="wait">
-        {activeTab === 'view' ? (
-          <motion.div
-            key="view"
-            variants={tabVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            className="bg-white rounded-lg shadow overflow-hidden"
-          >
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Image</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prix</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Catégorie</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pays</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {products.map((product, i) => (
-                    <motion.tr 
-                      key={product.id}
-                      custom={i}
-                      initial="hidden"
-                      animate="visible"
-                      variants={itemVariants}
-                      whileHover={{ backgroundColor: 'rgba(243, 244, 246, 1)' }}
-                    >
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <img src={product.image} alt={product.name} className="h-10 w-10 rounded-full object-cover" />
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="font-medium text-gray-900">{product.name}</div>
-                        <div className="text-sm text-gray-500 line-clamp-1">{product.description}</div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {product.price} FCFA
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {product.category}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {product.country}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                        <motion.button 
-                          className="text-indigo-600 hover:text-indigo-900 mr-4 flex items-center"
-                          onClick={() => startEditing(product)}
-                          whileHover={{ scale: 1.1 }}
-                          whileTap={{ scale: 0.9 }}
-                        >
-                          <PencilIcon className="h-5 w-5 mr-1" />
-                          Modifier
-                        </motion.button>
-                        <motion.button 
-                          className="text-red-600 hover:text-red-900 flex items-center"
-                          onClick={() => handleDeleteProduct(product.id)}
-                          whileHover={{ scale: 1.1 }}
-                          whileTap={{ scale: 0.9 }}
-                        >
-                          <TrashIcon className="h-5 w-5 mr-1" />
-                          Supprimer
-                        </motion.button>
-                      </td>
-                    </motion.tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </motion.div>
+      {error && <p className="alert alert-error mb-4">{error}</p>}
+      {notice && <p className="alert alert-success mb-4">{notice}</p>}
+
+      {legacyCount > 0 && (
+        <div className="alert alert-warning mb-4 flex-wrap items-center justify-between">
+          <span>
+            {legacyCount} média(s) sont encore hébergés sur Firebase Storage.
+            {!isImageKitConfigured && ' Configurez ImageKit pour pouvoir les migrer.'}
+          </span>
+          {isImageKitConfigured && (
+            <button type="button" onClick={migrateLegacyMedia} className="btn btn-outline btn-sm" disabled={Boolean(migration)}>
+              {migration ? `Migration ${migration.done}/${migration.total}…` : 'Migrer vers ImageKit'}
+            </button>
+          )}
+        </div>
+      )}
+
+      <p className="mb-3 text-sm text-gray-500">
+        {filtered.length} produit{filtered.length > 1 ? 's' : ''}
+      </p>
+
+      <div className="card overflow-hidden">
+        {filtered.length === 0 ? (
+          <p className="p-6 text-center text-sm text-gray-500">Aucun produit.</p>
         ) : (
-          <motion.div
-            key="form"
-            variants={tabVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            className="bg-white rounded-lg shadow p-6"
-          >
-            <h2 className="text-xl font-bold mb-4">
-              {activeTab === 'add' ? 'Ajouter un Nouveau Produit' : 'Modifier le Produit'}
-            </h2>
-            <form onSubmit={activeTab === 'add' ? handleAddProduct : handleUpdateProduct}>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Nom du Produit</label>
-                  <input
-                    type="text"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                    value={activeTab === 'add' ? newProduct.name : editingProduct?.name}
-                    onChange={(e) => activeTab === 'add' 
-                      ? setNewProduct({...newProduct, name: e.target.value}) 
-                      : setEditingProduct({...editingProduct, name: e.target.value})}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Prix (FCFA)</label>
-                  <input
-                    type="number"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                    value={activeTab === 'add' ? newProduct.price : editingProduct?.price}
-                    onChange={(e) => activeTab === 'add' 
-                      ? setNewProduct({...newProduct, price: Number(e.target.value)}) 
-                      : setEditingProduct({...editingProduct, price: Number(e.target.value)})}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Catégorie</label>
-                  <select
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                    value={activeTab === 'add' ? newProduct.category : editingProduct?.category}
-                    onChange={(e) => activeTab === 'add' 
-                      ? setNewProduct({...newProduct, category: e.target.value}) 
-                      : setEditingProduct({...editingProduct, category: e.target.value})}
-                    required
-                  >
-                    <option value="packs">Packs</option>
-                    <option value="cartes">Cartes</option>
-                    <option value="autres">Autres</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Pays</label>
-                  <input
-                    type="text"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                    value={activeTab === 'add' ? newProduct.country : editingProduct?.country}
-                    onChange={(e) => activeTab === 'add' 
-                      ? setNewProduct({...newProduct, country: e.target.value}) 
-                      : setEditingProduct({...editingProduct, country: e.target.value})}
-                    required
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                  <textarea
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                    rows={3}
-                    value={activeTab === 'add' ? newProduct.description : editingProduct?.description}
-                    onChange={(e) => activeTab === 'add' 
-                      ? setNewProduct({...newProduct, description: e.target.value}) 
-                      : setEditingProduct({...editingProduct, description: e.target.value})}
-                    required
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Image du Produit
-                  </label>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                  />
-                  {uploading && <p className="text-sm text-gray-500 mt-1">Téléchargement en cours...</p>}
-                  {activeTab === 'edit' && editingProduct?.image && !selectedFile && (
-                    <div className="mt-2">
-                      <img 
-                        src={editingProduct.image} 
-                        alt="Current product" 
-                        className="h-20 w-20 object-cover rounded"
-                      />
-                      <p className="text-sm text-gray-500 mt-1">Image actuelle</p>
-                    </div>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <label className="flex items-center">
-                    <input
-                      type="checkbox"
-                      className="rounded text-primary focus:ring-primary"
-                      checked={activeTab === 'add' ? newProduct.favorite : editingProduct?.favorite}
-                      onChange={(e) => activeTab === 'add' 
-                        ? setNewProduct({...newProduct, favorite: e.target.checked}) 
-                        : setEditingProduct({...editingProduct, favorite: e.target.checked})}
-                    />
-                    <span className="ml-2 text-sm text-gray-700">Favori</span>
-                  </label>
-                  <label className="flex items-center">
-                    <input
-                      type="checkbox"
-                      className="rounded text-primary focus:ring-primary"
-                      checked={activeTab === 'add' ? newProduct.hasDate : editingProduct?.hasDate}
-                      onChange={(e) => activeTab === 'add' 
-                        ? setNewProduct({...newProduct, hasDate: e.target.checked}) 
-                        : setEditingProduct({...editingProduct, hasDate: e.target.checked})}
-                    />
-                    <span className="ml-2 text-sm text-gray-700">Avec Date</span>
-                  </label>
-                  <label className="flex items-center">
-                    <input
-                      type="checkbox"
-                      className="rounded text-primary focus:ring-primary"
-                      checked={activeTab === 'add' ? newProduct.hasPhoto : editingProduct?.hasPhoto}
-                      onChange={(e) => activeTab === 'add' 
-                        ? setNewProduct({...newProduct, hasPhoto: e.target.checked}) 
-                        : setEditingProduct({...editingProduct, hasPhoto: e.target.checked})}
-                    />
-                    <span className="ml-2 text-sm text-gray-700">Avec Photo</span>
-                  </label>
-                </div>
-                <div className="space-y-2">
-                  <label className="flex items-center">
-                    <input
-                      type="checkbox"
-                      className="rounded text-primary focus:ring-primary"
-                      checked={activeTab === 'add' ? newProduct.hasSize : editingProduct?.hasSize}
-                      onChange={(e) => activeTab === 'add' 
-                        ? setNewProduct({...newProduct, hasSize: e.target.checked}) 
-                        : setEditingProduct({...editingProduct, hasSize: e.target.checked})}
-                    />
-                    <span className="ml-2 text-sm text-gray-700">Avec Taille</span>
-                  </label>
-                  <label className="flex items-center">
-                    <input
-                      type="checkbox"
-                      className="rounded text-primary focus:ring-primary"
-                      checked={activeTab === 'add' ? newProduct.hasText : editingProduct?.hasText}
-                      onChange={(e) => activeTab === 'add' 
-                        ? setNewProduct({...newProduct, hasText: e.target.checked}) 
-                        : setEditingProduct({...editingProduct, hasText: e.target.checked})}
-                    />
-                    <span className="ml-2 text-sm text-gray-700">Avec Texte</span>
-                  </label>
-                  <label className="flex items-center">
-                    <input
-                      type="checkbox"
-                      className="rounded text-primary focus:ring-primary"
-                      checked={activeTab === 'add' ? newProduct.starred : editingProduct?.starred}
-                      onChange={(e) => activeTab === 'add' 
-                        ? setNewProduct({...newProduct, starred: e.target.checked}) 
-                        : setEditingProduct({...editingProduct, starred: e.target.checked})}
-                    />
-                    <span className="ml-2 text-sm text-gray-700">Mise en avant</span>
-                  </label>
-                </div>
-              </div>
-              <div className="mt-6">
-                <motion.button
-                  type="submit"
-                  className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary-dark flex items-center"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  disabled={uploading}
-                >
-                  <PlusIcon className="h-5 w-5 mr-2" />
-                  {activeTab === 'add' ? 'Ajouter le Produit' : 'Mettre à Jour'}
-                </motion.button>
-              </div>
-            </form>
-          </motion.div>
+          <div className="overflow-x-auto">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Produit</th>
+                  <th>Prix</th>
+                  <th>Catégorie</th>
+                  <th>Pays</th>
+                  <th>Options</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((product) => (
+                  <tr key={product.id} className="hover:bg-gray-50">
+                    <td>
+                      <div className="flex items-center gap-3">
+                        <MediaImage
+                          src={product.image || product.images?.[0]}
+                          alt=""
+                          width={96}
+                          height={96}
+                          className="h-12 w-12 shrink-0 rounded-lg object-cover"
+                        />
+                        <div className="min-w-0">
+                          <div className="font-medium text-gray-900">{product.name}</div>
+                          <div className="max-w-xs truncate text-xs text-gray-500">{product.description}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="whitespace-nowrap font-medium">{formatXAF(product.price)}</td>
+                    <td className="capitalize">{product.category || '—'}</td>
+                    <td>{countryLabel(product.country) || '—'}</td>
+                    <td>
+                      <div className="flex flex-wrap gap-1">
+                        {product.starred && <span className="badge bg-amber-100 text-amber-800">Vedette</span>}
+                        {product.hasText && <span className="badge bg-gray-100 text-gray-700">Texte</span>}
+                        {product.hasPhoto && <span className="badge bg-gray-100 text-gray-700">Photo</span>}
+                        {product.hasSize && <span className="badge bg-gray-100 text-gray-700">Taille</span>}
+                        {product.hasDate && <span className="badge bg-gray-100 text-gray-700">Date</span>}
+                      </div>
+                    </td>
+                    <td>
+                      <div className="flex gap-1">
+                        <button
+                          type="button"
+                          onClick={() => openForm(product)}
+                          className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-primary"
+                          title="Modifier"
+                          aria-label={`Modifier ${product.name}`}
+                        >
+                          <PencilIcon className="h-5 w-5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(product)}
+                          className="rounded p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600"
+                          title="Supprimer"
+                          aria-label={`Supprimer ${product.name}`}
+                        >
+                          <TrashIcon className="h-5 w-5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
-      </AnimatePresence>
+      </div>
     </div>
   );
 };

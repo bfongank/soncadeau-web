@@ -1,321 +1,136 @@
 import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { onValue, ref } from 'firebase/database';
+import { ChevronDownIcon } from '@heroicons/react/24/outline';
+import LoginPrompt from '../components/LoginPrompt';
+import MediaImage from '../components/MediaImage';
+import Spinner from '../components/Spinner';
+import { countryLabel } from '../config/countries';
+import { paymentStatusColor } from '../config/payments';
 import { useUser } from '../contexts/UserContext';
 import { database } from '../firebase/firebaseConfig';
-import { ref, onValue } from 'firebase/database';
-import { Link } from 'react-router-dom';
-import { ChevronDownIcon } from '@heroicons/react/24/outline';
+import { formatDate, formatXAF } from '../lib/format';
+import { getLineItems, normalizeStatus, orderRecipient, statusColor, toList } from '../lib/orders';
 
 const OrdersPage = () => {
-  const { currentUser } = useUser();
+  const { currentUser, loading: userLoading } = useUser();
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [expandedOrders, setExpandedOrders] = useState<Record<string, boolean>>({});
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (!currentUser) return;
-
-    const ordersRef = ref(database, `users/${currentUser.uid}/orders`);
-    onValue(ordersRef, (snapshot) => {
-      const data = snapshot.val();
-      if (data) {
-        const ordersArray = Object.entries(data)
-          .filter(([_, order]) => order !== null)
-          .map(([key, order]) => ({ 
-            id: key, 
-            ...(order as object)
-          }));
-        setOrders(ordersArray);
-        
-        const initialExpandedState = ordersArray.reduce((acc, order) => {
-          acc[order.id] = false;
-          return acc;
-        }, {} as Record<string, boolean>);
-        setExpandedOrders(initialExpandedState);
-      } else {
-        setOrders([]);
-        setExpandedOrders({});
-      }
+    return onValue(ref(database, `users/${currentUser.uid}/orders`), (snapshot) => {
+      const list = toList(snapshot.val());
+      // Les plus récentes d'abord
+      list.sort((a: any, b: any) => String(b.order_date || '').localeCompare(String(a.order_date || '')));
+      setOrders(list);
       setLoading(false);
     });
   }, [currentUser]);
 
-  const toggleOrderExpansion = (orderId: string) => {
-    setExpandedOrders(prev => ({
-      ...prev,
-      [orderId]: !prev[orderId]
-    }));
-  };
-
-  // Variantes d'animation
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        when: "beforeChildren",
-        staggerChildren: 0.1
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-        damping: 10
-      }
-    }
-  };
-
-  const expandVariants = {
-    collapsed: { height: 0, opacity: 0 },
-    expanded: { 
-      height: "auto", 
-      opacity: 1,
-      transition: {
-        type: "spring",
-        stiffness: 200,
-        damping: 20
-      }
-    }
-  };
-
+  if (userLoading) return <Spinner />;
   if (!currentUser) {
-    return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="container mx-auto px-4 py-8 text-center"
-      >
-        <motion.h2 variants={itemVariants} className="text-2xl font-bold mb-4">
-          Vos Commandes
-        </motion.h2>
-        <motion.p variants={itemVariants} className="mb-4">
-          Veuillez vous connecter pour voir vos commandes
-        </motion.p>
-        <motion.div variants={itemVariants}>
-          <Link to="/login" className="btn btn-primary">Connexion</Link>
-        </motion.div>
-      </motion.div>
-    );
+    return <LoginPrompt title="Vos commandes" message="Veuillez vous connecter pour voir vos commandes." />;
   }
+  if (loading) return <Spinner label="Chargement des commandes…" />;
 
-  if (loading) {
+  if (orders.length === 0) {
     return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="container mx-auto px-4 py-8 text-center"
-      >
-        <motion.div
-          animate={{ 
-            opacity: [0.5, 1, 0.5],
-            transition: { duration: 1.5, repeat: Infinity }
-          }}
-        >
-          Chargement des commandes...
-        </motion.div>
-      </motion.div>
+      <div className="container py-16 text-center">
+        <h1 className="page-title mb-3">Vos commandes</h1>
+        <p className="mb-6 text-gray-600">Vous n'avez pas encore passé de commande.</p>
+        <Link to="/products" className="btn btn-primary">
+          Commencer vos achats
+        </Link>
+      </div>
     );
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="container mx-auto px-4 py-8"
-    >
-      <motion.h2 
-        initial={{ y: -20 }}
-        animate={{ y: 0 }}
-        transition={{ type: "spring", stiffness: 100 }}
-        className="text-2xl font-bold mb-6"
-      >
-        Vos Commandes
-      </motion.h2>
-      
-      <AnimatePresence>
-        {orders.length === 0 ? (
-          <motion.div
-            key="empty-orders"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="text-center py-10"
-          >
-            <motion.p className="mb-4">
-              Vous n'avez passé aucune commande
-            </motion.p>
-            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-              <Link to="/" className="btn btn-primary">Commencer vos achats</Link>
-            </motion.div>
-          </motion.div>
-        ) : (
-          <motion.div 
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="space-y-4"
-          >
-            {orders.map((order) => {
-              const orderItems = Object.entries(order)
-                .filter(([key]) => ![
-                  'id',
-                  'userId',
-                  'country',
-                  'quantity',
-                  'billing_country', 
-                  'billing_zip_town',
-                  'billing_name',
-                  'billing_street',
-                  'recipient',
-                  'status',
-                  'total',
-                  'order_date',
-                  'orderNumber',
-                  'number of products',
-                  'payment_method',
-                  'delivery_date',
-                  'delivery_country',
-                  'deliveryFee',
-                  'delivery_type'
-                ].includes(key))
-                .map(([_, item]) => item);
+    <div className="container py-8">
+      <h1 className="page-title mb-6">Vos commandes</h1>
 
-              const isExpanded = expandedOrders[order.id] || false;
-
-              return (
-                <motion.div
-                  key={order.id}
-                  variants={itemVariants}
-                  layout
-                  className="bg-white rounded-lg shadow-md overflow-hidden"
-                  whileHover={{ y: -2 }}
-                >
-                  {/* En-tête de la commande */}
-                  <motion.div 
-                    className="p-6 cursor-pointer hover:bg-gray-50 transition-colors"
-                    onClick={() => toggleOrderExpansion(order.id)}
-                    layout
-                  >
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h3 className="text-lg font-bold">Commande #{order.orderNumber}</h3>
-                        <p className="text-gray-500 text-sm mt-1">
-                          {new Date(order.order_date).toLocaleDateString('fr-FR')}
-                        </p>
-                      </div>
-                      <div className="flex items-center space-x-4">
-                        <motion.div
-                          animate={{
-                            scale: isExpanded ? 1.05 : 1,
-                            transition: { type: "spring", stiffness: 300 }
-                          }}
-                        >
-                          <span className={`px-3 py-1 rounded-full text-sm ${
-                            order.status === 'Delivered' ? 'bg-green-100 text-green-800' : 
-                            order.status === 'Cancelled' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'
-                          }`}>
-                            {order.status === 'Delivered' ? 'Livré' : 
-                             order.status === 'Cancelled' ? 'Annulé' : 'En traitement'}
-                          </span>
-                        </motion.div>
-                        <motion.button 
-                          className="text-gray-500 hover:text-gray-700"
-                          animate={{ rotate: isExpanded ? 180 : 0 }}
-                        >
-                          <ChevronDownIcon className="h-5 w-5" />
-                        </motion.button>
-                      </div>
-                    </div>
-
-                    <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div>
-                        <h4 className="text-sm font-semibold text-gray-500">Destinataire</h4>
-                        <p>{order.recipient || 'Non spécifié'}</p>
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-semibold text-gray-500">Pays</h4>
-                        <p>{order.delivery_country || 'Non spécifié'}</p>
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-semibold text-gray-500">Total</h4>
-                        <p className="font-bold">{order.total || '0'} FCFA</p>
-                      </div>
-                    </div>
-                  </motion.div>
-
-                  {/* Détails de la commande */}
-                  <AnimatePresence>
-                    {isExpanded && (
-                      <motion.div
-                        initial="collapsed"
-                        animate="expanded"
-                        exit="collapsed"
-                        variants={expandVariants}
-                        className="border-t px-6 overflow-hidden"
-                      >
-                        <div className="py-4">
-                          <h4 className="font-semibold mb-3">Articles ({orderItems.length})</h4>
-                          <div className="space-y-4">
-                            {orderItems.map((item: any, index) => (
-                              <motion.div
-                                key={index}
-                                initial={{ opacity: 0, x: -20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ delay: index * 0.05 }}
-                                className="flex items-start justify-between py-2"
-                              >
-                                <div className="flex items-center space-x-4">
-                                  <motion.img 
-                                    src={item.image} 
-                                    alt={item.name} 
-                                    className="w-12 h-12 object-cover rounded"
-                                    whileHover={{ scale: 1.05 }}
-                                  />
-                                  <div>
-                                    <h5 className="font-medium">{item.name}</h5>
-                                    <p className="text-sm text-gray-500">Quantité: {item.quantity || 1}</p>
-                                    {item.size && <p className="text-sm text-gray-500">Taille: {item.size}</p>}
-                                    {item.customText && <p className="text-sm text-gray-500">Texte: {item.customText}</p>}
-                                  </div>
-                                </div>
-                                <p className="font-medium">
-                                  {(item.price * (item.quantity || 1)).toLocaleString('fr-FR')} FCFA
-                                </p>
-                              </motion.div>
-                            ))}
-                          </div>
-
-                          <motion.div 
-                            className="mt-4 flex justify-end"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ delay: 0.2 }}
-                          >
-                            <Link 
-                              to={`/orders/${order.id}`} 
-                              className="text-sm text-primary hover:underline"
-                            >
-                              Voir les détails complets
-                            </Link>
-                          </motion.div>
-                        </div>
-                      </motion.div>
+      <div className="space-y-4">
+        {orders.map((order) => {
+          const items = getLineItems(order);
+          const isExpanded = Boolean(expanded[order.id]);
+          return (
+            <article key={order.id} className="card overflow-hidden">
+              <button
+                type="button"
+                className="block w-full p-5 text-left transition-colors hover:bg-gray-50"
+                onClick={() => setExpanded((prev) => ({ ...prev, [order.id]: !prev[order.id] }))}
+                aria-expanded={isExpanded}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg font-bold">Commande n° {order.orderNumber ?? order.id}</h2>
+                    <p className="mt-1 text-sm text-gray-500">{formatDate(order.order_date)}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className={`badge ${statusColor(order.status)}`}>{normalizeStatus(order.status)}</span>
+                    {order.payment_status && (
+                      <span className={`badge ${paymentStatusColor(order.payment_status)}`}>
+                        Paiement : {order.payment_status}
+                      </span>
                     )}
-                  </AnimatePresence>
-                </motion.div>
-              );
-            })}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+                    <ChevronDownIcon
+                      className={`h-5 w-5 text-gray-500 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                    />
+                  </div>
+                </div>
+                <dl className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
+                  <div>
+                    <dt className="font-semibold text-gray-500">Destinataire</dt>
+                    <dd>{orderRecipient(order) || 'Non précisé'}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-gray-500">Pays de livraison</dt>
+                    <dd>{countryLabel(order.delivery_country) || 'Non précisé'}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-gray-500">Total</dt>
+                    <dd className="font-bold">{formatXAF(order.total)}</dd>
+                  </div>
+                </dl>
+              </button>
+
+              {isExpanded && (
+                <div className="border-t border-gray-100 px-5 py-4">
+                  <h3 className="mb-3 font-semibold">Articles ({items.length})</h3>
+                  <ul className="space-y-3">
+                    {items.map((item) => (
+                      <li key={item.key} className="flex items-center justify-between gap-4">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <MediaImage
+                            src={item.image}
+                            alt={item.name}
+                            width={96}
+                            height={96}
+                            className="h-12 w-12 shrink-0 rounded object-cover"
+                          />
+                          <div className="min-w-0">
+                            <p className="font-medium">{item.name}</p>
+                            <p className="text-sm text-gray-500">Quantité : {item.quantity}</p>
+                          </div>
+                        </div>
+                        <p className="shrink-0 font-medium">{formatXAF(item.price * item.quantity)}</p>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-4 text-right">
+                    <Link to={`/orders/${order.id}`} className="text-sm font-medium text-primary hover:underline">
+                      Voir les détails complets →
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </div>
   );
 };
 

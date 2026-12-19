@@ -1,251 +1,229 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { onValue, ref } from 'firebase/database';
+import { DocumentArrowDownIcon, EyeIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import MediaImage from '../../components/MediaImage';
+import Spinner from '../../components/Spinner';
+import { countryLabel } from '../../config/countries';
+import { PAYMENT_STATUSES, paymentMethodLabel, paymentStatusColor } from '../../config/payments';
 import { database } from '../../firebase/firebaseConfig';
-import { ref, onValue, update } from 'firebase/database';
-import { motion, AnimatePresence } from 'framer-motion';
-import { PencilIcon, DocumentArrowDownIcon, CheckIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { formatDate, formatXAF } from '../../lib/format';
+import { printInvoice } from '../../lib/invoice';
+import { updateOrder } from '../../lib/orderActions';
+import { getLineItems, normalizeStatus, ORDER_STATUSES, orderRecipient, statusColor, toList } from '../../lib/orders';
 
 const AllOrdersPage = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [orders, setOrders] = useState<any[]>([]);
-  const [editingOrder, setEditingOrder] = useState<string | null>(null);
-  const [editedOrder, setEditedOrder] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
 
-  useEffect(() => {
-    const ordersRef = ref(database, 'orders');
-    const unsubscribe = onValue(ordersRef, (snapshot) => {
-      const data = snapshot.val();
-      if (data) {
-        // Filter out the "number of orders" item and transform the data
-        const ordersArray = Object.entries(data)
-          .filter(([key]) => key !== "number of orders" && key !== "0")
-          .map(([key, value]) => ({
-            id: key,
-            ...(value as any),
-            // Extract products from the order
-            products: Object.entries(value as any)
-              .filter(([k]) => !isNaN(Number(k)))
-              .map(([k, v]) => ({ id: k, ...(v as any) }))
-          }));
-        setOrders(ordersArray);
+  const statusFilter = searchParams.get('status') || '';
+  const paymentFilter = searchParams.get('payment') || '';
+
+  useEffect(
+    () =>
+      onValue(ref(database, 'orders'), (snapshot) => {
+        // toList écarte les compteurs (« number of orders ») : seules les commandes sont des objets
+        const list = toList(snapshot.val());
+        list.sort((a: any, b: any) => String(b.order_date || '').localeCompare(String(a.order_date || '')));
+        setOrders(list);
+        setLoading(false);
+      }),
+    [],
+  );
+
+  const setFilter = (key: 'status' | 'payment', value: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setSearchParams(next, { replace: true });
+  };
+
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return orders.filter((order) => {
+      if (statusFilter && normalizeStatus(order.status) !== statusFilter) return false;
+      if (paymentFilter && (order.payment_status || 'En attente') !== paymentFilter) return false;
+      if (query) {
+        const text = [order.orderNumber, order.id, order.billing_name, orderRecipient(order), order.customer_email]
+          .join(' ')
+          .toLowerCase();
+        if (!text.includes(query)) return false;
       }
-      setLoading(false);
+      return true;
     });
+  }, [orders, statusFilter, paymentFilter, search]);
 
-    return () => unsubscribe();
-  }, []);
-
-  const handleEditOrder = (order: any) => {
-    setEditingOrder(order.id);
-    setEditedOrder({ ...order });
-  };
-
-  const handleSaveOrder = async () => {
-    if (!editingOrder || !editedOrder) return;
-    
+  // La modification est reportée dans la copie de la commande rangée chez le client
+  const changeOrder = async (order: any, changes: Record<string, unknown>) => {
+    setSavingId(order.id);
+    setError('');
     try {
-      const orderRef = ref(database, `orders/${editingOrder}`);
-      await update(orderRef, editedOrder);
-      setEditingOrder(null);
-    } catch (error) {
-      console.error('Erreur lors de la mise à jour de la commande:', error);
+      await updateOrder(order.id, order.userId, changes, 'global');
+    } catch (err) {
+      console.error('Erreur lors de la mise à jour de la commande :', err);
+      setError(`La commande n° ${order.orderNumber ?? order.id} n'a pas pu être mise à jour.`);
+    } finally {
+      setSavingId(null);
     }
   };
 
-  const handleCancelEdit = () => {
-    setEditingOrder(null);
+  const handleInvoice = (order: any) => {
+    if (!printInvoice(order)) setError('Autorisez les fenêtres pop-up pour afficher la facture.');
   };
 
-  const handleDownloadInvoice = (order: any) => {
-    // Placeholder for invoice download functionality
-    console.log('Téléchargement de la facture pour la commande:', order.id);
-    alert(`Facture pour la commande #${order.id} serait téléchargée`);
-  };
-
-  const statusOptions = [
-    { value: 'En traitement', label: 'En traitement' },
-    { value: 'Expédié', label: 'Expédié' },
-    { value: 'Livré', label: 'Livré' },
-    { value: 'Annulé', label: 'Annulé' },
-    { value: 'Remboursé', label: 'Remboursé' }
-  ];
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'Livré': return 'bg-green-100 text-green-800';
-      case 'Annulé': return 'bg-red-100 text-red-800';
-      case 'Expédié': return 'bg-blue-100 text-blue-800';
-      case 'Remboursé': return 'bg-purple-100 text-purple-800';
-      default: return 'bg-yellow-100 text-yellow-800';
-    }
-  };
-
-  const formatCurrency = (amount: number, currency: string = 'FCFA') => {
-    return new Intl.NumberFormat('fr-FR', {
-      style: 'currency',
-      currency: currency
-    }).format(amount);
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: (i: number) => ({
-      opacity: 1,
-      y: 0,
-      transition: {
-        delay: i * 0.05,
-        duration: 0.3
-      }
-    })
-  };
+  if (loading) return <Spinner />;
 
   return (
-    <div className="p-6">
-      <motion.h1 
-        className="text-2xl font-bold mb-6"
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-      >
-        Toutes les Commandes
-      </motion.h1>
-
-      {loading ? (
-        <div className="flex justify-center items-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+    <div>
+      <div className="mb-4 flex flex-wrap items-end gap-3">
+        <div className="relative min-w-[14rem] flex-1">
+          <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+          <input
+            type="search"
+            className="field pl-10"
+            placeholder="N° de commande, client, destinataire…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Rechercher une commande"
+          />
         </div>
-      ) : (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5 }}
-          className="bg-white rounded-lg shadow overflow-hidden"
-        >
+        <select className="field w-auto" value={statusFilter} onChange={(e) => setFilter('status', e.target.value)} aria-label="Filtrer par statut">
+          <option value="">Tous les statuts</option>
+          {ORDER_STATUSES.map((status) => (
+            <option key={status}>{status}</option>
+          ))}
+        </select>
+        <select className="field w-auto" value={paymentFilter} onChange={(e) => setFilter('payment', e.target.value)} aria-label="Filtrer par paiement">
+          <option value="">Tous les paiements</option>
+          {PAYMENT_STATUSES.map((status) => (
+            <option key={status}>{status}</option>
+          ))}
+        </select>
+      </div>
+
+      {error && <p className="alert alert-error mb-4">{error}</p>}
+      <p className="mb-3 text-sm text-gray-500">
+        {filtered.length} commande{filtered.length > 1 ? 's' : ''}
+      </p>
+
+      <div className="card overflow-hidden">
+        {filtered.length === 0 ? (
+          <p className="p-6 text-center text-sm text-gray-500">Aucune commande ne correspond.</p>
+        ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <table className="data-table">
+              <thead>
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID Commande</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Client</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Produits</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Livraison</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                  <th>Commande</th>
+                  <th>Client</th>
+                  <th>Articles</th>
+                  <th>Livraison</th>
+                  <th>Total</th>
+                  <th>Paiement</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                <AnimatePresence>
-                  {orders.map((order, i) => (
-                    <motion.tr
-                      key={order.id}
-                      custom={i}
-                      initial="hidden"
-                      animate="visible"
-                      variants={itemVariants}
-                      className="hover:bg-gray-50"
-                    >
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                        #{order.id}
+              <tbody>
+                {filtered.map((order) => {
+                  const items = getLineItems(order);
+                  const status = normalizeStatus(order.status);
+                  const paymentStatus = order.payment_status || 'En attente';
+                  const saving = savingId === order.id;
+                  return (
+                    <tr key={order.id} className="hover:bg-gray-50">
+                      <td className="whitespace-nowrap">
+                        <Link to={`/admin/orders/${order.id}`} className="font-semibold text-primary hover:underline">
+                          n° {order.orderNumber ?? order.id}
+                        </Link>
+                        <div className="text-xs text-gray-500">{formatDate(order.order_date)}</div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-gray-900">{order.billing_name}</div>
-                        <div className="text-sm text-gray-500">{order.billing_country || order.billing_country}</div>
+                      <td>
+                        <div className="font-medium text-gray-900">{order.billing_name || '—'}</div>
+                        <div className="text-xs text-gray-500">{countryLabel(order.billing_country)}</div>
                       </td>
-                      <td className="px-6 py-4">
-                        <div className="flex flex-wrap gap-2">
-                          {order.products?.map((product: any) => (
-                            <motion.div 
-                              key={product.id}
-                              whileHover={{ scale: 1.05 }}
-                              className="flex items-center space-x-2 bg-gray-100 rounded-full px-3 py-1"
-                            >
-                              <img 
-                                src={product.image} 
-                                alt={product.name} 
-                                className="h-6 w-6 rounded-full object-cover"
-                              />
-                              <span className="text-xs">{product.name}</span>
-                            </motion.div>
+                      <td>
+                        <div className="flex max-w-xs flex-wrap gap-1.5">
+                          {items.map((item) => (
+                            <span key={item.key} className="flex items-center gap-1.5 rounded-full bg-gray-100 py-0.5 pl-0.5 pr-2.5 text-xs">
+                              <MediaImage src={item.image} alt="" width={48} height={48} className="h-6 w-6 rounded-full object-cover" />
+                              {item.name}
+                              {item.quantity > 1 && <span className="text-gray-500">× {item.quantity}</span>}
+                            </span>
                           ))}
+                          {items.length === 0 && <span className="text-xs text-gray-400">—</span>}
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm text-gray-900">{order.delivery_type}</div>
-                        <div className="text-sm text-gray-500">{order.delivery_date}</div>
+                      <td>
+                        <div className="text-gray-900">{orderRecipient(order) || '—'}</div>
+                        <div className="text-xs text-gray-500">
+                          {[countryLabel(order.delivery_country), formatDate(order.delivery_date)].filter(Boolean).join(' · ')}
+                        </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                        {formatCurrency(order.total)}
+                      <td className="whitespace-nowrap font-semibold">{formatXAF(order.total)}</td>
+                      <td>
+                        <div className="mb-1 whitespace-nowrap text-xs text-gray-600">
+                          {paymentMethodLabel(order.payment_method)}
+                        </div>
+                        <select
+                          className={`badge cursor-pointer border-0 py-1 ${paymentStatusColor(paymentStatus)}`}
+                          value={paymentStatus}
+                          disabled={saving}
+                          onChange={(e) => changeOrder(order, { payment_status: e.target.value })}
+                          aria-label={`Paiement de la commande ${order.orderNumber ?? order.id}`}
+                        >
+                          {PAYMENT_STATUSES.map((option) => (
+                            <option key={option}>{option}</option>
+                          ))}
+                        </select>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        {editingOrder === order.id ? (
-                          <select
-                            className="border rounded px-2 py-1 text-sm"
-                            value={editedOrder?.status || 'En traitement'}
-                            onChange={(e) => setEditedOrder({...editedOrder, status: e.target.value})}
+                      <td>
+                        <select
+                          className={`badge cursor-pointer border-0 py-1 ${statusColor(status)}`}
+                          value={status}
+                          disabled={saving}
+                          onChange={(e) => changeOrder(order, { status: e.target.value })}
+                          aria-label={`Statut de la commande ${order.orderNumber ?? order.id}`}
+                        >
+                          {!ORDER_STATUSES.includes(status as any) && <option>{status}</option>}
+                          {ORDER_STATUSES.map((option) => (
+                            <option key={option}>{option}</option>
+                          ))}
+                        </select>
+                      </td>
+                      <td>
+                        <div className="flex gap-1">
+                          <Link
+                            to={`/admin/orders/${order.id}`}
+                            className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-primary"
+                            title="Voir le détail"
+                            aria-label="Voir le détail"
                           >
-                            {statusOptions.map((status) => (
-                              <option key={status.value} value={status.value}>{status.label}</option>
-                            ))}
-                          </select>
-                        ) : (
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(order.status)}`}>
-                            {order.status || 'En traitement'}
-                          </span>
-                        )}
+                            <EyeIcon className="h-5 w-5" />
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => handleInvoice(order)}
+                            className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-primary"
+                            title="Facture"
+                            aria-label="Imprimer la facture"
+                          >
+                            <DocumentArrowDownIcon className="h-5 w-5" />
+                          </button>
+                        </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                        {editingOrder === order.id ? (
-                          <>
-                            <motion.button
-                              onClick={handleSaveOrder}
-                              className="text-green-600 hover:text-green-900 flex items-center"
-                              whileHover={{ scale: 1.1 }}
-                              whileTap={{ scale: 0.9 }}
-                            >
-                              <CheckIcon className="h-5 w-5 mr-1" />
-                              <span className="hidden md:inline">Valider</span>
-                            </motion.button>
-                            <motion.button
-                              onClick={handleCancelEdit}
-                              className="text-red-600 hover:text-red-900 flex items-center"
-                              whileHover={{ scale: 1.1 }}
-                              whileTap={{ scale: 0.9 }}
-                            >
-                              <XMarkIcon className="h-5 w-5 mr-1" />
-                              <span className="hidden md:inline">Annuler</span>
-                            </motion.button>
-                          </>
-                        ) : (
-                          <>
-                            <motion.button
-                              onClick={() => handleEditOrder(order)}
-                              className="text-indigo-600 hover:text-indigo-900 flex items-center"
-                              whileHover={{ scale: 1.1 }}
-                              whileTap={{ scale: 0.9 }}
-                            >
-                              <PencilIcon className="h-5 w-5 mr-1" />
-                              <span className="hidden md:inline">Modifier</span>
-                            </motion.button>
-                            <motion.button
-                              onClick={() => handleDownloadInvoice(order)}
-                              className="text-blue-600 hover:text-blue-900 flex items-center"
-                              whileHover={{ scale: 1.1 }}
-                              whileTap={{ scale: 0.9 }}
-                            >
-                              <DocumentArrowDownIcon className="h-5 w-5 mr-1" />
-                              <span className="hidden md:inline">Facture</span>
-                            </motion.button>
-                          </>
-                        )}
-                      </td>
-                    </motion.tr>
-                  ))}
-                </AnimatePresence>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
-        </motion.div>
-      )}
+        )}
+      </div>
     </div>
   );
 };

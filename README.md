@@ -1,46 +1,69 @@
-# Getting Started with Create React App
+# Son Cadeau — site web
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Boutique en ligne Son Cadeau : React 19, TypeScript, Vite, Tailwind CSS.
 
-## Available Scripts
+- **Firebase** : authentification et base de données (Realtime Database).
+- **ImageKit** : tous les médias (photos, vidéos, fichiers envoyés par les clients).
+- **Netlify** : hébergement et fonction serveur `imagekit-auth`.
 
-In the project directory, you can run:
+## Démarrer
 
-### `npm start`
+```bash
+npm install
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+```bash
+cp .env.example .env.local
+```
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+```bash
+npm run dev
+```
 
-### `npm test`
+Le site est servi sur http://localhost:3000. `npm run build` produit le dossier `build/`.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+L'envoi de fichiers passe par la fonction Netlify : en local, lancez le site avec
+`netlify dev` (Netlify CLI) pour qu'elle soit disponible.
 
-### `npm run build`
+## Configuration (variables d'environnement)
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Toutes les variables sont décrites dans `.env.example`. Sur Netlify, déclarez-les dans
+*Site configuration > Environment variables*.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+| Variable | Rôle |
+| --- | --- |
+| `VITE_IMAGEKIT_URL_ENDPOINT`, `VITE_IMAGEKIT_PUBLIC_KEY` | Compte ImageKit (côté navigateur) |
+| `IMAGEKIT_PRIVATE_KEY` | Clé privée ImageKit, lue uniquement par la fonction serveur |
+| `VITE_PAY_*` | Coordonnées marchandes affichées au client (MoMo, Orange Money, IBAN, PayPal) |
+| `VITE_WHATSAPP_*`, `VITE_CONTACT_EMAIL` | Contacts ; le widget WhatsApp n'apparaît que si un numéro est défini |
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Médias et ImageKit
 
-### `npm run eject`
+- `src/lib/imagekit.ts` : envoi (`uploadToImageKit`) et affichage redimensionné (`mediaUrl`).
+- `netlify/functions/imagekit-auth.mjs` : signe les envois, pour les utilisateurs connectés seulement.
+- Administration > Produits : envoi des photos/vidéo des produits, et bouton
+  **Migrer vers ImageKit** qui copie les anciens fichiers Firebase Storage et met la base à jour.
+- Les photos de la page d'accueil (témoignages, galerie) sont listées dans `src/config/site.ts`.
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+## Paiement par pays
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+`src/config/payments.ts` définit les modes de paiement proposés selon le pays du payeur
+(`METHODS_BY_COUNTRY`) : Mobile Money en Afrique centrale et de l'Ouest, carte / PayPal /
+virement SEPA en Europe, carte / PayPal ailleurs. Le paiement à la livraison n'est proposé
+que si le payeur est dans le pays de livraison.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+Le site n'encaisse pas lui-même : la commande est enregistrée avec `payment_method`,
+`payment_country` et `payment_status: "En attente"`, le client reçoit la marche à suivre,
+et le paiement est confirmé dans Administration > Commandes. Un prestataire de paiement
+(Stripe, CinetPay, NotchPay…) peut être branché à partir de ces champs.
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+Les pays, devises et indicatifs sont dans `src/config/countries.ts`. Les prix sont stockés
+en FCFA et affichés convertis à titre indicatif (`src/contexts/CurrencyContext.tsx`).
 
-## Learn More
+## Administration
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+Accessible aux comptes dont la fiche `users/<uid>` porte `role: "admin"` : tableau de bord,
+produits, commandes (statut, paiement, facture imprimable) et clients (rôle, suppression).
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+Le contrôle fait par le site est un confort d'affichage : la protection réelle des données
+doit être assurée par les règles de sécurité de la Realtime Database.

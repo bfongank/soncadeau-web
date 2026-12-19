@@ -1,206 +1,123 @@
-// src/contexts/CurrencyContext.tsx
-import { createContext, useContext, useEffect, useState } from 'react';
-import { ref, onValue, off } from 'firebase/database';
-import { auth, database } from '../firebase/firebaseConfig';
+// Les prix sont enregistrés en francs CFA (XAF). Ils sont affichés dans la
+// devise du pays du visiteur : pays du profil s'il est connecté, sinon pays
+// détecté à partir de son adresse IP.
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { CountryInfo, CurrencyCode, resolveCountry } from '../config/countries';
+import { formatXAF } from '../lib/format';
+import { useUser } from './UserContext';
 
-// Base currency is XAF (Central African CFA franc)
-const BASE_CURRENCY = 'XAF';
-const BASE_CURRENCY_RATE = 1;
+interface CurrencyData {
+  code: CurrencyCode;
+  /** Taux de conversion depuis le franc CFA (indicatif, sauf EUR : parité fixe) */
+  rate: number;
+  locale: string;
+}
 
-type CurrencyData = {
-    code: string;
-    symbol: string;
-    rate: number; // Conversion rate from XAF to this currency
-    countries?: string[]; // Array of country names that use this currency
+const CURRENCIES: Record<CurrencyCode, CurrencyData> = {
+  XAF: { code: 'XAF', rate: 1, locale: 'fr-FR' },
+  XOF: { code: 'XOF', rate: 1, locale: 'fr-FR' },
+  EUR: { code: 'EUR', rate: 1 / 655.957, locale: 'fr-FR' },
+  USD: { code: 'USD', rate: 0.00165, locale: 'en-US' },
+  GBP: { code: 'GBP', rate: 0.0013, locale: 'en-GB' },
+  CHF: { code: 'CHF', rate: 0.00145, locale: 'fr-CH' },
+  CAD: { code: 'CAD', rate: 0.00228, locale: 'fr-CA' },
 };
 
-type CurrencyContextType = {
-    currency: CurrencyData;
-    formatPrice: (xafPrice: number) => string;
-    convertPrice: (xafPrice: number) => number;
-    loading: boolean;
-};
+interface CurrencyContextType {
+  currency: CurrencyData;
+  /** Pays du visiteur (profil ou géolocalisation), s'il est connu */
+  country: CountryInfo | null;
+  /** Vrai si les prix affichés sont une conversion (devise ≠ franc CFA) */
+  isConverted: boolean;
+  formatPrice: (xafPrice: unknown) => string;
+  convertPrice: (xafPrice: number) => number;
+  loading: boolean;
+}
 
 const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined);
 
-// Enhanced currency map with country names in multiple languages
-const CURRENCY_MAP: Record<string, CurrencyData> = {
-    XAF: {
-        code: 'XAF',
-        symbol: 'FCFA',
-        rate: 1,
-        countries: [
-            'Cameroun', 'Cameroon', 'Kamerun',
-            'République Centrafricaine', 'Central African Republic',
-            'Tchad', 'Chad',
-            'Congo', 'Congo-Brazzaville',
-            'Guinée Équatoriale', 'Equatorial Guinea',
-            'Gabon'
-        ]
-    },
-    EUR: {
-        code: 'EUR',
-        symbol: '€',
-        rate: 0.0015,
-        countries: [
-            'France', 'Allemagne', 'Germany', 'Deutschland',
-            'Italie', 'Italy', 'Italia', 'Belgique', 'Belgium',
-            'Espagne', 'Spain', 'España', 'Portugal'
-        ]
-    },
-    USD: {
-        code: 'USD',
-        symbol: '$',
-        rate: 0.0016,
-        countries: ['US', 'USA', 'United States', 'États-Unis']
-    },
-    GBP: {
-        code: 'GBP',
-        symbol: '£',
-        rate: 0.0013,
-        countries: ['UK', 'United Kingdom', 'Royaume-Uni', 'GB']
-    },
-    CHF: {
-        code: 'CHF',
-        symbol: 'CHF',
-        rate: 0.0014,
-        countries: ['Switzerland', 'Suisse', 'Schweiz', 'CH']
-    }
-};
+const GEO_CACHE_KEY = 'soncadeau:geo-country';
 
-const DEFAULT_CURRENCY = CURRENCY_MAP['XAF'];
-
-// Helper function to find currency by country name
-const findCurrencyByCountry = (countryName: string): CurrencyData => {
-    const normalizedCountry = countryName.trim().toLowerCase();
-    
-    for (const currency of Object.values(CURRENCY_MAP)) {
-        if (currency.countries?.some(
-            country => country.toLowerCase() === normalizedCountry
-        )) {
-            return currency;
-        }
+const detectCountryFromIP = async (): Promise<string | null> => {
+  try {
+    const cached = sessionStorage.getItem(GEO_CACHE_KEY);
+    if (cached !== null) return cached || null;
+  } catch {
+    /* stockage indisponible */
+  }
+  try {
+    const response = await fetch('https://ipapi.co/json/');
+    const data = await response.json();
+    const code: string = data.country_code || data.country_name || '';
+    try {
+      sessionStorage.setItem(GEO_CACHE_KEY, code);
+    } catch {
+      /* stockage indisponible */
     }
-    
-    return DEFAULT_CURRENCY;
+    return code || null;
+  } catch {
+    return null;
+  }
 };
 
 export const CurrencyProvider = ({ children }: { children: React.ReactNode }) => {
-    const [currency, setCurrency] = useState<CurrencyData>(DEFAULT_CURRENCY);
-    const [loading, setLoading] = useState(true);
+  const { userData, loading: userLoading } = useUser();
+  const [geoCountry, setGeoCountry] = useState<CountryInfo | null>(null);
+  const [geoLoading, setGeoLoading] = useState(false);
 
-    useEffect(() => {
-        const determineCurrency = async () => {
-            try {
-                const user = auth.currentUser;
+  const profileCountry = useMemo(() => resolveCountry(userData?.country), [userData?.country]);
 
-                if (user) {
-                    // Get user's country from Firebase
-                    const userRef = ref(database, `users/${user.uid}/country`);
-                    
-                    const unsubscribe = onValue(userRef, (snapshot) => {
-                        const countryName = snapshot.val();
-                        if (countryName) {
-                            const detectedCurrency = findCurrencyByCountry(countryName);
-                            setCurrency(detectedCurrency);
-                        } else {
-                            detectFromIP();
-                        }
-                        setLoading(false);
-                    }, (error) => {
-                        console.error('Error reading country:', error);
-                        detectFromIP();
-                    });
+  useEffect(() => {
+    if (userLoading || profileCountry) return;
+    let cancelled = false;
+    setGeoLoading(true);
+    detectCountryFromIP().then((code) => {
+      if (cancelled) return;
+      setGeoCountry(resolveCountry(code));
+      setGeoLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [userLoading, profileCountry]);
 
-                    return () => off(userRef);
-                } else {
-                    detectFromIP();
-                }
-            } catch (error) {
-                console.error('Error determining currency:', error);
-                setCurrency(DEFAULT_CURRENCY);
-                setLoading(false);
-            }
-        };
+  const value = useMemo<CurrencyContextType>(() => {
+    const country = profileCountry ?? geoCountry;
+    const currency = CURRENCIES[country?.currency ?? 'XAF'];
+    const isConverted = currency.rate !== 1;
 
-        const detectFromIP = async () => {
-            try {
-                const response = await fetch('https://ipapi.co/json/');
-                const data = await response.json();
-                const countryName = data.country_name;
-                
-                if (countryName) {
-                    const detectedCurrency = findCurrencyByCountry(countryName);
-                    setCurrency(detectedCurrency);
-                } else {
-                    setCurrency(DEFAULT_CURRENCY);
-                }
-            } catch (error) {
-                console.error('Error detecting country from IP:', error);
-                setCurrency(DEFAULT_CURRENCY);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        const unsubscribeAuth = auth.onAuthStateChanged(() => {
-            determineCurrency();
-        });
-
-        return () => {
-            unsubscribeAuth();
-        };
-    }, []);
-
-    // Convert XAF price to user's currency
-    const convertPrice = (xafPrice: number): number => {
-        if (!xafPrice || isNaN(xafPrice)) return 0;
-        if (currency.code === BASE_CURRENCY) return xafPrice;
-        return parseFloat((xafPrice * currency.rate).toFixed(4));
+    const convertPrice = (xafPrice: number) => {
+      const amount = Number(xafPrice);
+      if (!Number.isFinite(amount)) return 0;
+      return isConverted ? Math.round(amount * currency.rate * 100) / 100 : amount;
     };
 
-    // Format price according to currency conventions
-    const formatPrice = (xafPrice: number): string => {
-        const convertedPrice = convertPrice(xafPrice);
-        
-        // Special formatting for XAF
-        if (currency.code === 'XAF') {
-            return `${xafPrice.toLocaleString('fr-FR')} ${currency.symbol}`;
-        }
-
-        // European-style formatting (€12.34)
-        if (['EUR', 'USD', 'CAD', 'CHF'].includes(currency.code)) {
-            return `${currency.symbol}${convertedPrice.toLocaleString(undefined, {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            })}`;
-        }
-
-        // UK-style formatting (£12.34)
-        if (currency.code === 'GBP') {
-            return `${currency.symbol}${convertedPrice.toFixed(2)}`;
-        }
-
-        // Default formatting
-        return `${currency.symbol}${convertedPrice.toFixed(2)}`;
+    const formatPrice = (xafPrice: unknown) => {
+      const amount = Number(xafPrice);
+      if (!isConverted || !Number.isFinite(amount)) return formatXAF(xafPrice);
+      return new Intl.NumberFormat(currency.locale, {
+        style: 'currency',
+        currency: currency.code,
+      }).format(convertPrice(amount));
     };
 
-    return (
-        <CurrencyContext.Provider value={{ 
-            currency, 
-            formatPrice, 
-            convertPrice, 
-            loading 
-        }}>
-            {children}
-        </CurrencyContext.Provider>
-    );
+    return {
+      currency,
+      country,
+      isConverted,
+      formatPrice,
+      convertPrice,
+      loading: userLoading || geoLoading,
+    };
+  }, [profileCountry, geoCountry, userLoading, geoLoading]);
+
+  return <CurrencyContext.Provider value={value}>{children}</CurrencyContext.Provider>;
 };
 
 export const useCurrency = () => {
-    const context = useContext(CurrencyContext);
-    if (!context) {
-        throw new Error('useCurrency must be used within a CurrencyProvider');
-    }
-    return context;
+  const context = useContext(CurrencyContext);
+  if (!context) {
+    throw new Error('useCurrency doit être utilisé dans un CurrencyProvider');
+  }
+  return context;
 };
