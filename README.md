@@ -177,3 +177,18 @@ doit être assurée par les règles de sécurité de la Realtime Database.
 Toutes les pages d'administration sont utilisables sur téléphone : sous 768 px, les
 tableaux (classe `data-table-stack`) deviennent des fiches, une par ligne, chaque valeur
 précédée de son intitulé (`data-label`).
+
+## Page d'accueil 3D
+
+Le cadeau animé est une scène Three.js (`src/three/giftScene.ts`), chargée après l'affichage
+de la page. Il suit le pointeur, se fait tourner à la souris, lance des confettis au clic,
+puis se range en bas à gauche et réagit à chaque section pendant le défilement. Sans WebGL,
+la page s'affiche avec le logo à la place ; avec « réduire les animations », il reste immobile.
+
+## Enseigne GMT Elite (Canada → Canada)
+
+Quand le client est au Canada **et** que le cadeau est livré au Canada, le logo de GMT Elite
+remplace celui de Son Cadeau sur le catalogue, la fiche produit, la commande, le paiement et
+la facture. La règle et les logos sont dans `src/config/brands.ts`.
+`public/images/gmt-elite.svg` est un logo provisoire : remplacez ce fichier par le logo officiel.
+

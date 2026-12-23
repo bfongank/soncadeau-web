@@ -6,6 +6,8 @@ import Spinner from '../components/Spinner';
 import { COUNTRIES, countryLabel, resolveCountry } from '../config/countries';
 import { getPaymentMethods, PaymentMethodId } from '../config/payments';
 import { SITE } from '../config/site';
+import { brandFor } from '../config/brands';
+import { usePageBrand } from '../contexts/BrandContext';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { useUser } from '../contexts/UserContext';
 import { fetchCart, fetchCountries, invalidate, watch } from '../lib/data';
@@ -67,11 +69,12 @@ const CheckoutPage = () => {
 
   // Pays de livraison par défaut : celui des produits du panier
   useEffect(() => {
-    if (deliveryCountry) return;
+    // On attend le panier : sinon le premier pays de la liste serait retenu à tort
+    if (deliveryCountry || loading) return;
     const fromCart = items.find((item) => item.country)?.country;
     const match = deliveryCountries.find((name) => resolveCountry(name)?.code === resolveCountry(fromCart)?.code);
     setDeliveryCountry(match || fromCart || deliveryCountries[0] || '');
-  }, [items, deliveryCountries, deliveryCountry]);
+  }, [items, deliveryCountries, deliveryCountry, loading]);
 
   // Pays de paiement par défaut : celui du profil, sinon celui détecté
   useEffect(() => {
@@ -85,6 +88,9 @@ const CheckoutPage = () => {
     [payerCountryCode],
   );
   const selectedMethod = methods.find((method) => method.id === paymentMethod);
+
+  // Payeur au Canada et livraison au Canada : enseigne GMT Elite
+  usePageBrand(brandFor(payerCountryCode, deliveryCountry));
 
   // Le mode choisi doit rester disponible quand le pays change
   useEffect(() => {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Bars3Icon, ChevronDownIcon, ShoppingCartIcon, XMarkIcon } from '@heroicons/react/24/outline';
-import { SITE } from '../config/site';
+import { useBrand } from '../contexts/BrandContext';
 import { useUser } from '../contexts/UserContext';
 import { signOut } from '../lib/auth';
 import { fetchCart, watch } from '../lib/data';
@@ -17,6 +17,7 @@ const ADMIN_LINKS = [
 
 const Navbar = () => {
   const { currentUser, userData, isAdmin } = useUser();
+  const brand = useBrand();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [cartCount, setCartCount] = useState(0);
@@ -92,8 +93,8 @@ const Navbar = () => {
     <nav className="sticky top-0 z-40 bg-white shadow-sm">
       <div className="container">
         <div className="flex h-16 items-center justify-between gap-4">
-          <Link to="/" className="flex shrink-0 items-center" aria-label="Son Cadeau — accueil">
-            <img src={SITE.logo} alt="Son Cadeau" className="h-12 w-auto" />
+          <Link to="/" className="flex shrink-0 items-center" aria-label={`${brand.name} — accueil`}>
+            <img src={brand.logo} alt={brand.name} className="h-12 w-auto" />
           </Link>
 
           {/* Navigation — ordinateur */}

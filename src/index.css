@@ -152,3 +152,51 @@
     overflow: hidden;
   }
 }
+
+/* ---------- Page d'accueil animée ---------- */
+@layer components {
+  /* Apparition des sections à l'arrivée à l'écran */
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+  /* Léger relief au survol */
+  .tilt {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .tilt:hover {
+    transform: perspective(700px) rotateX(4deg) rotateY(-4deg) translateY(-4px);
+  }
+  /* Halo coloré derrière le cadeau de la bannière */
+  .hero-halo {
+    position: absolute;
+    inset: -20%;
+    background:
+      radial-gradient(38% 38% at 72% 42%, rgb(236 72 153 / 0.28), transparent 70%),
+      radial-gradient(30% 30% at 18% 78%, rgb(99 102 241 / 0.2), transparent 70%);
+    animation: halo 14s ease-in-out infinite alternate;
+  }
+  @keyframes halo {
+    to {
+      transform: translate3d(-4%, 3%, 0) scale(1.08);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+    .tilt:hover {
+      transform: none;
+    }
+    .hero-halo {
+      animation: none;
+    }
+  }
+}

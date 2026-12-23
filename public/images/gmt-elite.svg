@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 96" role="img" aria-label="GMT Elite">
+  <!-- Logo provisoire : à remplacer par le logo officiel de GMT Elite (même nom de fichier) -->
+  <rect x="2" y="2" width="92" height="92" rx="18" fill="#111827"/>
+  <path d="M48 20l7.6 15.5 17.1 2.5-12.4 12 2.9 17L48 59l-15.2 8 2.9-17-12.4-12 17.1-2.500z" fill="#F5C451"/>
+  <text x="108" y="50" font-family="Georgia, 'Times New Roman', serif" font-size="38" font-weight="700" fill="#111827" letter-spacing="2">GMT</text>
+  <text x="109" y="78" font-family="Georgia, 'Times New Roman', serif" font-size="21" fill="#B8860B" letter-spacing="9">ELITE</text>
+</svg>
