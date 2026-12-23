@@ -8,11 +8,13 @@ import { countryLabel } from '../config/countries';
 import { paymentStatusColor } from '../config/payments';
 import { useUser } from '../contexts/UserContext';
 import { fetchMyOrders, Order, watch } from '../lib/data';
-import { formatDate, formatXAF } from '../lib/format';
+import { useCurrency } from '../contexts/CurrencyContext';
+import { formatDate } from '../lib/format';
 import { canPayOnline, getLineItems, normalizeStatus, orderRecipient, statusColor } from '../lib/orders';
 
 const OrdersPage = () => {
   const { currentUser, loading: userLoading } = useUser();
+  const { formatPrice } = useCurrency();
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
@@ -88,7 +90,7 @@ const OrdersPage = () => {
                   </div>
                   <div>
                     <dt className="font-semibold text-gray-500">Total</dt>
-                    <dd className="font-bold">{formatXAF(order.total)}</dd>
+                    <dd className="font-bold">{formatPrice(order.total)}</dd>
                   </div>
                 </dl>
               </button>
@@ -121,7 +123,7 @@ const OrdersPage = () => {
                             <p className="text-sm text-gray-500">Quantité : {item.quantity}</p>
                           </div>
                         </div>
-                        <p className="shrink-0 font-medium">{formatXAF(item.price * item.quantity)}</p>
+                        <p className="shrink-0 font-medium">{formatPrice(item.price * item.quantity)}</p>
                       </li>
                     ))}
                   </ul>

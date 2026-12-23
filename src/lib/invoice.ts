@@ -1,7 +1,8 @@
 import { brandForOrder } from '../config/brands';
 import { countryLabel } from '../config/countries';
 import { paymentMethodLabel } from '../config/payments';
-import { formatDate, formatXAF } from './format';
+import { currencyForCountry, formatMoney } from './currency';
+import { formatDate } from './format';
 import { getLineItems, itemsSubtotal, orderRecipient } from './orders';
 
 const escapeHtml = (value: unknown): string =>
@@ -17,6 +18,13 @@ export const printInvoice = (order: Record<string, any>): boolean => {
   const e = escapeHtml;
   // GMT Elite pour une commande passée du Canada et livrée au Canada, Son Cadeau sinon
   const brand = brandForOrder(order);
+  // Montants dans la devise du pays de résidence du client
+  const currency = currencyForCountry(order.billing_country || order.payment_country_code);
+  const money = (amount: unknown) => formatMoney(amount, currency);
+  const paid =
+    order.payment_status === 'Payé' && order.payment_amount != null && order.payment_currency
+      ? new Intl.NumberFormat('fr-FR', { style: 'currency', currency: order.payment_currency }).format(Number(order.payment_amount))
+      : '';
   const logo = new URL(brand.logo, window.location.origin).href;
 
   const rows = items
@@ -24,8 +32,8 @@ export const printInvoice = (order: Record<string, any>): boolean => {
       (item) => `<tr>
         <td>${e(item.name)}</td>
         <td class="num">${item.quantity}</td>
-        <td class="num">${e(formatXAF(item.price))}</td>
-        <td class="num">${e(formatXAF(item.price * item.quantity))}</td>
+        <td class="num">${e(money(item.price))}</td>
+        <td class="num">${e(money(item.price * item.quantity))}</td>
       </tr>`,
     )
     .join('');
@@ -62,14 +70,14 @@ export const printInvoice = (order: Record<string, any>): boolean => {
       <p>${e(order.delivery_zip_Town)}</p><p>${e(countryLabel(order.delivery_country))}</p>
       <p>${e(order.delivery_type)} — ${e(formatDate(order.delivery_date))}</p></div>
     <div><h2>Paiement</h2>
-      <p>${e(paymentMethodLabel(order.payment_method))}</p><p>${e(order.payment_status || 'En attente')}</p></div>
+      <p>${e(paymentMethodLabel(order.payment_method))}</p><p>${e(order.payment_status || 'En attente')}${paid ? ` — ${e(paid)}` : ''}</p></div>
   </div>
   <table><thead><tr><th>Article</th><th class="num">Qté</th><th class="num">Prix unitaire</th><th class="num">Total</th></tr></thead>
   <tbody>${rows}</tbody></table>
   <div class="totals">
-    <div><span>Sous-total</span><span>${e(formatXAF(subtotal))}</span></div>
-    <div><span>Livraison</span><span>${e(formatXAF(order.deliveryFee ?? 0))}</span></div>
-    <div class="total"><span>Total</span><span>${e(formatXAF(order.total))}</span></div>
+    <div><span>Sous-total</span><span>${e(money(subtotal))}</span></div>
+    <div><span>Livraison</span><span>${e(money(order.deliveryFee ?? 0))}</span></div>
+    <div class="total"><span>Total</span><span>${e(money(order.total))}</span></div>
   </div>
   <script>window.onload = function () { window.print(); };<\/script>
 </body></html>`;

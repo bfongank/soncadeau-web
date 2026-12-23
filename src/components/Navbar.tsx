@@ -121,7 +121,7 @@ const Navbar = () => {
                   <ChevronDownIcon className={`h-4 w-4 transition-transform ${adminOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {adminOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-52 rounded-lg border border-gray-100 bg-white py-1 shadow-lg">
+                  <div className="menu-pop absolute right-0 top-full mt-2 w-52 rounded-lg border border-gray-100 bg-white py-1 shadow-lg">
                     {ADMIN_LINKS.map((link) => (
                       <Link
                         key={link.path}
@@ -172,7 +172,7 @@ const Navbar = () => {
       </div>
 
       {mobileMenuOpen && (
-        <div className="border-t border-gray-100 bg-white shadow-md lg:hidden">
+        <div className="menu-slide border-t border-gray-100 bg-white shadow-md lg:hidden">
           <div className="container space-y-1 py-3">
             {links.map((link) => (
               <NavLink key={link.path} to={link.path} end={link.path === '/'} className={mobileLink}>

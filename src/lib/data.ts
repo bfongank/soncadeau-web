@@ -139,8 +139,19 @@ const productToRow = (product: Partial<Product>) => ({
   has_text: Boolean(product.hasText),
 });
 
-export const fetchProducts = async (): Promise<Product[]> =>
-  unwrap<any[]>(await supabase.from('products').select('*').order('created_at').order('id')).map(productFromRow);
+// Supabase renvoie au plus 1 000 lignes par requête : le catalogue est lu par pages
+const PRODUCTS_PAGE = 1000;
+export const fetchProducts = async (): Promise<Product[]> => {
+  const rows: any[] = [];
+  for (let from = 0; ; from += PRODUCTS_PAGE) {
+    const page = unwrap<any[]>(
+      await supabase.from('products').select('*').order('created_at').order('id').range(from, from + PRODUCTS_PAGE - 1),
+    );
+    rows.push(...page);
+    if (page.length < PRODUCTS_PAGE) break;
+  }
+  return rows.map(productFromRow);
+};
 
 export const fetchProduct = async (id: string): Promise<Product | null> => {
   const row = unwrap<any>(await supabase.from('products').select('*').eq('id', id).maybeSingle());

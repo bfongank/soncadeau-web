@@ -192,3 +192,30 @@ remplace celui de Son Cadeau sur le catalogue, la fiche produit, la commande, le
 la facture. La règle et les logos sont dans `src/config/brands.ts`.
 `public/images/gmt-elite.svg` est un logo provisoire : remplacez ce fichier par le logo officiel.
 
+## Animations
+
+Chaque changement de page est animé (`src/components/PageTransition.tsx`) : barre de
+progression en haut de l'écran et arrivée en fondu. Les listes, menus, messages, images et
+onglets ont aussi leur animation (fin de `src/index.css`). Tout est désactivé pour les
+visiteurs qui ont choisi « réduire les animations ».
+
+## Devise du client
+
+Le client voit tous les montants dans la devise de son pays de résidence (celui de son
+profil, sinon le pays détecté) : catalogue, panier, commande, paiement, suivi et facture.
+Les prix restent enregistrés en francs CFA et l'administration les affiche en francs CFA.
+Les taux sont dans `shared/payment-rules.mjs` (euro, dollars) et `src/lib/currency.ts`.
+
+## Catalogue de départ
+
+`supabase/seed/products.sql` contient les 8 catégories, les 8 pays et 100 produits par pays
+(800 en tout). Collez son contenu dans Supabase > SQL Editor ; il peut être rejoué sans
+créer de doublons. Pour modifier la liste, éditez `scripts/generate-products.mjs` puis :
+
+```bash
+node scripts/generate-products.mjs
+```
+
+Chaque produit porte pour l'instant l'image de sa catégorie : remplacez les photos dans
+Administration > Produits.
+

@@ -54,7 +54,7 @@ const WishlistPage = () => {
   return (
     <div className="container py-8">
       <h1 className="page-title mb-6">Votre liste de souhaits</h1>
-      <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+      <div className="stagger grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
         {items.map((item) => (
           <div key={item.key} className="card group relative flex flex-col overflow-hidden">
             <Link to={`/product/${item.id}`} className="flex flex-1 flex-col">

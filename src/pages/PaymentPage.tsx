@@ -7,8 +7,8 @@ import { formatAmount, getPaymentMethods, PaymentMethodId } from '../config/paym
 import { useUser } from '../contexts/UserContext';
 import { brandForOrder, SON_CADEAU } from '../config/brands';
 import { usePageBrand } from '../contexts/BrandContext';
+import { useCurrency } from '../contexts/CurrencyContext';
 import { fetchOrder, invalidate, Order, watch } from '../lib/data';
-import { formatXAF } from '../lib/format';
 import { canPayOnline } from '../lib/orders';
 import { callFunction } from '../lib/paymentApi';
 
@@ -254,6 +254,7 @@ const PaymentPage = () => {
   const { id = '' } = useParams();
   const [searchParams] = useSearchParams();
   const { currentUser, loading: userLoading } = useUser();
+  const { formatPrice } = useCurrency();
   const [order, setOrder] = useState<Record<string, any> | null>(null);
   const [loading, setLoading] = useState(true);
   const [method, setMethod] = useState<PaymentMethodId | ''>('');
@@ -338,7 +339,7 @@ const PaymentPage = () => {
         <div>
           <h1 className="page-title">Paiement</h1>
           <p className="mt-1 text-sm text-gray-600">
-            Commande n° <strong>{number}</strong> — total <strong>{formatXAF(order.total)}</strong>
+            Commande n° <strong>{number}</strong> — total <strong>{formatPrice(order.total)}</strong>
           </p>
         </div>
 
@@ -362,9 +363,11 @@ const PaymentPage = () => {
             </div>
           )}
 
+          <div key={method} className="fade-in">
           {method === 'notchpay' && <NotchPayPanel orderId={id} returning={searchParams.get('retour') === 'notchpay'} />}
           {(method === 'paypal_eu' || method === 'paypal_us') && <PayPalPanel key={method} orderId={id} method={method} />}
           {method === 'interac' && <InteracPanel orderId={id} />}
+          </div>
         </section>
 
         <p className="text-center text-sm text-gray-500">

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { CheckIcon, PencilIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { CheckIcon, DocumentArrowDownIcon, PencilIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import LoginPrompt from '../components/LoginPrompt';
 import MediaImage from '../components/MediaImage';
 import Spinner from '../components/Spinner';
@@ -8,7 +8,9 @@ import { countryLabel } from '../config/countries';
 import { formatAmount, paymentMethodLabel, paymentStatusColor } from '../config/payments';
 import { useUser } from '../contexts/UserContext';
 import { fetchOrder, Order, updateOrder, watch } from '../lib/data';
+import { useCurrency } from '../contexts/CurrencyContext';
 import { formatDate, formatXAF, todayISO } from '../lib/format';
+import { printInvoice } from '../lib/invoice';
 import { canPayOnline, getLineItems, normalizeStatus, orderRecipient, statusColor } from '../lib/orders';
 import { ItemOptions } from './CartPage';
 
@@ -25,6 +27,9 @@ const Row = ({ label, children }: { label: string; children: React.ReactNode }) 
 const OrderDetailsPage = ({ admin = false }: { admin?: boolean }) => {
   const { id } = useParams();
   const { currentUser, loading: userLoading } = useUser();
+  // Le client voit sa commande dans la devise de son pays ; l'administration, en francs CFA
+  const { formatPrice } = useCurrency();
+  const money = admin ? formatXAF : formatPrice;
   const [order, setOrder] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [editingDate, setEditingDate] = useState(false);
@@ -90,9 +95,21 @@ const OrderDetailsPage = ({ admin = false }: { admin?: boolean }) => {
           </h1>
           <p className="mt-1 text-sm text-gray-500">Passée le {formatDate(order.order_date)}</p>
         </div>
-        <Link to={backTo} className="btn btn-ghost btn-sm">
-          ← Retour
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={() => {
+              if (!printInvoice(order)) setError('Autorisez les fenêtres pop-up pour afficher la facture.');
+            }}
+          >
+            <DocumentArrowDownIcon className="h-4 w-4" />
+            Facture
+          </button>
+          <Link to={backTo} className="btn btn-ghost btn-sm">
+            ← Retour
+          </Link>
+        </div>
       </div>
 
       {error && <p className="alert alert-error mb-4">{error}</p>}
@@ -119,9 +136,9 @@ const OrderDetailsPage = ({ admin = false }: { admin?: boolean }) => {
               {admin && order.payment_transaction && <Row label="Transaction">{order.payment_transaction}</Row>}
               {admin && order.payment_note && <Row label="Note">{order.payment_note}</Row>}
               {admin && order.payment_phone && <Row label="Compte Mobile Money">{order.payment_phone}</Row>}
-              <Row label="Frais de livraison">{formatXAF(order.deliveryFee ?? 0)}</Row>
+              <Row label="Frais de livraison">{money(order.deliveryFee ?? 0)}</Row>
               <Row label="Total">
-                <span className="text-base font-bold">{formatXAF(order.total)}</span>
+                <span className="text-base font-bold">{money(order.total)}</span>
               </Row>
             </dl>
             {!admin && canPayOnline(order) && (
@@ -221,7 +238,7 @@ const OrderDetailsPage = ({ admin = false }: { admin?: boolean }) => {
                   <p className="text-sm text-gray-500">Quantité : {item.quantity}</p>
                   <ItemOptions item={item} />
                 </div>
-                <p className="shrink-0 font-medium">{formatXAF(item.price * item.quantity)}</p>
+                <p className="shrink-0 font-medium">{money(item.price * item.quantity)}</p>
               </li>
             ))}
           </ul>

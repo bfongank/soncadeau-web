@@ -15,9 +15,11 @@ interface MediaImageProps {
 /** Image avec redimensionnement ImageKit et repli propre si elle est absente ou cassée. */
 const MediaImage = ({ src, alt, className = '', width, height, eager }: MediaImageProps) => {
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     setFailed(false);
+    setLoaded(false);
   }, [src]);
 
   if (!src || failed) {
@@ -32,8 +34,13 @@ const MediaImage = ({ src, alt, className = '', width, height, eager }: MediaIma
     <img
       src={mediaUrl(src, width || height ? { w: width, h: height } : undefined)}
       alt={alt}
-      className={className}
+      className={`media-fade ${loaded ? 'is-loaded' : ''} ${className}`}
       loading={eager ? 'eager' : 'lazy'}
+      // Image déjà en cache : elle est complète avant même l'événement de chargement
+      ref={(image) => {
+        if (image?.complete && image.naturalWidth > 0 && !loaded) setLoaded(true);
+      }}
+      onLoad={() => setLoaded(true)}
       onError={() => setFailed(true)}
     />
   );

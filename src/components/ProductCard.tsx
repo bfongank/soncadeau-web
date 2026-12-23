@@ -28,7 +28,7 @@ const ProductCard = ({ product }: { product: Product }) => {
   return (
     <Link
       to={`/product/${product.id}`}
-      className="card group flex h-full flex-col overflow-hidden transition-shadow hover:shadow-md"
+      className="card card-lift group flex h-full flex-col overflow-hidden"
     >
       <div className="relative aspect-square overflow-hidden bg-gray-100">
         <MediaImage
