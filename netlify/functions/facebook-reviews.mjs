@@ -1,0 +1,59 @@
+// Importe les avis (recommandations) de la page Facebook dans la table `reviews`.
+// Réservé aux administrateurs ; lancé depuis Administration > Avis.
+//
+// Variables : FACEBOOK_PAGE_ID et FACEBOOK_PAGE_TOKEN (jeton d'accès de la PAGE,
+// avec la permission pages_read_user_content). FACEBOOK_GRAPH_VERSION est
+// facultative. Facebook restreint cet accès selon les versions de son API : si
+// l'import est refusé, les avis se saisissent à la main dans l'administration.
+import { handler, HttpError, requireEnv } from '../lib/http.mjs';
+import { db, requireAdmin, rows } from '../lib/supabase.mjs';
+
+const GRAPH = process.env.FACEBOOK_GRAPH_BASE || 'https://graph.facebook.com';
+
+export default handler(async (request) => {
+  await requireAdmin(request);
+  const pageId = requireEnv('FACEBOOK_PAGE_ID');
+  const token = requireEnv('FACEBOOK_PAGE_TOKEN');
+  const version = process.env.FACEBOOK_GRAPH_VERSION || 'v21.0';
+
+  const url = new URL(`${GRAPH}/${version}/${encodeURIComponent(pageId)}/ratings`);
+  url.searchParams.set('fields', 'reviewer{id,name,picture.width(240).height(240)},review_text,recommendation_type,created_time,open_graph_story');
+  url.searchParams.set('limit', '100');
+  url.searchParams.set('access_token', token);
+
+  let payload;
+  try {
+    const response = await fetch(url);
+    payload = await response.json();
+  } catch {
+    throw new HttpError(502, 'Facebook est injoignable pour le moment.');
+  }
+  if (payload?.error) {
+    console.error('Import des avis Facebook refusé :', payload.error);
+    throw new HttpError(
+      502,
+      `Facebook a refusé l'import (${payload.error.message || 'erreur inconnue'}). Vérifiez le jeton de la page, ou saisissez les avis à la main.`,
+    );
+  }
+
+  // Seuls les avis positifs accompagnés d'un texte sont repris
+  const reviews = (payload?.data || [])
+    .filter((entry) => entry.review_text && entry.reviewer?.name && entry.recommendation_type !== 'negative')
+    .map((entry) => ({
+      name: String(entry.reviewer.name).slice(0, 120),
+      comment: String(entry.review_text).trim().slice(0, 1200),
+      photo_url: entry.reviewer.picture?.data?.is_silhouette ? '' : entry.reviewer.picture?.data?.url || '',
+      source: 'facebook',
+      external_id: `fb-${entry.open_graph_story?.id || `${entry.reviewer.id || entry.reviewer.name}-${entry.created_time}`}`,
+      reviewed_at: entry.created_time || null,
+    }));
+
+  if (reviews.length) {
+    // Un avis déjà importé garde ses réglages (publié ou non, photo remplacée)
+    await rows(
+      db().from('reviews').upsert(reviews, { onConflict: 'external_id', ignoreDuplicates: true }),
+      'enregistrement des avis',
+    );
+  }
+  return { found: (payload?.data || []).length, imported: reviews.length };
+});

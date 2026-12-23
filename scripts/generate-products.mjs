@@ -244,6 +244,22 @@ const QUOTA = { cakes: 13, events: 13, chocolates: 13, drinks: 13, accessories: 
 const sql = (value) => `'${String(value).replace(/'/g, "''")}'`;
 const roundPrice = (value) => Math.max(500, Math.round(value / 500) * 500);
 
+// Deux photos par produit : -1 sur fond blanc, -2 en situation. Un même produit
+// vendu dans plusieurs pays partage ses photos (même clé).
+const slug = (text) =>
+  text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const SCENES = {
+  cakes: 'posé sur une table de fête décorée, lumière chaleureuse',
+  events: 'scène réelle de l’évènement, ambiance joyeuse, lumière naturelle',
+  chocolates: 'sur une table en bois sombre avec un ruban rose, lumière douce',
+  drinks: 'sur une table dressée avec deux verres, arrière-plan flou',
+  accessories: 'tenu dans des mains ou posé sur un tissu rose, lumière naturelle',
+  cups: 'sur une table de petit-déjeuner, boisson chaude fumante',
+  wishcards: 'posée sur un bureau avec une enveloppe et un stylo',
+  packs: 'l’ensemble du pack dans un panier cadeau avec ruban, fond coloré',
+};
+const photos = new Map();
+
 const lines = [];
 const counts = {};
 // Un produit vedette par pays, dans une catégorie différente à chaque fois
@@ -259,6 +275,21 @@ COUNTRIES.forEach((country, countryIndex) => {
     [...local, ...COMMON[category]].slice(0, QUOTA[category]).forEach(([name, price, description, options], index) => {
       total += 1;
       const id = `${country.code}-${category}-${String(index + 1).padStart(2, '0')}`;
+      const key = `${category}-${slug(name)}`;
+      if (!photos.has(key)) {
+        photos.set(key, {
+          key,
+          name,
+          category,
+          files: [`${key}-1`, `${key}-2`],
+          prompts: [
+            `Photo de produit professionnelle : ${name}. ${description} Fond blanc uni, éclairage studio, sans texte.`,
+            `Photo de produit professionnelle : ${name}, ${SCENES[category]}. Sans texte.`,
+          ],
+          productIds: [],
+        });
+      }
+      photos.get(key).productIds.push(id);
       const image = CATEGORIES[categoryIndex].picUrl;
       const starred = index === 0 && categoryIndex === countryIndex;
       lines.push(
@@ -307,5 +338,10 @@ on conflict (id) do update set
 `;
 
 fs.writeFileSync(new URL('../supabase/seed/products.sql', import.meta.url), output);
+fs.writeFileSync(
+  new URL('../supabase/seed/product-photos.json', import.meta.url),
+  `${JSON.stringify([...photos.values()], null, 1)}\n`,
+);
 console.table(counts);
+console.log(`${photos.size} produits différents à photographier (2 photos chacun) : supabase/seed/product-photos.json`);
 console.log(`${lines.length} produits écrits dans supabase/seed/products.sql`);

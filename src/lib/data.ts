@@ -17,7 +17,8 @@ export type Topic =
   | 'categories'
   | 'countries'
   | 'profiles'
-  | 'payments';
+  | 'payments'
+  | 'reviews';
 
 const listeners = new Map<Topic, Set<() => void>>();
 
@@ -418,4 +419,54 @@ export const fetchInteracState = async (): Promise<Record<string, any>> => {
   return row
     ? { lastRunAt: row.last_run_at, lastError: row.last_error, lastErrorAt: row.last_error_at }
     : {};
+};
+
+// ---------------------------------------------------------------------------
+// Avis clients
+// ---------------------------------------------------------------------------
+export interface Review {
+  id: string;
+  name: string;
+  location: string;
+  comment: string;
+  photoUrl: string;
+  source: string;
+  published: boolean;
+}
+
+const reviewFromRow = (row: any): Review => ({
+  id: row.id,
+  name: row.name,
+  location: row.location || '',
+  comment: row.comment,
+  photoUrl: row.photo_url || '',
+  source: row.source || '',
+  published: Boolean(row.published),
+});
+
+/** Avis visibles : les avis publiés (tous les avis pour un administrateur). */
+export const fetchReviews = async (): Promise<Review[]> =>
+  unwrap<any[]>(await supabase.from('reviews').select('*').order('created_at', { ascending: false })).map(reviewFromRow);
+
+export const addReview = async (review: Pick<Review, 'name' | 'location' | 'comment' | 'photoUrl'>) => {
+  unwrap(
+    await supabase.from('reviews').insert({
+      name: review.name,
+      location: review.location,
+      comment: review.comment,
+      photo_url: review.photoUrl,
+      source: 'manuel',
+    }),
+  );
+  invalidate('reviews');
+};
+
+export const setReviewPublished = async (id: string, published: boolean) => {
+  unwrap(await supabase.from('reviews').update({ published }).eq('id', id));
+  invalidate('reviews');
+};
+
+export const deleteReview = async (id: string) => {
+  unwrap(await supabase.from('reviews').delete().eq('id', id));
+  invalidate('reviews');
 };

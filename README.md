@@ -219,3 +219,38 @@ node scripts/generate-products.mjs
 Chaque produit porte pour l'instant l'image de sa catégorie : remplacez les photos dans
 Administration > Produits.
 
+## Jeu « La Tournée Son Cadeau »
+
+Un clic sur le cadeau 3D de la page d'accueil (ou sur le bouton placé dessous) ouvre le jeu
+en plein écran. Le jeu est une page autonome, `public/jeu/la-tournee.html`, avec sa copie de
+Three.js (`public/jeu/three.min.js`) : on peut le remplacer sans toucher au reste du site.
+
+## Avis clients
+
+La page d'accueil affiche quatre avis publiés, tirés au hasard à chaque visite. Ils se
+gèrent dans Administration > Avis (table `reviews`, migration `supabase/migrations/…_avis_clients.sql`) :
+
+- **à la main** : nom, ville, commentaire recopié tel quel et photo ;
+- **Importer depuis Facebook** : reprend les recommandations de la page qui ont un texte.
+  Il faut `FACEBOOK_PAGE_ID` et `FACEBOOK_PAGE_TOKEN` (jeton de la page avec la permission
+  `pages_read_user_content`). Facebook restreint cet accès selon les versions de son API :
+  si l'import est refusé, le message l'indique et la saisie à la main reste possible.
+
+## Photos des produits
+
+`supabase/seed/product-photos.json` liste les 240 produits différents du catalogue (un
+produit vendu dans plusieurs pays n'y figure qu'une fois), avec pour chacun le nom des deux
+fichiers attendus et une description de prise de vue :
+
+- `<clé>-1.jpg` : photo sur fond blanc (photo principale) ;
+- `<clé>-2.jpg` : photo en situation.
+
+Déposez les photos dans un dossier, puis :
+
+```bash
+IMAGEKIT_PRIVATE_KEY=… VITE_SUPABASE_URL=… SUPABASE_SECRET_KEY=… node scripts/upload-product-photos.mjs --dir photos --dry-run
+```
+
+Sans `--dry-run`, le script envoie les photos sur ImageKit et les rattache à tous les
+produits concernés. Il peut être relancé à mesure que les photos arrivent.
+

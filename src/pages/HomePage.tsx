@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckIcon, ChevronRightIcon, CreditCardIcon, TruckIcon } from '@heroicons/react/24/outline';
+import GameModal from '../components/GameModal';
 import GiftCanvas from '../components/GiftCanvas';
 import MediaImage from '../components/MediaImage';
 import ProductCard, { Product } from '../components/ProductCard';
@@ -8,7 +9,7 @@ import Reveal from '../components/Reveal';
 import Spinner from '../components/Spinner';
 import { FacebookIcon } from '../components/icons';
 import { CUSTOMER_PHOTOS, SITE, TESTIMONIALS } from '../config/site';
-import { fetchCategories, fetchProducts, watch } from '../lib/data';
+import { fetchCategories, fetchProducts, fetchReviews, watch } from '../lib/data';
 
 interface Category {
   id: string;
@@ -16,6 +17,24 @@ interface Category {
   title: string;
   picUrl?: string;
 }
+
+interface Testimonial {
+  id: string | number;
+  name: string;
+  location: string;
+  comment: string;
+  imageUrl: string;
+}
+
+/** `count` éléments pris au hasard, sans répétition. */
+const pickRandom = <T,>(list: T[], count: number): T[] => {
+  const pool = [...list];
+  for (let index = pool.length - 1; index > 0; index -= 1) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [pool[index], pool[other]] = [pool[other], pool[index]];
+  }
+  return pool.slice(0, count);
+};
 
 const VALUES = [
   {
@@ -40,6 +59,9 @@ const HomePage = () => {
   const [featured, setFeatured] = useState<Product[]>([]);
   const [loading, setLoading] = useState({ categories: true, products: true });
   const [with3d, setWith3d] = useState(true);
+  const [playing, setPlaying] = useState(false);
+  // Quatre avis tirés au hasard à chaque visite ; ceux du site en attendant la base
+  const [reviews, setReviews] = useState<Testimonial[]>(() => pickRandom(TESTIMONIALS, 4));
   const pageRef = useRef<HTMLDivElement>(null);
   const giftRef = useRef<HTMLDivElement>(null);
 
@@ -62,9 +84,16 @@ const HomePage = () => {
       },
       { onError: () => setLoading((prev) => ({ ...prev, products: false })) },
     );
+    const offReviews = watch('reviews', fetchReviews, (list) => {
+      const published = list
+        .filter((review) => review.published)
+        .map((review) => ({ id: review.id, name: review.name, location: review.location, comment: review.comment, imageUrl: review.photoUrl }));
+      if (published.length) setReviews(pickRandom(published, 4));
+    });
     return () => {
       offCategories();
       offProducts();
+      offReviews();
     };
   }, []);
 
@@ -72,14 +101,30 @@ const HomePage = () => {
 
   return (
     <div ref={pageRef} className="bg-white">
-      {with3d && <GiftCanvas anchor={giftRef} page={pageRef} onUnavailable={() => setWith3d(false)} />}
+      {with3d && (
+        <GiftCanvas
+          anchor={giftRef}
+          page={pageRef}
+          onActivate={() => setPlaying(true)}
+          onUnavailable={() => setWith3d(false)}
+        />
+      )}
+      {playing && <GameModal onClose={() => setPlaying(false)} />}
 
       {/* Bannière : le cadeau 3D se tient dans l'emplacement réservé */}
       <section className="relative overflow-hidden bg-gradient-to-br from-pink-100 via-white to-indigo-100">
         <div className="hero-halo" aria-hidden="true" />
         <div className="container relative grid min-h-[calc(100svh-4rem)] items-center gap-4 py-10 lg:grid-cols-2 lg:gap-10">
-          <div ref={giftRef} className="order-1 mx-auto flex aspect-square w-full max-w-[17rem] items-center justify-center sm:max-w-sm lg:order-2 lg:max-w-xl">
+          <div ref={giftRef} className="relative order-1 mx-auto flex aspect-square w-full max-w-[17rem] items-center justify-center sm:max-w-sm lg:order-2 lg:max-w-xl">
             {!with3d && <img src={SITE.logo} alt="" className="h-40 w-auto" />}
+            {/* Le cadeau 3D ne capte pas le clavier : ce bouton ouvre le jeu pour tous */}
+            <button
+              type="button"
+              onClick={() => setPlaying(true)}
+              className="absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/80 px-4 py-1.5 text-xs font-semibold text-primary shadow-sm backdrop-blur hover:bg-white"
+            >
+              🎁 Touchez le cadeau pour jouer
+            </button>
           </div>
           <div className="order-2 text-center lg:order-1 lg:text-left">
             <h1 className="mb-6 text-4xl font-bold leading-tight text-gray-900 sm:text-5xl lg:text-6xl">
@@ -178,13 +223,19 @@ const HomePage = () => {
             <p className="mt-2 text-gray-600">Des souvenirs précieux partagés</p>
           </div>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {TESTIMONIALS.map((testimonial) => (
+            {reviews.map((testimonial) => (
               <figure key={testimonial.id} className="card tilt flex flex-col p-6 text-center">
-                <MediaImage
-                  src={testimonial.imageUrl}
-                  alt={testimonial.name}
-                  className="mx-auto mb-4 h-20 w-20 rounded-full border-4 border-pink-100 object-cover"
-                />
+                {testimonial.imageUrl ? (
+                  <MediaImage
+                    src={testimonial.imageUrl}
+                    alt={testimonial.name}
+                    className="mx-auto mb-4 h-20 w-20 rounded-full border-4 border-pink-100 object-cover"
+                  />
+                ) : (
+                  <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full border-4 border-pink-100 bg-pink-50 text-2xl font-bold text-primary" aria-hidden="true">
+                    {testimonial.name.charAt(0).toUpperCase()}
+                  </div>
+                )}
                 <blockquote className="flex-1 text-sm italic text-gray-600">« {testimonial.comment} »</blockquote>
                 <figcaption className="mt-4">
                   <p className="font-semibold text-gray-900">{testimonial.name}</p>
@@ -210,19 +261,13 @@ const HomePage = () => {
         </div>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {CUSTOMER_PHOTOS.map((photo, index) => (
-            <a
-              key={photo}
-              href={photo}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block aspect-square overflow-hidden rounded-xl bg-gray-100"
-            >
+            <div key={photo} className="aspect-square overflow-hidden rounded-xl bg-gray-100">
               <MediaImage
                 src={photo}
                 alt={`Client heureux ${index + 1}`}
-                className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                className="h-full w-full object-cover"
               />
-            </a>
+            </div>
           ))}
         </div>
       </Reveal>
