@@ -6,6 +6,7 @@ const tabs = [
   { to: '/admin', label: 'Tableau de bord', end: true },
   { to: '/admin/products', label: 'Produits' },
   { to: '/admin/orders', label: 'Commandes' },
+  { to: '/admin/payments', label: 'Paiements' },
   { to: '/admin/customers', label: 'Clients' },
 ];
 

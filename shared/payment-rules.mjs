@@ -1,0 +1,58 @@
+// Règles de paiement partagées par le site (src/) et les fonctions serveur
+// (netlify/functions/). C'est le seul endroit à modifier pour changer les pays
+// couverts par un prestataire, les frais de livraison ou les taux de conversion.
+
+/** Frais de livraison, en francs CFA. */
+export const DELIVERY_FEE = 5000;
+
+/**
+ * Pays où le paiement passe par Notch Pay (Mobile Money, carte…).
+ * À ajuster selon les pays activés sur votre compte Notch Pay.
+ */
+export const NOTCHPAY_COUNTRIES = ['CM', 'CI', 'SN'];
+
+/** Pays encaissés sur le compte PayPal « Europe » (en euros). */
+export const PAYPAL_EUROPE_COUNTRIES = [
+  'FR', 'DE', 'BE', 'IT', 'ES', 'PT', 'NL', 'LU', 'CH', 'GB', 'IE', 'AT', 'DK', 'SE', 'NO', 'FI', 'PL', 'GR',
+];
+
+/** Pays encaissés sur le compte PayPal « Amérique » (en dollars US). */
+export const PAYPAL_AMERICA_COUNTRIES = ['US', 'CA', 'MX', 'BR', 'AR', 'CL', 'CO', 'PE', 'HT', 'DO'];
+
+/** Pays où le virement Interac est proposé. */
+export const INTERAC_COUNTRIES = ['CA'];
+
+/** Compte PayPal utilisé pour les pays qui ne figurent dans aucune liste. */
+export const DEFAULT_PAYPAL_REGION = 'eu';
+
+/** Devise encaissée par chaque moyen de paiement. */
+export const METHOD_CURRENCY = { notchpay: 'XAF', paypal_eu: 'EUR', paypal_us: 'USD', interac: 'CAD' };
+
+/** Nombre de francs CFA pour une unité de la devise (EUR : parité fixe). */
+export const XAF_PER_UNIT = { XAF: 1, EUR: 655.957, USD: 606, CAD: 438.6 };
+
+/**
+ * Moyens de paiement proposés pour un pays (code ISO à deux lettres), par
+ * ordre de préférence : 'notchpay', 'interac', 'paypal_eu', 'paypal_us'.
+ */
+export const methodsForCountry = (countryCode) => {
+  const code = String(countryCode || '').toUpperCase();
+  const methods = [];
+  if (NOTCHPAY_COUNTRIES.includes(code)) methods.push('notchpay');
+  if (INTERAC_COUNTRIES.includes(code)) methods.push('interac');
+  if (PAYPAL_AMERICA_COUNTRIES.includes(code)) methods.push('paypal_us');
+  else if (PAYPAL_EUROPE_COUNTRIES.includes(code)) methods.push('paypal_eu');
+  if (methods.length === 0) methods.push(`paypal_${DEFAULT_PAYPAL_REGION}`);
+  return methods;
+};
+
+/**
+ * Montant à encaisser pour un total en francs CFA. `rates` permet au serveur
+ * de remplacer les taux par défaut. Le franc CFA n'a pas de décimales.
+ */
+export const convertFromXAF = (totalXAF, currency, rates = XAF_PER_UNIT) => {
+  const rate = Number(rates[currency]) || XAF_PER_UNIT[currency];
+  if (!rate) throw new Error(`Devise inconnue : ${currency}`);
+  if (currency === 'XAF') return Math.round(totalXAF);
+  return Math.round((totalXAF / rate) * 100) / 100;
+};

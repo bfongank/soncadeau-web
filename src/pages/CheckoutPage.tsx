@@ -11,30 +11,23 @@ import {
   runTransaction,
   update,
 } from 'firebase/database';
-import {
-  BanknotesIcon,
-  BuildingLibraryIcon,
-  CreditCardIcon,
-  DevicePhoneMobileIcon,
-  WalletIcon,
-} from '@heroicons/react/24/outline';
+import { BuildingLibraryIcon, DevicePhoneMobileIcon, WalletIcon } from '@heroicons/react/24/outline';
 import LoginPrompt from '../components/LoginPrompt';
 import Spinner from '../components/Spinner';
 import { COUNTRIES, countryLabel, resolveCountry } from '../config/countries';
-import { getPaymentMethods, PaymentKind, PaymentMethodId } from '../config/payments';
+import { getPaymentMethods, PaymentMethodId } from '../config/payments';
 import { SITE } from '../config/site';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { useUser } from '../contexts/UserContext';
 import { database } from '../firebase/firebaseConfig';
 import { formatXAF, todayISO } from '../lib/format';
-import { getLineItems, itemsSubtotal, toList } from '../lib/orders';
+import { AWAITING_PAYMENT, getLineItems, itemsSubtotal, toList } from '../lib/orders';
 
-const KIND_ICONS: Record<PaymentKind, typeof CreditCardIcon> = {
-  mobile_money: DevicePhoneMobileIcon,
-  card: CreditCardIcon,
-  wallet: WalletIcon,
-  transfer: BuildingLibraryIcon,
-  cash: BanknotesIcon,
+const METHOD_ICONS: Record<PaymentMethodId, typeof WalletIcon> = {
+  notchpay: DevicePhoneMobileIcon,
+  interac: BuildingLibraryIcon,
+  paypal_eu: WalletIcon,
+  paypal_us: WalletIcon,
 };
 
 const DELIVERY_TYPES = ['Agent Son Cadeau', 'Envoi par poste'];
@@ -89,7 +82,6 @@ const CheckoutPage = () => {
 
   const [payerCountryCode, setPayerCountryCode] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId | ''>('');
-  const [paymentPhone, setPaymentPhone] = useState('');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -131,13 +123,9 @@ const CheckoutPage = () => {
     if (detected) setPayerCountryCode(detected.code);
   }, [userData, visitorCountry, userLoading, payerCountryCode]);
 
-  useEffect(() => {
-    if (!paymentPhone && userData?.mobileNumber) setPaymentPhone(userData.mobileNumber);
-  }, [userData, paymentPhone]);
-
   const methods = useMemo(
-    () => (payerCountryCode ? getPaymentMethods(payerCountryCode, deliveryCountry) : []),
-    [payerCountryCode, deliveryCountry],
+    () => (payerCountryCode ? getPaymentMethods(payerCountryCode) : []),
+    [payerCountryCode],
   );
   const selectedMethod = methods.find((method) => method.id === paymentMethod);
 
@@ -194,7 +182,7 @@ const CheckoutPage = () => {
         orderNumber,
         userId: currentUser.uid,
         customer_email: userData?.email || currentUser.email || '',
-        status: 'En traitement',
+        status: AWAITING_PAYMENT,
         order_date: new Date().toISOString(),
         total,
         deliveryFee: String(SITE.deliveryFee),
@@ -216,8 +204,8 @@ const CheckoutPage = () => {
         // Paiement
         payment_method: selectedMethod.id,
         payment_country: payerCountry?.value || 'Autre',
+        payment_country_code: payerCountry?.code || 'ZZ',
         payment_status: 'En attente',
-        ...(selectedMethod.needsPayerPhone ? { payment_phone: paymentPhone.trim() } : {}),
       };
 
       // Même identifiant côté client et côté administration, et panier vidé,
@@ -229,10 +217,8 @@ const CheckoutPage = () => {
         [`users/${currentUser.uid}/cart`]: null,
       });
 
-      navigate('/thank-you', {
-        replace: true,
-        state: { orderId, orderNumber, total, paymentMethod: selectedMethod.id },
-      });
+      // La commande est enregistrée : place au paiement en ligne
+      navigate(`/orders/${orderId}/pay`, { replace: true });
     } catch (err) {
       console.error('Erreur lors de la passation de commande :', err);
       setError("La commande n'a pas pu être enregistrée. Vérifiez votre connexion puis réessayez.");
@@ -404,7 +390,7 @@ const CheckoutPage = () => {
               <fieldset className="space-y-3">
                 <legend className="sr-only">Mode de paiement</legend>
                 {methods.map((method) => {
-                  const Icon = KIND_ICONS[method.kind];
+                  const Icon = METHOD_ICONS[method.id];
                   const checked = paymentMethod === method.id;
                   return (
                     <label
@@ -432,27 +418,9 @@ const CheckoutPage = () => {
             )}
 
             {selectedMethod && (
-              <div className="mt-4 space-y-4">
-                {selectedMethod.needsPayerPhone && (
-                  <div className="max-w-sm">
-                    <label htmlFor="payment-phone" className="field-label">
-                      Numéro du compte {selectedMethod.label}
-                    </label>
-                    <input
-                      id="payment-phone"
-                      type="tel"
-                      className="field"
-                      placeholder={`${payerCountry?.dialCode || ''} …`}
-                      value={paymentPhone}
-                      onChange={(e) => setPaymentPhone(e.target.value)}
-                      pattern="[0-9+ \(\)\-]{6,20}"
-                      title="Numéro du compte Mobile Money utilisé pour payer"
-                      required
-                    />
-                  </div>
-                )}
-                <p className="alert alert-info">{selectedMethod.instructions}</p>
-              </div>
+              <p className="alert alert-info mt-4">
+                Le paiement se fait en ligne à l’étape suivante. Votre commande est lancée dès qu’il est confirmé.
+              </p>
             )}
           </section>
         </div>
@@ -494,10 +462,10 @@ const CheckoutPage = () => {
           {error && <p className="alert alert-error mt-4">{error}</p>}
 
           <button type="submit" className="btn btn-primary mt-6 w-full py-3" disabled={isSubmitting}>
-            {isSubmitting ? 'Enregistrement…' : 'Valider la commande'}
+            {isSubmitting ? 'Enregistrement…' : 'Valider et payer'}
           </button>
           <p className="mt-3 text-center text-xs text-gray-500">
-            Le règlement se fait après validation, selon le mode choisi.
+            Paiement sécurisé à l’étape suivante.
           </p>
         </aside>
       </form>

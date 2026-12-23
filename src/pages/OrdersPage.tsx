@@ -10,7 +10,7 @@ import { paymentStatusColor } from '../config/payments';
 import { useUser } from '../contexts/UserContext';
 import { database } from '../firebase/firebaseConfig';
 import { formatDate, formatXAF } from '../lib/format';
-import { getLineItems, normalizeStatus, orderRecipient, statusColor, toList } from '../lib/orders';
+import { canPayOnline, getLineItems, normalizeStatus, orderRecipient, statusColor, toList } from '../lib/orders';
 
 const OrdersPage = () => {
   const { currentUser, loading: userLoading } = useUser();
@@ -95,6 +95,15 @@ const OrdersPage = () => {
                   </div>
                 </dl>
               </button>
+
+              {canPayOnline(order) && (
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 bg-amber-50 px-5 py-3">
+                  <p className="text-sm text-amber-900">En attente de votre paiement pour être lancée.</p>
+                  <Link to={`/orders/${order.id}/pay`} className="btn btn-primary btn-sm">
+                    Payer maintenant
+                  </Link>
+                </div>
+              )}
 
               {isExpanded && (
                 <div className="border-t border-gray-100 px-5 py-4">

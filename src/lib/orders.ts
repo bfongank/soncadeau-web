@@ -53,7 +53,10 @@ export const toList = <T = any>(data: unknown): (T & { id: string })[] => {
     .map(([id, value]) => ({ ...(value as T), id }));
 };
 
-export const ORDER_STATUSES = ['En traitement', 'Expédié', 'Livré', 'Annulé', 'Remboursé'] as const;
+/** Statut d'une commande enregistrée mais pas encore payée. */
+export const AWAITING_PAYMENT = 'En attente de paiement';
+
+export const ORDER_STATUSES = [AWAITING_PAYMENT, 'En traitement', 'Expédié', 'Livré', 'Annulé', 'Remboursé'] as const;
 
 /** Les anciennes commandes peuvent porter un statut en anglais. */
 export const normalizeStatus = (status?: string): string => {
@@ -86,6 +89,8 @@ export const statusColor = (status?: string): string => {
       return 'bg-blue-100 text-blue-800';
     case 'Remboursé':
       return 'bg-purple-100 text-purple-800';
+    case AWAITING_PAYMENT:
+      return 'bg-amber-100 text-amber-800';
     default:
       return 'bg-yellow-100 text-yellow-800';
   }
@@ -93,3 +98,7 @@ export const statusColor = (status?: string): string => {
 
 export const orderRecipient = (order: Record<string, any>): string =>
   order.recipient || order.delivery_name || '';
+
+/** Vrai si la commande peut encore être payée en ligne par le client. */
+export const canPayOnline = (order: Record<string, any>): boolean =>
+  normalizeStatus(order.status) === AWAITING_PAYMENT && order.payment_status !== 'Payé';

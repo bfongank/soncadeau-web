@@ -11,7 +11,7 @@ const FAQ_ITEMS = [
   {
     question: 'Quels modes de paiement acceptez-vous ?',
     answer:
-      'Ils dépendent du pays depuis lequel vous payez : MTN Mobile Money, Orange Money, carte bancaire ou paiement à la livraison au Cameroun ; carte bancaire, PayPal ou virement SEPA depuis l’Europe ; carte bancaire ou PayPal depuis le reste du monde. Les modes disponibles vous sont proposés au moment de valider la commande.',
+      'Le paiement se fait en ligne, juste après la validation de la commande, et dépend du pays depuis lequel vous payez : Mobile Money (MTN, Orange) ou carte bancaire via Notch Pay en Afrique, PayPal (compte PayPal ou carte) depuis l’Europe et l’Amérique, et virement Interac depuis le Canada. Votre commande est lancée dès que le paiement est confirmé.',
   },
   {
     question: 'Dans quelle devise sont affichés les prix ?',
@@ -31,7 +31,7 @@ const FAQ_ITEMS = [
   {
     question: 'Comment suivre ma commande ?',
     answer:
-      'Dans « Commandes », vous retrouvez le statut de chaque commande et de son paiement. Tant que la commande est en traitement, vous pouvez encore modifier la date de livraison.',
+      'Dans « Commandes », vous retrouvez le statut de chaque commande et de son paiement. Une commande non payée peut être réglée à tout moment depuis cette page. Tant que la commande est en traitement, vous pouvez encore modifier la date de livraison.',
   },
 ];
 
