@@ -104,6 +104,9 @@ const AllProductsPage = () => {
   const [countries, setCountries] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  // Le tableau s'affiche par tranches de 50 lignes
+  const [shown, setShown] = useState(50);
+  useEffect(() => setShown(50), [search]);
 
   // null = liste ; 'new' = création ; sinon identifiant du produit modifié
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -577,7 +580,7 @@ const AllProductsPage = () => {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((product) => (
+                {filtered.slice(0, shown).map((product) => (
                   <tr key={product.id} className="hover:bg-gray-50">
                     <td className="stack-head">
                       <div className="flex items-center gap-3">
@@ -635,6 +638,13 @@ const AllProductsPage = () => {
                 ))}
               </tbody>
             </table>
+            {filtered.length > shown && (
+              <div className="border-t border-gray-100 p-4 text-center">
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => setShown((count) => count + 50)}>
+                  Afficher plus ({filtered.length - shown} restants)
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>

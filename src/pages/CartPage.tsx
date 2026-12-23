@@ -9,7 +9,6 @@ import { SITE } from '../config/site';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { useUser } from '../contexts/UserContext';
 import { fetchCart, removeFromCart, setCartQuantity, watch } from '../lib/data';
-import { formatXAF } from '../lib/format';
 import { itemsSubtotal, LineItem } from '../lib/orders';
 
 export const ItemOptions = ({ item }: { item: LineItem }) => (
@@ -155,7 +154,7 @@ const CartPage = () => {
             </div>
           </dl>
           {isConverted && (
-            <p className="mt-2 text-xs text-gray-500">Soit {formatXAF(total)} (montant facturé).</p>
+            <p className="mt-2 text-xs text-gray-500">Montant converti dans votre devise ; le montant exact est confirmé au paiement.</p>
           )}
           <Link to="/checkout" className="btn btn-primary mt-6 w-full py-3">
             Passer la commande

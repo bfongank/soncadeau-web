@@ -19,7 +19,7 @@ import {
   removeFromWishlist,
   watch,
 } from '../lib/data';
-import { formatXAF, todayISO } from '../lib/format';
+import { todayISO } from '../lib/format';
 import { IMAGEKIT_FOLDERS, isVideoUrl, uploadToImageKit } from '../lib/imagekit';
 
 const SIZES = ['S', 'M', 'L', 'XL'];
@@ -28,7 +28,7 @@ const ProductPage = () => {
   const { id } = useParams();
   const location = useLocation();
   const { currentUser } = useUser();
-  const { formatPrice, isConverted, country: visitorCountry } = useCurrency();
+  const { formatPrice, country: visitorCountry } = useCurrency();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -204,11 +204,6 @@ const ProductPage = () => {
             {product.category && <span className="badge bg-pink-50 capitalize text-primary">{product.category}</span>}
           </div>
           <p className="text-2xl font-bold text-primary">{formatPrice(product.price)}</p>
-          {isConverted && (
-            <p className="mt-1 text-sm text-gray-500">
-              Soit {formatXAF(product.price)} — conversion indicative, la commande est facturée en FCFA.
-            </p>
-          )}
           {product.description && (
             <p className="mt-5 whitespace-pre-line text-gray-700">{product.description}</p>
           )}

@@ -1,4 +1,4 @@
-import { Navigate, NavLink, Outlet } from 'react-router-dom';
+import { Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useUser } from '../contexts/UserContext';
 import Spinner from './Spinner';
 
@@ -12,6 +12,7 @@ const tabs = [
 
 const AdminLayout = () => {
   const { isAdmin, loading } = useUser();
+  const { pathname } = useLocation();
 
   // Tant que le profil n'est pas chargé, on ne sait pas encore si c'est un admin.
   if (loading) return <Spinner label="Vérification des droits…" />;
@@ -41,7 +42,10 @@ const AdminLayout = () => {
           </NavLink>
         ))}
       </nav>
-      <Outlet />
+      {/* Chaque onglet arrive en fondu */}
+      <div key={pathname} className="page-enter">
+        <Outlet />
+      </div>
     </div>
   );
 };

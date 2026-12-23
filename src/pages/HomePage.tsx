@@ -161,7 +161,7 @@ const HomePage = () => {
               </Link>
             </p>
           ) : (
-            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+            <div className="stagger grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
               {featured.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

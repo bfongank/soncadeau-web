@@ -11,7 +11,7 @@ import { usePageBrand } from '../contexts/BrandContext';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { useUser } from '../contexts/UserContext';
 import { fetchCart, fetchCountries, invalidate, watch } from '../lib/data';
-import { formatXAF, todayISO } from '../lib/format';
+import { todayISO } from '../lib/format';
 import { itemsSubtotal, LineItem } from '../lib/orders';
 import { callFunction } from '../lib/paymentApi';
 
@@ -387,7 +387,7 @@ const CheckoutPage = () => {
           </dl>
           {isConverted && (
             <p className="mt-2 text-xs text-gray-500">
-              Montant facturé : {formatXAF(total)}. La conversion affichée est indicative.
+              Montant converti dans votre devise ; le montant exact est confirmé à l’étape du paiement.
             </p>
           )}
 

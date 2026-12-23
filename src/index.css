@@ -200,3 +200,125 @@
     }
   }
 }
+
+/* ---------- Transitions et animations du site ---------- */
+@layer components {
+  /* Arrivée d'une page (ou d'un onglet de l'administration) */
+  .page-enter {
+    animation: page-enter 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  @keyframes page-enter {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  /* Barre de progression en haut de l'écran à chaque changement de page */
+  .route-progress {
+    @apply pointer-events-none fixed left-0 top-0 z-[60] h-0.5 w-full origin-left bg-gradient-to-r from-primary via-primary-light to-secondary;
+    animation: route-progress 0.7s ease-out forwards;
+  }
+  @keyframes route-progress {
+    0% {
+      transform: scaleX(0);
+      opacity: 1;
+    }
+    70% {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+    100% {
+      transform: scaleX(1);
+      opacity: 0;
+    }
+  }
+  /* Éléments d'une liste qui arrivent l'un après l'autre */
+  .stagger > *,
+  .data-table tbody tr {
+    animation: rise-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  .stagger > *:nth-child(2), .data-table tbody tr:nth-child(2) { animation-delay: 50ms; }
+  .stagger > *:nth-child(3), .data-table tbody tr:nth-child(3) { animation-delay: 100ms; }
+  .stagger > *:nth-child(4), .data-table tbody tr:nth-child(4) { animation-delay: 150ms; }
+  .stagger > *:nth-child(5), .data-table tbody tr:nth-child(5) { animation-delay: 200ms; }
+  .stagger > *:nth-child(6), .data-table tbody tr:nth-child(6) { animation-delay: 250ms; }
+  .stagger > *:nth-child(7), .data-table tbody tr:nth-child(7) { animation-delay: 300ms; }
+  .stagger > *:nth-child(n + 8), .data-table tbody tr:nth-child(n + 8) { animation-delay: 350ms; }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  /* Menus, messages et panneaux qui s'ouvrent */
+  .menu-pop {
+    transform-origin: top right;
+    animation: pop-in 0.18s ease-out backwards;
+  }
+  .menu-slide {
+    transform-origin: top;
+    animation: slide-down 0.25s ease-out backwards;
+  }
+  .alert,
+  .fade-in {
+    animation: pop-in 0.3s ease-out backwards;
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96) translateY(-4px);
+    }
+  }
+  @keyframes slide-down {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  }
+  /* Cartes et boutons */
+  .card-lift {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .card-lift:hover {
+    @apply shadow-lg;
+    transform: translateY(-4px);
+  }
+  .btn {
+    transition-property: color, background-color, border-color, box-shadow, transform;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+  /* Images : fondu à la fin du chargement */
+  .media-fade {
+    opacity: 0;
+    transition: opacity 0.5s ease, transform 0.3s ease;
+  }
+  .media-fade.is-loaded {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page-enter,
+    .route-progress,
+    .stagger > *,
+    .data-table tbody tr,
+    .menu-pop,
+    .menu-slide,
+    .alert,
+    .fade-in {
+      animation: none;
+    }
+    .route-progress {
+      display: none;
+    }
+    .media-fade {
+      opacity: 1;
+      transition: none;
+    }
+    .card-lift:hover,
+    .btn:active:not(:disabled) {
+      transform: none;
+    }
+  }
+}

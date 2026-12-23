@@ -2,26 +2,9 @@
 // devise du pays du visiteur : pays du profil s'il est connecté, sinon pays
 // détecté à partir de son adresse IP.
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { CountryInfo, CurrencyCode, resolveCountry } from '../config/countries';
-import { formatXAF } from '../lib/format';
+import { CountryInfo, resolveCountry } from '../config/countries';
+import { convertXAF, CURRENCIES, CurrencyData, formatMoney } from '../lib/currency';
 import { useUser } from './UserContext';
-
-interface CurrencyData {
-  code: CurrencyCode;
-  /** Taux de conversion depuis le franc CFA (indicatif, sauf EUR : parité fixe) */
-  rate: number;
-  locale: string;
-}
-
-const CURRENCIES: Record<CurrencyCode, CurrencyData> = {
-  XAF: { code: 'XAF', rate: 1, locale: 'fr-FR' },
-  XOF: { code: 'XOF', rate: 1, locale: 'fr-FR' },
-  EUR: { code: 'EUR', rate: 1 / 655.957, locale: 'fr-FR' },
-  USD: { code: 'USD', rate: 0.00165, locale: 'en-US' },
-  GBP: { code: 'GBP', rate: 0.0013, locale: 'en-GB' },
-  CHF: { code: 'CHF', rate: 0.00145, locale: 'fr-CH' },
-  CAD: { code: 'CAD', rate: 0.00228, locale: 'fr-CA' },
-};
 
 interface CurrencyContextType {
   currency: CurrencyData;
@@ -88,18 +71,9 @@ export const CurrencyProvider = ({ children }: { children: React.ReactNode }) =>
 
     const convertPrice = (xafPrice: number) => {
       const amount = Number(xafPrice);
-      if (!Number.isFinite(amount)) return 0;
-      return isConverted ? Math.round(amount * currency.rate * 100) / 100 : amount;
+      return Number.isFinite(amount) ? convertXAF(amount, currency) : 0;
     };
-
-    const formatPrice = (xafPrice: unknown) => {
-      const amount = Number(xafPrice);
-      if (!isConverted || !Number.isFinite(amount)) return formatXAF(xafPrice);
-      return new Intl.NumberFormat(currency.locale, {
-        style: 'currency',
-        currency: currency.code,
-      }).format(convertPrice(amount));
-    };
+    const formatPrice = (xafPrice: unknown) => formatMoney(xafPrice, currency);
 
     return {
       currency,

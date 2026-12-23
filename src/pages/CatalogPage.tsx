@@ -29,6 +29,9 @@ const chip = (active: boolean) =>
 const sameText = (a?: string, b?: string) => (a || '').toLowerCase() === (b || '').toLowerCase();
 
 /** Catalogue : tous les produits, filtrables par pays, catégorie et recherche (via l'URL). */
+/** Nombre de produits affichés d'un coup */
+const PAGE_SIZE = 24;
+
 const CatalogPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState<Product[]>([]);
@@ -82,6 +85,10 @@ const CatalogPage = () => {
       return true;
     });
   }, [products, selectedCountry, selectedCategory, activeCategory, search]);
+
+  // Affichage par tranches : on repart du début à chaque changement de filtre
+  const [shown, setShown] = useState(PAGE_SIZE);
+  useEffect(() => setShown(PAGE_SIZE), [selectedCountry, selectedCategory, search]);
 
   const hasFilters = Boolean(selectedCountry || selectedCategory || search);
   const title =
@@ -157,11 +164,18 @@ const CatalogPage = () => {
           <p className="mb-4 text-sm text-gray-500">
             {filtered.length} produit{filtered.length > 1 ? 's' : ''}
           </p>
-          <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
-            {filtered.map((product) => (
+          <div className="stagger grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+            {filtered.slice(0, shown).map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
+          {filtered.length > shown && (
+            <div className="mt-8 text-center">
+              <button type="button" className="btn btn-outline" onClick={() => setShown((count) => count + PAGE_SIZE)}>
+                Afficher plus de produits ({filtered.length - shown} restants)
+              </button>
+            </div>
+          )}
         </>
       ) : (
         <div className="py-16 text-center">

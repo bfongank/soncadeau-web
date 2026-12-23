@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Navigate, Route, Routes, useLocation, useParam
 import AdminLayout from './components/AdminLayout';
 import Footer from './components/Footer';
 import Navbar from './components/Navbar';
+import PageTransition from './components/PageTransition';
 import WhatsAppWidget from './components/WhatsAppWidget';
 import { BrandProvider } from './contexts/BrandContext';
 import { CurrencyProvider } from './contexts/CurrencyContext';
@@ -55,6 +56,7 @@ function App() {
           <div className="flex min-h-screen flex-col">
             <Navbar />
             <main className="flex-grow">
+             <PageTransition>
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/products" element={<CatalogPage />} />
@@ -86,6 +88,7 @@ function App() {
                 </Route>
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
+             </PageTransition>
             </main>
             <Footer />
             <WhatsAppWidget />
