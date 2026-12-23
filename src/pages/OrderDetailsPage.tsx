@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { onValue, ref } from 'firebase/database';
 import { CheckIcon, PencilIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import LoginPrompt from '../components/LoginPrompt';
 import MediaImage from '../components/MediaImage';
@@ -8,9 +7,8 @@ import Spinner from '../components/Spinner';
 import { countryLabel } from '../config/countries';
 import { formatAmount, paymentMethodLabel, paymentStatusColor } from '../config/payments';
 import { useUser } from '../contexts/UserContext';
-import { database } from '../firebase/firebaseConfig';
+import { fetchOrder, Order, updateOrder, watch } from '../lib/data';
 import { formatDate, formatXAF, todayISO } from '../lib/format';
-import { updateOrder } from '../lib/orderActions';
 import { canPayOnline, getLineItems, normalizeStatus, orderRecipient, statusColor } from '../lib/orders';
 import { ItemOptions } from './CartPage';
 
@@ -35,24 +33,16 @@ const OrderDetailsPage = ({ admin = false }: { admin?: boolean }) => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  const path = admin ? `orders/${id}` : currentUser ? `users/${currentUser.uid}/orders/${id}` : null;
-
+  // La base ne renvoie la commande qu'à son client ou à un administrateur
   useEffect(() => {
-    if (!id || !path) return;
+    if (!id || !currentUser) return;
     setLoading(true);
-    return onValue(
-      ref(database, path),
-      (snapshot) => {
-        const data = snapshot.val();
-        setOrder(data && typeof data === 'object' ? { ...data, id } : null);
-        setLoading(false);
-      },
-      () => {
-        setOrder(null);
-        setLoading(false);
-      },
-    );
-  }, [id, path]);
+    const done = (data: Order | null) => {
+      setOrder(data);
+      setLoading(false);
+    };
+    return watch('orders', () => fetchOrder(id), done, { onError: () => done(null) });
+  }, [id, currentUser]);
 
   const backTo = admin ? '/admin/orders' : '/orders';
 
@@ -82,12 +72,7 @@ const OrderDetailsPage = ({ admin = false }: { admin?: boolean }) => {
     setSaving(true);
     setError('');
     try {
-      await updateOrder(
-        order.id,
-        admin ? order.userId : currentUser.uid,
-        { delivery_date: dateValue },
-        admin ? 'global' : 'user',
-      );
+      await updateOrder(order.id, { delivery_date: dateValue });
       setEditingDate(false);
     } catch (err) {
       console.error('Erreur lors de la mise à jour de la commande :', err);

@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { onValue, ref } from 'firebase/database';
 import { countryLabel } from '../config/countries';
 import { SITE } from '../config/site';
-import { database } from '../firebase/firebaseConfig';
-import { toList } from '../lib/orders';
+import { fetchCategories, fetchCountries, watch } from '../lib/data';
 import { FacebookIcon, InstagramIcon } from './icons';
 
 const linkClass = 'text-pink-50 hover:text-white hover:underline';
@@ -14,12 +12,8 @@ const Footer = () => {
   const [countries, setCountries] = useState<any[]>([]);
 
   useEffect(() => {
-    const offCategories = onValue(ref(database, 'Category'), (snapshot) =>
-      setCategories(toList(snapshot.val())),
-    );
-    const offCountries = onValue(ref(database, 'Country'), (snapshot) =>
-      setCountries(toList(snapshot.val())),
-    );
+    const offCategories = watch('categories', fetchCategories, setCategories);
+    const offCountries = watch('countries', fetchCountries, setCountries);
     return () => {
       offCategories();
       offCountries();

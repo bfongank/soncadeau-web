@@ -1,13 +1,13 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { onValue, ref, remove, update } from 'firebase/database';
 import { EnvelopeIcon, MagnifyingGlassIcon, PhoneIcon, TrashIcon } from '@heroicons/react/24/outline';
 import Spinner from '../../components/Spinner';
 import { countryLabel } from '../../config/countries';
 import { useUser } from '../../contexts/UserContext';
-import { database } from '../../firebase/firebaseConfig';
+import { fetchAllOrders, fetchProfiles, fetchWishlistCounts, invalidate, setProfileRole, watch } from '../../lib/data';
 import { formatDate, formatXAF } from '../../lib/format';
-import { getLineItems, normalizeStatus, orderRecipient, statusColor, toList } from '../../lib/orders';
+import { getLineItems, normalizeStatus, orderRecipient, statusColor } from '../../lib/orders';
+import { callFunction } from '../../lib/paymentApi';
 
 const AllCustomersPage = () => {
   const { currentUser } = useUser();
@@ -19,23 +19,24 @@ const AllCustomersPage = () => {
 
   useEffect(
     () =>
-      onValue(ref(database, 'users'), (snapshot) => {
-        const list = toList(snapshot.val()).map((user: any) => {
-          const orders = toList(user.orders).sort((a: any, b: any) =>
-            String(b.order_date || '').localeCompare(String(a.order_date || '')),
-          );
-          return {
-            ...user,
-            town: user.town || user.city || '',
-            mobileNumber: user.mobileNumber || user.phone || '',
-            orderList: orders,
-            wishedCount: getLineItems(user['wished products']).length,
-          };
-        });
-        list.sort((a, b) => `${a.name || ''} ${a.surname || ''}`.localeCompare(`${b.name || ''} ${b.surname || ''}`));
-        setUsers(list);
-        setLoading(false);
-      }),
+      watch(
+        ['profiles', 'orders'],
+        async () => {
+          const [profiles, orders, wished] = await Promise.all([fetchProfiles(), fetchAllOrders(), fetchWishlistCounts()]);
+          return profiles
+            .map((profile) => ({
+              ...profile,
+              orderList: orders.filter((order) => order.userId === profile.id),
+              wishedCount: wished[profile.id] || 0,
+            }))
+            .sort((a, b) => `${a.name} ${a.surname}`.localeCompare(`${b.name} ${b.surname}`));
+        },
+        (list) => {
+          setUsers(list);
+          setLoading(false);
+        },
+        { onError: () => setLoading(false) },
+      ),
     [],
   );
 
@@ -56,7 +57,7 @@ const AllCustomersPage = () => {
     if (!window.confirm(question)) return;
     setError('');
     try {
-      await update(ref(database, `users/${user.id}`), { role });
+      await setProfileRole(user.id, role);
     } catch (err) {
       console.error('Erreur lors du changement de rôle :', err);
       setError("Le rôle n'a pas pu être modifié.");
@@ -67,17 +68,18 @@ const AllCustomersPage = () => {
     const fullName = `${user.name || ''} ${user.surname || ''}`.trim() || user.email;
     if (
       !window.confirm(
-        `Supprimer la fiche de ${fullName} ?\n\nSon profil, son panier et son historique sont effacés de la base. Son identifiant de connexion reste à supprimer dans la console Firebase.`,
+        `Supprimer le compte de ${fullName} ?\n\nSon profil, son panier, sa liste de souhaits et son identifiant de connexion sont supprimés. Ses commandes sont conservées.`,
       )
     ) {
       return;
     }
     setError('');
     try {
-      await remove(ref(database, `users/${user.id}`));
+      await callFunction('admin-users', { action: 'delete', userId: user.id });
+      invalidate('profiles');
     } catch (err) {
       console.error("Erreur lors de la suppression de l'utilisateur :", err);
-      setError("La fiche n'a pas pu être supprimée.");
+      setError(err instanceof Error ? err.message : "Le compte n'a pas pu être supprimé.");
     }
   };
 
@@ -104,7 +106,7 @@ const AllCustomersPage = () => {
 
       <div className="card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="data-table">
+          <table className="data-table data-table-stack">
             <thead>
               <tr>
                 <th>Client</th>
@@ -123,7 +125,7 @@ const AllCustomersPage = () => {
                 return (
                   <Fragment key={user.id}>
                     <tr className="hover:bg-gray-50">
-                      <td>
+                      <td className="stack-head">
                         <div className="flex items-center gap-3">
                           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pink-100 text-sm font-semibold text-primary">
                             {initials}
@@ -139,7 +141,8 @@ const AllCustomersPage = () => {
                           </div>
                         </div>
                       </td>
-                      <td>
+                      <td data-label="Coordonnées">
+                        <div>
                         {user.email && (
                           <a href={`mailto:${user.email}`} className="flex items-center gap-1.5 text-gray-700 hover:text-primary">
                             <EnvelopeIcon className="h-4 w-4 shrink-0" />
@@ -152,8 +155,10 @@ const AllCustomersPage = () => {
                             {user.mobileNumber}
                           </a>
                         )}
+                        </div>
                       </td>
-                      <td className="whitespace-nowrap">
+                      <td className="whitespace-nowrap" data-label="Commandes">
+                        <span>
                         {user.orderList.length}
                         {user.orderList.length > 0 && (
                           <button
@@ -165,9 +170,10 @@ const AllCustomersPage = () => {
                             {expanded ? 'Masquer' : 'Voir'}
                           </button>
                         )}
+                        </span>
                       </td>
-                      <td>{user.wishedCount}</td>
-                      <td>
+                      <td data-label="Souhaits">{user.wishedCount}</td>
+                      <td data-label="Rôle">
                         <select
                           className="field w-auto py-1"
                           value={user.role === 'admin' ? 'admin' : 'client'}
@@ -180,7 +186,7 @@ const AllCustomersPage = () => {
                           <option value="admin">Admin</option>
                         </select>
                       </td>
-                      <td>
+                      <td data-label="Supprimer">
                         <button
                           type="button"
                           onClick={() => deleteUser(user)}
@@ -196,7 +202,7 @@ const AllCustomersPage = () => {
 
                     {expanded && (
                       <tr>
-                        <td colSpan={6} className="bg-gray-50">
+                        <td colSpan={6} className="stack-full bg-gray-50">
                           <ul className="grid gap-3 py-2 md:grid-cols-2">
                             {user.orderList.map((order: any) => {
                               const items = getLineItems(order);
@@ -240,7 +246,7 @@ const AllCustomersPage = () => {
               })}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-gray-500">
+                  <td colSpan={6} className="stack-full py-8 text-center text-gray-500">
                     Aucun client ne correspond.
                   </td>
                 </tr>

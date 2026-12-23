@@ -1,11 +1,14 @@
 // Commandes vues du serveur : montant à encaisser recalculé à partir du
 // catalogue, et passage d'une commande à « Payé ».
 import { convertFromXAF, DELIVERY_FEE, METHOD_CURRENCY, methodsForCountry, XAF_PER_UNIT } from '../../shared/payment-rules.mjs';
-import { db } from './firebase.mjs';
 import { HttpError } from './http.mjs';
+import { db, rows } from './supabase.mjs';
 
 export const PAID = 'Payé';
 export const AWAITING_PAYMENT = 'En attente de paiement';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isOrderId = (value) => typeof value === 'string' && UUID.test(value);
 
 /** Taux de conversion : ceux du fichier partagé, remplaçables par XAF_PER_USD / XAF_PER_CAD. */
 const rates = () => ({
@@ -14,42 +17,44 @@ const rates = () => ({
   ...(Number(process.env.XAF_PER_CAD) > 0 ? { CAD: Number(process.env.XAF_PER_CAD) } : {}),
 });
 
-const lineItems = (order) =>
-  Object.values(order).filter((value) => value && typeof value === 'object' && 'name' in value && 'price' in value);
+export const loadOrder = async (orderId) =>
+  isOrderId(orderId) ? rows(db().from('orders').select('*').eq('id', orderId).maybeSingle(), 'lecture de la commande') : null;
 
 /** Commande du client connecté, sinon erreur. */
 export const loadOwnOrder = async (orderId, uid) => {
-  if (typeof orderId !== 'string' || !/^[\w-]{1,80}$/.test(orderId)) throw new HttpError(400, 'Commande invalide.');
-  const order = await db.get(`orders/${orderId}`);
-  if (!order || typeof order !== 'object' || order.userId !== uid) throw new HttpError(404, 'Commande introuvable.');
+  const order = await loadOrder(orderId);
+  if (!order || order.user_id !== uid) throw new HttpError(404, 'Commande introuvable.');
   return order;
+};
+
+/** Prix actuels du catalogue pour une liste d'identifiants de produits. */
+export const catalogPrices = async (productIds) => {
+  const ids = [...new Set(productIds.map(String))];
+  if (!ids.length) return new Map();
+  const products = await rows(db().from('products').select('id, price').in('id', ids), 'lecture du catalogue');
+  return new Map(products.map((product) => [String(product.id), Number(product.price)]));
 };
 
 /**
  * Total de la commande en francs CFA, recalculé avec les prix du catalogue.
- * Le total enregistré par le navigateur n'est jamais cru sur parole.
+ * Le total enregistré n'est jamais cru sur parole.
  */
 export const computeTotalXAF = async (order) => {
-  const items = lineItems(order);
+  const items = Array.isArray(order.items) ? order.items : [];
   if (items.length === 0) throw new HttpError(409, 'Cette commande ne contient aucun article.');
 
-  const catalog = (await db.get('products')) || {};
-  const byId = new Map();
-  for (const [key, product] of Object.entries(catalog)) {
-    if (!product || typeof product !== 'object') continue;
-    byId.set(String(key), product);
-    if (product.id !== undefined) byId.set(String(product.id), product);
-  }
-
+  const prices = await catalogPrices(items.map((item) => item.id));
   let subtotal = 0;
   for (const item of items) {
-    const product = byId.get(String(item.id));
+    const price = prices.get(String(item.id));
     const quantity = Number(item.quantity) || 1;
-    if (!product) throw new HttpError(409, `« ${item.name} » n'est plus disponible : contactez-nous pour finaliser cette commande.`);
-    if (!Number.isInteger(quantity) || quantity < 1 || Number(product.price) !== Number(item.price)) {
+    if (price === undefined) {
+      throw new HttpError(409, `« ${item.name} » n'est plus disponible : contactez-nous pour finaliser cette commande.`);
+    }
+    if (!Number.isInteger(quantity) || quantity < 1 || price !== Number(item.price)) {
       throw new HttpError(409, `Le prix de « ${item.name} » a changé depuis votre commande : merci de la repasser.`);
     }
-    subtotal += Number(product.price) * quantity;
+    subtotal += price * quantity;
   }
   const total = subtotal + DELIVERY_FEE;
   if (Number(order.total) !== total) {
@@ -58,8 +63,8 @@ export const computeTotalXAF = async (order) => {
   return total;
 };
 
-export const assertMethodAllowed = (order, method) => {
-  if (!METHOD_CURRENCY[method] || !methodsForCountry(order.payment_country_code).includes(method)) {
+export const assertMethodAllowed = (countryCode, method) => {
+  if (!METHOD_CURRENCY[method] || !methodsForCountry(countryCode).includes(method)) {
     throw new HttpError(400, "Ce moyen de paiement n'est pas proposé pour votre pays.");
   }
 };
@@ -73,38 +78,37 @@ export const amountFor = async (order, method) => {
 export const isPaid = (order) => order.payment_status === PAID;
 
 /**
- * Passe la commande à « Payé » (copie globale et copie du client) et la met
- * en traitement. Sans effet si elle est déjà payée.
+ * Passe la commande à « Payé » et la met en traitement. La mise à jour ne
+ * touche que les commandes non payées : deux confirmations simultanées (retour
+ * du client et webhook, par exemple) n'en valident qu'une. Renvoie true si
+ * c'est cet appel qui a validé le paiement.
  */
 export const markPaid = async (orderId, order, payment) => {
   if (isPaid(order)) return false;
-  const changes = {
-    payment_status: PAID,
-    payment_method: payment.method,
-    payment_transaction: String(payment.transaction || ''),
-    payment_amount: payment.amount,
-    payment_currency: payment.currency,
-    paid_at: new Date().toISOString(),
-    ...(payment.note ? { payment_note: payment.note } : {}),
-    ...(!order.status || order.status === AWAITING_PAYMENT ? { status: 'En traitement' } : {}),
-  };
-  const paths = [`orders/${orderId}`];
-  if (order.userId && (await db.get(`users/${order.userId}/orders/${orderId}/userId`))) {
-    paths.push(`users/${order.userId}/orders/${orderId}`);
-  }
-  const updates = { [`payments/${orderId}/status`]: 'paid', [`payments/${orderId}/paidAt`]: changes.paid_at };
-  for (const path of paths) for (const [field, value] of Object.entries(changes)) updates[`${path}/${field}`] = value;
-  await db.update(updates);
-  return true;
-};
-
-/** Mémorise le moyen de paiement choisi sur la commande (les deux copies). */
-export const orderFieldUpdates = (orderId, order, changes) => {
-  const updates = {};
-  for (const path of [`orders/${orderId}`, `users/${order.userId}/orders/${orderId}`]) {
-    for (const [field, value] of Object.entries(changes)) updates[`${path}/${field}`] = value;
-  }
-  return updates;
+  const paidAt = new Date().toISOString();
+  const updated = await rows(
+    db()
+      .from('orders')
+      .update({
+        payment_status: PAID,
+        payment_method: payment.method,
+        payment_transaction: String(payment.transaction || ''),
+        payment_amount: payment.amount,
+        payment_currency: payment.currency,
+        payment_note: payment.note || null,
+        paid_at: paidAt,
+        ...(!order.status || order.status === AWAITING_PAYMENT ? { status: 'En traitement' } : {}),
+      })
+      .eq('id', orderId)
+      .neq('payment_status', PAID)
+      .select('id'),
+    'validation du paiement',
+  );
+  await rows(
+    db().from('payments').update({ status: 'paid', paid_at: paidAt, interac_active: false }).eq('order_id', orderId),
+    'mise à jour du paiement',
+  );
+  return updated.length > 0;
 };
 
 /** Comparaison de montants au centime près. */

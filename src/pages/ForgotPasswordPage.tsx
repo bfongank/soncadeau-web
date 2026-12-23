@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { sendPasswordResetEmail } from 'firebase/auth';
 import AuthCard from '../components/AuthCard';
-import { auth } from '../firebase/firebaseConfig';
-import { authErrorMessage } from '../lib/auth';
+import { authErrorMessage, sendPasswordReset } from '../lib/auth';
 
 const ForgotPasswordPage = () => {
   const [email, setEmail] = useState('');
@@ -16,12 +14,11 @@ const ForgotPasswordPage = () => {
     setLoading(true);
     setError('');
     try {
-      await sendPasswordResetEmail(auth, email.trim());
+      // Supabase ne révèle pas si un compte existe pour cette adresse
+      await sendPasswordReset(email.trim());
       setSent(true);
-    } catch (err: any) {
-      // On ne révèle pas si un compte existe pour cette adresse
-      if (err?.code === 'auth/user-not-found') setSent(true);
-      else setError(authErrorMessage(err) || '');
+    } catch (err) {
+      setError(authErrorMessage(err));
     } finally {
       setLoading(false);
     }

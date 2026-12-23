@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { onValue, ref, remove } from 'firebase/database';
 import { TrashIcon } from '@heroicons/react/24/outline';
 import LoginPrompt from '../components/LoginPrompt';
 import MediaImage from '../components/MediaImage';
@@ -8,8 +7,8 @@ import Spinner from '../components/Spinner';
 import { countryLabel } from '../config/countries';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { useUser } from '../contexts/UserContext';
-import { database } from '../firebase/firebaseConfig';
-import { getLineItems, LineItem } from '../lib/orders';
+import { fetchWishlist, removeFromWishlist, watch } from '../lib/data';
+import { LineItem } from '../lib/orders';
 
 const WishlistPage = () => {
   const { currentUser, loading: userLoading } = useUser();
@@ -19,10 +18,11 @@ const WishlistPage = () => {
 
   useEffect(() => {
     if (!currentUser) return;
-    return onValue(ref(database, `users/${currentUser.uid}/wished products`), (snapshot) => {
-      setItems(getLineItems(snapshot.val()));
+    const done = (list: LineItem[]) => {
+      setItems(list);
       setLoading(false);
-    });
+    };
+    return watch('wishlist', fetchWishlist, done, { onError: () => setLoading(false) });
   }, [currentUser]);
 
   if (userLoading) return <Spinner />;
@@ -34,7 +34,7 @@ const WishlistPage = () => {
   if (loading) return <Spinner label="Chargement de la liste…" />;
 
   const removeItem = (key: string) => {
-    remove(ref(database, `users/${currentUser.uid}/wished products/${key}`)).catch((error) =>
+    removeFromWishlist(key).catch((error) =>
       console.error('Erreur lors du retrait de la liste de souhaits :', error),
     );
   };

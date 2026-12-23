@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { onValue, ref } from 'firebase/database';
 import { ArrowPathIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import Spinner from '../../components/Spinner';
 import { formatAmount } from '../../config/payments';
-import { database } from '../../firebase/firebaseConfig';
+import { fetchAllOrders, fetchInteracInbox, fetchInteracPending, fetchInteracState, watch } from '../../lib/data';
 import { formatXAF } from '../../lib/format';
-import { toList } from '../../lib/orders';
 import { callFunction } from '../../lib/paymentApi';
 
 interface InboxEntry {
@@ -43,28 +41,44 @@ const KIND_LABELS: Record<string, { label: string; color: string }> = {
  */
 const PaymentsPage = () => {
   const [inbox, setInbox] = useState<InboxEntry[] | null>(null);
-  const [pending, setPending] = useState<Record<string, { orderId: string; amount: number; name?: string }>>({});
+  const [pending, setPending] = useState<{ code: string; orderId: string; amount: number }[]>([]);
   const [orders, setOrders] = useState<Record<string, any>>({});
   const [state, setState] = useState<Record<string, any>>({});
   const [choice, setChoice] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState('');
   const [notice, setNotice] = useState<{ type: 'error' | 'success'; text: string } | null>(null);
 
-  useEffect(() => {
-    const offs = [
-      onValue(ref(database, 'interacInbox'), (s) => setInbox(toList<InboxEntry>(s.val())), () => setInbox([])),
-      onValue(ref(database, 'interacPending'), (s) => setPending(s.val() || {}), () => setPending({})),
-      onValue(ref(database, 'interacState'), (s) => setState(s.val() || {}), () => setState({})),
-      onValue(ref(database, 'orders'), (s) => setOrders(s.val() || {})),
-    ];
-    return () => offs.forEach((off) => off());
-  }, []);
+  const [reloads, setReloads] = useState(0);
+
+  useEffect(
+    () =>
+      watch(
+        ['payments', 'orders'],
+        async () => {
+          const [entries, waitingFor, mailbox, orderList] = await Promise.all([
+            fetchInteracInbox(),
+            fetchInteracPending(),
+            fetchInteracState(),
+            fetchAllOrders(),
+          ]);
+          return { entries, waitingFor, mailbox, orderList };
+        },
+        ({ entries, waitingFor, mailbox, orderList }) => {
+          setInbox(entries as InboxEntry[]);
+          setPending(waitingFor);
+          setState(mailbox);
+          setOrders(Object.fromEntries(orderList.map((order) => [order.id, order])));
+        },
+        { onError: () => setInbox((previous) => previous ?? []), poll: 20_000 },
+      ),
+    [reloads],
+  );
 
   // Commandes qui attendent un virement Interac, avec leur code de référence
   const waiting = useMemo(
     () =>
-      Object.entries(pending)
-        .map(([code, entry]) => ({ code, ...entry, order: orders[entry.orderId] }))
+      pending
+        .map((entry) => ({ ...entry, order: orders[entry.orderId] }))
         .filter((entry) => entry.order && entry.order.payment_status !== 'Payé'),
     [pending, orders],
   );
@@ -85,6 +99,7 @@ const PaymentsPage = () => {
       setNotice({ type: 'error', text: error instanceof Error ? error.message : 'Action impossible.' });
     } finally {
       setBusy('');
+      setReloads((count) => count + 1);
     }
   };
 
@@ -220,22 +235,23 @@ const PaymentsPage = () => {
           <p className="px-5 pb-5 text-sm text-gray-500">Aucune.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="data-table">
+            <table className="data-table data-table-stack">
               <thead>
                 <tr><th>Commande</th><th>Client</th><th>Montant attendu</th><th>Total</th><th>Code</th></tr>
               </thead>
               <tbody>
                 {waiting.map((item) => (
                   <tr key={item.code}>
-                    <td>
+                    <td className="stack-head">
                       <Link to={`/admin/orders/${item.orderId}`} className="font-medium text-primary hover:underline">
+                        <span className="md:hidden">Commande n° </span>
                         {item.order.orderNumber ?? item.orderId}
                       </Link>
                     </td>
-                    <td>{item.order.billing_name || '—'}</td>
-                    <td className="whitespace-nowrap font-medium">{formatAmount(item.amount, 'CAD')}</td>
-                    <td className="whitespace-nowrap">{formatXAF(item.order.total)}</td>
-                    <td className="font-mono">{item.code}</td>
+                    <td data-label="Client">{item.order.billing_name || '—'}</td>
+                    <td className="whitespace-nowrap font-medium" data-label="Attendu">{formatAmount(item.amount, 'CAD')}</td>
+                    <td className="whitespace-nowrap" data-label="Total">{formatXAF(item.order.total)}</td>
+                    <td className="font-mono" data-label="Code">{item.code}</td>
                   </tr>
                 ))}
               </tbody>
@@ -250,17 +266,18 @@ const PaymentsPage = () => {
           <p className="px-5 pb-5 text-sm text-gray-500">Aucun courriel traité pour le moment.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="data-table">
+            <table className="data-table data-table-stack">
               <thead>
                 <tr><th>Reçu le</th><th>Expéditeur</th><th>Montant</th><th>Résultat</th><th>Commande</th></tr>
               </thead>
               <tbody>
                 {history.map((entry) => (
                   <tr key={entry.id}>
-                    <td className="whitespace-nowrap">{dateTime(entry.receivedAt)}</td>
-                    <td>{entry.senderName || entry.from || '—'}</td>
-                    <td className="whitespace-nowrap">{entry.amount != null ? formatAmount(entry.amount, 'CAD') : '—'}</td>
-                    <td>
+                    <td className="whitespace-nowrap" data-label="Reçu le">{dateTime(entry.receivedAt)}</td>
+                    <td data-label="Expéditeur">{entry.senderName || entry.from || '—'}</td>
+                    <td className="whitespace-nowrap" data-label="Montant">{entry.amount != null ? formatAmount(entry.amount, 'CAD') : '—'}</td>
+                    <td data-label="Résultat">
+                      <div>
                       {entry.status === 'matched' ? (
                         <span className="badge bg-green-100 text-green-800">Payé — {entry.match}</span>
                       ) : (
@@ -268,8 +285,9 @@ const PaymentsPage = () => {
                           {entry.status === 'dismissed' ? 'Classé' : 'Ignoré (doublon)'}
                         </span>
                       )}
+                      </div>
                     </td>
-                    <td>
+                    <td data-label="Commande">
                       {entry.orderId ? (
                         <Link to={`/admin/orders/${entry.orderId}`} className="font-medium text-primary hover:underline">
                           {orders[entry.orderId]?.orderNumber ?? entry.orderId}

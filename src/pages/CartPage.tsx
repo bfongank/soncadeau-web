@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { onValue, ref, remove, update } from 'firebase/database';
 import { TrashIcon } from '@heroicons/react/24/outline';
 import LoginPrompt from '../components/LoginPrompt';
 import MediaImage from '../components/MediaImage';
@@ -9,9 +8,9 @@ import { countryLabel } from '../config/countries';
 import { SITE } from '../config/site';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { useUser } from '../contexts/UserContext';
-import { database } from '../firebase/firebaseConfig';
+import { fetchCart, removeFromCart, setCartQuantity, watch } from '../lib/data';
 import { formatXAF } from '../lib/format';
-import { getLineItems, itemsSubtotal, LineItem } from '../lib/orders';
+import { itemsSubtotal, LineItem } from '../lib/orders';
 
 export const ItemOptions = ({ item }: { item: LineItem }) => (
   <>
@@ -40,10 +39,11 @@ const CartPage = () => {
   useEffect(() => {
     if (!currentUser) return;
     setLoading(true);
-    return onValue(ref(database, `users/${currentUser.uid}/cart`), (snapshot) => {
-      setItems(getLineItems(snapshot.val()));
+    const done = (list: LineItem[]) => {
+      setItems(list);
       setLoading(false);
-    });
+    };
+    return watch('cart', fetchCart, done, { onError: () => setLoading(false) });
   }, [currentUser]);
 
   if (userLoading) return <Spinner />;
@@ -52,17 +52,15 @@ const CartPage = () => {
   }
   if (loading) return <Spinner label="Chargement du panier…" />;
 
-  const itemRef = (key: string) => ref(database, `users/${currentUser.uid}/cart/${key}`);
-
   const updateQuantity = (key: string, quantity: number) => {
     if (quantity < 1 || quantity > 99) return;
-    update(itemRef(key), { quantity }).catch((error) =>
+    setCartQuantity(key, quantity).catch((error) =>
       console.error('Erreur lors de la mise à jour de la quantité :', error),
     );
   };
 
   const removeItem = (key: string) => {
-    remove(itemRef(key)).catch((error) => console.error('Erreur lors de la suppression :', error));
+    removeFromCart(key).catch((error) => console.error('Erreur lors de la suppression :', error));
   };
 
   const subtotal = itemsSubtotal(items);

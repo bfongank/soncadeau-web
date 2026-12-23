@@ -22,17 +22,18 @@ const AdminLayout = () => {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <h1 className="page-title">Administration</h1>
       </div>
-      <nav className="mb-6 flex gap-1 overflow-x-auto border-b border-gray-200">
+      {/* Mobile : pastilles qui passent à la ligne, toutes visibles. Écran large : onglets soulignés. */}
+      <nav className="mb-6 flex flex-wrap gap-2 md:flex-nowrap md:gap-1 md:border-b md:border-gray-200" aria-label="Administration">
         {tabs.map((tab) => (
           <NavLink
             key={tab.to}
             to={tab.to}
             end={tab.end}
             className={({ isActive }) =>
-              `-mb-px whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium transition-colors ${
+              `whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors md:-mb-px md:rounded-none md:border-0 md:border-b-2 md:bg-transparent md:px-4 md:py-2 ${
                 isActive
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-gray-500 hover:text-gray-800'
+                  ? 'border-primary bg-primary text-white md:text-primary'
+                  : 'border-gray-200 bg-white text-gray-600 hover:text-gray-900 md:border-transparent md:text-gray-500'
               }`
             }
           >

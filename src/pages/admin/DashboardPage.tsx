@@ -1,43 +1,53 @@
 import { useEffect, useState } from 'react';
 import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import { Link } from 'react-router-dom';
-import { onValue, ref } from 'firebase/database';
 import Spinner from '../../components/Spinner';
 import { paymentStatusColor } from '../../config/payments';
-import { database } from '../../firebase/firebaseConfig';
+import {
+  fetchAllOrders,
+  fetchInteracInbox,
+  fetchInteracState,
+  fetchProducts,
+  fetchProfiles,
+  Order,
+  watch,
+} from '../../lib/data';
 import { formatDate, formatXAF } from '../../lib/format';
-import { AWAITING_PAYMENT, normalizeStatus, statusColor, toList } from '../../lib/orders';
+import { AWAITING_PAYMENT, normalizeStatus, statusColor } from '../../lib/orders';
 
 const DashboardPage = () => {
-  const [orders, setOrders] = useState<any[] | null>(null);
+  const [orders, setOrders] = useState<Order[] | null>(null);
   const [productCount, setProductCount] = useState<number | null>(null);
   const [customerCount, setCustomerCount] = useState<number | null>(null);
   const [toReview, setToReview] = useState(0);
   const [mailboxError, setMailboxError] = useState('');
 
   useEffect(() => {
-    const offOrders = onValue(ref(database, 'orders'), (snapshot) => setOrders(toList(snapshot.val())));
-    const offProducts = onValue(ref(database, 'products'), (snapshot) =>
-      setProductCount(toList(snapshot.val()).length),
-    );
-    const offUsers = onValue(ref(database, 'users'), (snapshot) => setCustomerCount(toList(snapshot.val()).length));
+    const offOrders = watch('orders', fetchAllOrders, setOrders, { onError: () => setOrders([]), poll: 30_000 });
+    const offProducts = watch('products', fetchProducts, (list) => setProductCount(list.length), {
+      onError: () => setProductCount(0),
+    });
+    const offUsers = watch('profiles', fetchProfiles, (list) => setCustomerCount(list.length), {
+      onError: () => setCustomerCount(0),
+    });
     // Virements Interac à valider à la main et état de la relève de la boîte courriel
-    const offInbox = onValue(
-      ref(database, 'interacInbox'),
-      (snapshot) => setToReview(toList<{ status?: string }>(snapshot.val()).filter((entry) => entry.status === 'review').length),
-      () => setToReview(0),
-    );
-    const offState = onValue(
-      ref(database, 'interacState/lastError'),
-      (snapshot) => setMailboxError(snapshot.val() || ''),
-      () => setMailboxError(''),
+    const offInterac = watch(
+      'payments',
+      async () => {
+        const [inbox, state] = await Promise.all([fetchInteracInbox(), fetchInteracState()]);
+        return { review: inbox.filter((entry) => entry.status === 'review').length, error: state.lastError || '' };
+      },
+      (interac) => {
+        setToReview(interac.review);
+        setMailboxError(interac.error);
+      },
+      { poll: 60_000 },
     );
     return () => {
-      offInbox();
-      offState();
       offOrders();
       offProducts();
       offUsers();
+      offInterac();
     };
   }, []);
 
@@ -102,7 +112,7 @@ const DashboardPage = () => {
           <p className="px-5 pb-5 text-sm text-gray-500">Aucune commande pour le moment.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="data-table">
+            <table className="data-table data-table-stack">
               <thead>
                 <tr>
                   <th>N°</th>
@@ -116,21 +126,22 @@ const DashboardPage = () => {
               <tbody>
                 {recent.map((order) => (
                   <tr key={order.id}>
-                    <td>
+                    <td className="stack-head">
                       <Link to={`/admin/orders/${order.id}`} className="font-medium text-primary hover:underline">
+                        <span className="md:hidden">Commande n° </span>
                         {order.orderNumber ?? order.id}
                       </Link>
                     </td>
-                    <td className="whitespace-nowrap">{formatDate(order.order_date)}</td>
-                    <td>{order.billing_name || '—'}</td>
-                    <td className="whitespace-nowrap font-medium">{formatXAF(order.total)}</td>
-                    <td>
-                      <span className={`badge ${paymentStatusColor(order.payment_status)}`}>
+                    <td className="whitespace-nowrap" data-label="Date">{formatDate(order.order_date)}</td>
+                    <td data-label="Client">{order.billing_name || '—'}</td>
+                    <td className="whitespace-nowrap font-medium" data-label="Total">{formatXAF(order.total)}</td>
+                    <td data-label="Paiement">
+                      <span className={`badge justify-self-start ${paymentStatusColor(order.payment_status)}`}>
                         {order.payment_status || 'En attente'}
                       </span>
                     </td>
-                    <td>
-                      <span className={`badge ${statusColor(order.status)}`}>{normalizeStatus(order.status)}</span>
+                    <td data-label="Statut">
+                      <span className={`badge justify-self-start ${statusColor(order.status)}`}>{normalizeStatus(order.status)}</span>
                     </td>
                   </tr>
                 ))}

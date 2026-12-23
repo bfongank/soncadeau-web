@@ -56,3 +56,10 @@ export const convertFromXAF = (totalXAF, currency, rates = XAF_PER_UNIT) => {
   if (currency === 'XAF') return Math.round(totalXAF);
   return Math.round((totalXAF / rate) * 100) / 100;
 };
+
+/** Nom enregistré sur la commande pour le pays du payeur (code ISO → nom). */
+export const COUNTRY_NAMES = {
+  CM: 'Cameroon', GA: 'Gabon', CG: 'Congo', TD: 'Chad', CF: 'Central African Republic', GQ: 'Equatorial Guinea',
+  CI: 'Ivory Coast', SN: 'Senegal', FR: 'France', DE: 'Germany', BE: 'Belgium', IT: 'Italy', ES: 'Spain',
+  PT: 'Portugal', NL: 'Netherlands', LU: 'Luxembourg', CH: 'Switzerland', GB: 'United Kingdom', US: 'USA', CA: 'Canada',
+};

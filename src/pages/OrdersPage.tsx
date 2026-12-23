@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { onValue, ref } from 'firebase/database';
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import LoginPrompt from '../components/LoginPrompt';
 import MediaImage from '../components/MediaImage';
@@ -8,9 +7,9 @@ import Spinner from '../components/Spinner';
 import { countryLabel } from '../config/countries';
 import { paymentStatusColor } from '../config/payments';
 import { useUser } from '../contexts/UserContext';
-import { database } from '../firebase/firebaseConfig';
+import { fetchMyOrders, Order, watch } from '../lib/data';
 import { formatDate, formatXAF } from '../lib/format';
-import { canPayOnline, getLineItems, normalizeStatus, orderRecipient, statusColor, toList } from '../lib/orders';
+import { canPayOnline, getLineItems, normalizeStatus, orderRecipient, statusColor } from '../lib/orders';
 
 const OrdersPage = () => {
   const { currentUser, loading: userLoading } = useUser();
@@ -20,13 +19,11 @@ const OrdersPage = () => {
 
   useEffect(() => {
     if (!currentUser) return;
-    return onValue(ref(database, `users/${currentUser.uid}/orders`), (snapshot) => {
-      const list = toList(snapshot.val());
-      // Les plus récentes d'abord
-      list.sort((a: any, b: any) => String(b.order_date || '').localeCompare(String(a.order_date || '')));
+    const done = (list: Order[]) => {
       setOrders(list);
       setLoading(false);
-    });
+    };
+    return watch('orders', () => fetchMyOrders(currentUser.uid), done, { onError: () => setLoading(false) });
   }, [currentUser]);
 
   if (userLoading) return <Spinner />;

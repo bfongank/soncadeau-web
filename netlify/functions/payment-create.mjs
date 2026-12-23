@@ -1,13 +1,12 @@
 // Démarre le paiement d'une commande avec le moyen choisi.
 // Le montant est toujours recalculé ici, à partir du catalogue.
 import crypto from 'node:crypto';
-import { db, requireUser } from '../lib/firebase.mjs';
 import { handler, HttpError, readJson, requireEnv } from '../lib/http.mjs';
 import { newReferenceCode } from '../lib/interac.mjs';
 import { createNotchPayment } from '../lib/notchpay.mjs';
-import { amountFor, assertMethodAllowed, isPaid, loadOwnOrder, orderFieldUpdates, sameAmount } from '../lib/orders.mjs';
+import { amountFor, assertMethodAllowed, isPaid, loadOwnOrder, sameAmount } from '../lib/orders.mjs';
 import { createPayPalOrder } from '../lib/paypal.mjs';
-import { refKey } from '../lib/settle.mjs';
+import { db, requireUser, rows } from '../lib/supabase.mjs';
 
 const siteUrl = (request) => {
   const origin = request.headers.get('origin') || process.env.URL || '';
@@ -21,18 +20,27 @@ export default handler(async (request) => {
   const order = await loadOwnOrder(orderId, user.uid);
   if (isPaid(order)) return { status: 'paid' };
   if (['Annulé', 'Remboursé'].includes(order.status)) throw new HttpError(409, 'Cette commande a été annulée.');
-  assertMethodAllowed(order, method);
+  assertMethodAllowed(order.payment_country_code, method);
 
   const { amount, currency } = await amountFor(order, method);
-  const description = `Son Cadeau — commande n° ${order.orderNumber ?? orderId}`;
-  const now = new Date().toISOString();
-  // Écrit champ par champ : la référence Interac déjà attribuée (payments/<id>/interac) est conservée
-  const record = (fields) =>
-    Object.fromEntries(
-      Object.entries({ method, amount, currency, status: 'pending', userId: user.uid, createdAt: now, ref: null, gatewayRef: null, ...fields })
-        .map(([field, value]) => [`payments/${orderId}/${field}`, value]),
-    );
-  const chosen = orderFieldUpdates(orderId, order, { payment_method: method });
+  const description = `Son Cadeau — commande n° ${order.order_number}`;
+
+  // Une ligne de paiement par commande ; la référence Interac déjà attribuée y est conservée
+  const payments = () => db().from('payments');
+  await rows(
+    payments().upsert({ order_id: orderId, user_id: user.uid, method, amount, currency }, { onConflict: 'order_id', ignoreDuplicates: true }),
+    'création du paiement',
+  );
+  const save = (fields) =>
+    Promise.all([
+      rows(
+        payments()
+          .update({ method, amount, currency, status: 'pending', user_id: user.uid, created_at: new Date().toISOString(), ref: null, gateway_ref: null, ...fields })
+          .eq('order_id', orderId),
+        'enregistrement du paiement',
+      ),
+      rows(db().from('orders').update({ payment_method: method }).eq('id', orderId), 'mise à jour de la commande'),
+    ]);
 
   if (method === 'notchpay') {
     const ref = `SC${Date.now().toString(36)}${crypto.randomBytes(5).toString('hex')}`.toUpperCase();
@@ -48,48 +56,35 @@ export default handler(async (request) => {
         ...(order.billing_phone ? { phone: String(order.billing_phone).replace(/[^\d+]/g, '') } : {}),
       },
     });
-    await db.update({
-      ...record({ ref, gatewayRef: gatewayReference }),
-      [`paymentRefs/${refKey(ref)}`]: orderId,
-      [`paymentRefs/${refKey(gatewayReference)}`]: orderId,
-      ...chosen,
-    });
+    await save({ ref, gateway_ref: gatewayReference });
     return { status: 'pending', redirectUrl: url };
   }
 
   if (method === 'paypal_eu' || method === 'paypal_us') {
     const paypalOrderId = await createPayPalOrder(method === 'paypal_eu' ? 'eu' : 'us', { orderId, amount, currency, description });
-    await db.update({
-      ...record({ gatewayRef: paypalOrderId }),
-      ...chosen,
-    });
+    await save({ gateway_ref: paypalOrderId });
     return { status: 'pending', paypalOrderId, amount, currency };
   }
 
   // Interac : une référence unique par commande, conservée tant que le montant ne change pas
   const email = requireEnv('VITE_INTERAC_EMAIL');
-  let interac = await db.get(`payments/${orderId}/interac`);
-  if (interac?.code && !sameAmount(interac.amount, amount)) {
-    // Le montant de la commande a changé : l'ancienne référence n'est plus valable
-    await db.update({ [`interacPending/${interac.code}`]: null, [`payments/${orderId}/interac`]: null });
-    interac = null;
-  }
-  if (!interac?.code) {
-    let code = '';
-    for (let attempt = 0; attempt < 5 && !code; attempt += 1) {
-      const candidate = newReferenceCode();
-      if (await db.createIfAbsent(`interacRefs/${candidate}`, orderId)) code = candidate;
+  const current = () =>
+    rows(payments().select('interac_code, interac_amount').eq('order_id', orderId).maybeSingle(), 'lecture du paiement');
+  let interac = await current();
+  if (!interac?.interac_code || !sameAmount(interac.interac_amount, amount)) {
+    // La mise à jour ne passe que si personne n'a attribué entre-temps une référence
+    // valable : la page ouverte deux fois en même temps n'obtient qu'un seul code.
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const { error } = await payments()
+        .update({ interac_code: newReferenceCode(), interac_amount: amount, interac_created_at: new Date().toISOString() })
+        .eq('order_id', orderId)
+        .or(`interac_code.is.null,interac_amount.neq.${amount}`);
+      if (!error) break;
+      if (error.code !== '23505') throw new HttpError(502, 'Référence de paiement indisponible : réessayez.');
     }
-    if (!code) throw new HttpError(500, 'Référence de paiement indisponible : réessayez.');
-    // Une seule référence par commande, même si la page est ouverte deux fois en même temps
-    const mine = { code, amount, createdAt: now };
-    interac = (await db.createIfAbsent(`payments/${orderId}/interac`, mine)) ? mine : await db.get(`payments/${orderId}/interac`);
-    if (!interac?.code) throw new HttpError(500, 'Référence de paiement indisponible : réessayez.');
+    interac = await current();
+    if (!interac?.interac_code) throw new HttpError(500, 'Référence de paiement indisponible : réessayez.');
   }
-  await db.update({
-    ...record({ ref: interac.code }),
-    [`interacPending/${interac.code}`]: { orderId, amount: interac.amount, name: order.billing_name || '', createdAt: interac.createdAt },
-    ...chosen,
-  });
-  return { status: 'pending', interac: { reference: interac.code, amount: interac.amount, currency, email } };
+  await save({ ref: interac.interac_code, interac_active: true });
+  return { status: 'pending', interac: { reference: interac.interac_code, amount: Number(interac.interac_amount), currency, email } };
 });

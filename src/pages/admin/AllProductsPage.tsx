@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { onValue, push, ref, remove, update } from 'firebase/database';
 import {
   ArrowUpTrayIcon,
   MagnifyingGlassIcon,
@@ -13,7 +12,17 @@ import MediaImage from '../../components/MediaImage';
 import { Product } from '../../components/ProductCard';
 import Spinner from '../../components/Spinner';
 import { countryLabel } from '../../config/countries';
-import { database } from '../../firebase/firebaseConfig';
+import {
+  deleteProduct,
+  fetchCategories,
+  fetchCountries,
+  fetchProducts,
+  patchCategoryPicture,
+  patchCountryPicture,
+  patchProduct,
+  saveProduct,
+  watch,
+} from '../../lib/data';
 import { formatXAF } from '../../lib/format';
 import {
   IMAGEKIT_FOLDERS,
@@ -22,7 +31,6 @@ import {
   isVideoUrl,
   uploadToImageKit,
 } from '../../lib/imagekit';
-import { toList } from '../../lib/orders';
 
 interface ProductForm {
   name: string;
@@ -108,12 +116,13 @@ const AllProductsPage = () => {
   const [migration, setMigration] = useState<{ done: number; total: number } | null>(null);
 
   useEffect(() => {
-    const offProducts = onValue(ref(database, 'products'), (snapshot) => {
-      setProducts(toList<Product>(snapshot.val()));
+    const done = (list: Product[]) => {
+      setProducts(list);
       setLoading(false);
-    });
-    const offCategories = onValue(ref(database, 'Category'), (snapshot) => setCategories(toList(snapshot.val())));
-    const offCountries = onValue(ref(database, 'Country'), (snapshot) => setCountries(toList(snapshot.val())));
+    };
+    const offProducts = watch('products', fetchProducts, done, { onError: () => setLoading(false) });
+    const offCategories = watch('categories', fetchCategories, setCategories);
+    const offCountries = watch('countries', fetchCountries, setCountries);
     return () => {
       offProducts();
       offCategories();
@@ -150,7 +159,7 @@ const AllProductsPage = () => {
     products.forEach((product) => {
       if (isFirebaseStorageUrl(product.image)) found[`products/${product.id}/image`] = product.image!;
       if (isFirebaseStorageUrl(product.video)) found[`products/${product.id}/video`] = product.video!;
-      Object.entries(product.images || {}).forEach(([index, url]) => {
+      (product.images || []).forEach((url, index) => {
         if (isFirebaseStorageUrl(url)) found[`products/${product.id}/images/${index}`] = url;
       });
     });
@@ -243,11 +252,9 @@ const AllProductsPage = () => {
       price,
       category: form.category,
       country: form.country,
-      // Clé combinée utilisée par les filtres « catégorie + pays »
-      category_country: `${form.category.toLowerCase()}_${form.country}`,
       image: form.images[0],
       images: form.images,
-      video: form.video || null,
+      video: form.video || '',
       favorite: form.favorite,
       starred: form.starred,
       hasDate: form.hasDate,
@@ -259,16 +266,10 @@ const AllProductsPage = () => {
     setSaving(true);
     try {
       if (editingId === 'new') {
-        // Champs attendus par l'application mobile
-        await push(ref(database, 'products'), {
-          ...data,
-          color: [0.976, 0.512, 0.583],
-          inCart: false,
-          isWished: false,
-        });
+        await saveProduct(data);
         setNotice(`« ${data.name} » a été ajouté.`);
       } else {
-        await update(ref(database, `products/${editingId}`), data);
+        await saveProduct(data, editingId as string);
         setNotice(`« ${data.name} » a été mis à jour.`);
       }
       setEditingId(null);
@@ -284,7 +285,7 @@ const AllProductsPage = () => {
     if (!window.confirm(`Supprimer définitivement « ${product.name} » ?`)) return;
     setNotice('');
     try {
-      await remove(ref(database, `products/${product.id}`));
+      await deleteProduct(product.id);
       setNotice(`« ${product.name} » a été supprimé.`);
     } catch (err) {
       console.error('Erreur lors de la suppression du produit :', err);
@@ -323,12 +324,23 @@ const AllProductsPage = () => {
       setMigration((prev) => prev && { ...prev, done: prev.done + 1 });
     }
     try {
-      const updates: Record<string, string> = {};
-      Object.entries(legacyMedia).forEach(([path, url]) => {
-        const next = moved.get(url);
-        if (next) updates[path] = next;
-      });
-      if (Object.keys(updates).length) await update(ref(database), updates);
+      const swap = (url?: string) => (url && moved.get(url)) || url || '';
+      for (const product of products) {
+        const images = (product.images || []).map(swap);
+        const changed =
+          swap(product.image) !== (product.image || '') ||
+          swap(product.video) !== (product.video || '') ||
+          images.some((url, index) => url !== product.images?.[index]);
+        if (changed) {
+          await patchProduct(product.id, { image: swap(product.image), video: swap(product.video), images });
+        }
+      }
+      for (const category of categories) {
+        if (moved.has(category.picUrl)) await patchCategoryPicture(category.id, swap(category.picUrl));
+      }
+      for (const country of countries) {
+        if (moved.has(country.url)) await patchCountryPicture(country.id, swap(country.url));
+      }
       setNotice(
         `${moved.size} média(s) migré(s) vers ImageKit.` + (failed ? ` ${failed} n'ont pas pu être copiés.` : ''),
       );
@@ -553,7 +565,7 @@ const AllProductsPage = () => {
           <p className="p-6 text-center text-sm text-gray-500">Aucun produit.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="data-table">
+            <table className="data-table data-table-stack">
               <thead>
                 <tr>
                   <th>Produit</th>
@@ -567,7 +579,7 @@ const AllProductsPage = () => {
               <tbody>
                 {filtered.map((product) => (
                   <tr key={product.id} className="hover:bg-gray-50">
-                    <td>
+                    <td className="stack-head">
                       <div className="flex items-center gap-3">
                         <MediaImage
                           src={product.image || product.images?.[0]}
@@ -582,11 +594,14 @@ const AllProductsPage = () => {
                         </div>
                       </div>
                     </td>
-                    <td className="whitespace-nowrap font-medium">{formatXAF(product.price)}</td>
-                    <td className="capitalize">{product.category || '—'}</td>
-                    <td>{countryLabel(product.country) || '—'}</td>
-                    <td>
+                    <td className="whitespace-nowrap font-medium" data-label="Prix">{formatXAF(product.price)}</td>
+                    <td className="capitalize" data-label="Catégorie">{product.category || '—'}</td>
+                    <td data-label="Pays">{countryLabel(product.country) || '—'}</td>
+                    <td data-label="Options">
                       <div className="flex flex-wrap gap-1">
+                        {!product.starred && !product.hasText && !product.hasPhoto && !product.hasSize && !product.hasDate && (
+                          <span className="text-gray-400">—</span>
+                        )}
                         {product.starred && <span className="badge bg-amber-100 text-amber-800">Vedette</span>}
                         {product.hasText && <span className="badge bg-gray-100 text-gray-700">Texte</span>}
                         {product.hasPhoto && <span className="badge bg-gray-100 text-gray-700">Photo</span>}
@@ -594,7 +609,7 @@ const AllProductsPage = () => {
                         {product.hasDate && <span className="badge bg-gray-100 text-gray-700">Date</span>}
                       </div>
                     </td>
-                    <td>
+                    <td data-label="Actions">
                       <div className="flex gap-1">
                         <button
                           type="button"

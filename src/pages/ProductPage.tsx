@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { get, onValue, push, ref, remove } from 'firebase/database';
 import { CameraIcon, CheckIcon, HeartIcon as HeartOutline } from '@heroicons/react/24/outline';
 import { HeartIcon as HeartSolid } from '@heroicons/react/24/solid';
 import MediaImage from '../components/MediaImage';
@@ -9,7 +8,15 @@ import Spinner from '../components/Spinner';
 import { countryLabel } from '../config/countries';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { useUser } from '../contexts/UserContext';
-import { database } from '../firebase/firebaseConfig';
+import {
+  addToCart as addCartItem,
+  addToWishlist,
+  CartOptions,
+  fetchProduct,
+  fetchWishlist,
+  removeFromWishlist,
+  watch,
+} from '../lib/data';
 import { formatXAF, todayISO } from '../lib/format';
 import { IMAGEKIT_FOLDERS, isVideoUrl, uploadToImageKit } from '../lib/imagekit';
 
@@ -38,11 +45,11 @@ const ProductPage = () => {
   useEffect(() => {
     setLoading(true);
     setSelectedMedia(0);
-    return onValue(ref(database, `products/${id}`), (snapshot) => {
-      const data = snapshot.val();
-      setProduct(data ? { ...data, id } : null);
+    const done = (data: Product | null) => {
+      setProduct(data);
       setLoading(false);
-    });
+    };
+    return watch('products', () => fetchProduct(id || ''), done, { onError: () => done(null) });
   }, [id]);
 
   // Présence du produit dans la liste de souhaits
@@ -51,12 +58,9 @@ const ProductPage = () => {
       setWishlistKey(null);
       return;
     }
-    return onValue(ref(database, `users/${currentUser.uid}/wished products`), (snapshot) => {
-      const entry = Object.entries(snapshot.val() || {}).find(
-        ([, item]: [string, any]) => item && typeof item === 'object' && String(item.id) === String(id),
-      );
-      setWishlistKey(entry ? entry[0] : null);
-    });
+    return watch('wishlist', fetchWishlist, (items) =>
+      setWishlistKey(items.find((item) => String(item.id) === String(id))?.key ?? null),
+    );
   }, [currentUser, id]);
 
   useEffect(() => {
@@ -92,16 +96,6 @@ const ProductPage = () => {
   }
 
   const currentMedia = gallery[selectedMedia] || gallery[0];
-  const mainImage = product.image || gallery.find((url) => !isVideoUrl(url)) || '';
-
-  const summary = {
-    id: product.id,
-    name: product.name,
-    price: Number(product.price) || 0,
-    image: mainImage,
-    country: product.country || '',
-  };
-
   const addToCart = async () => {
     if (!currentUser) return;
     setError('');
@@ -112,7 +106,7 @@ const ProductPage = () => {
 
     setCartStatus('adding');
     try {
-      const cartItem: Record<string, unknown> = { ...summary, quantity };
+      const cartItem: CartOptions = { quantity };
       if (product.hasSize) cartItem.size = selectedSize;
       if (product.hasDate) cartItem.customDate = selectedDate;
       if (product.hasText) cartItem.customText = customText.trim();
@@ -123,7 +117,7 @@ const ProductPage = () => {
         });
         cartItem.customPhoto = uploaded.url;
       }
-      await push(ref(database, `users/${currentUser.uid}/cart`), cartItem);
+      await addCartItem(product.id, cartItem);
       setCartStatus('added');
       setTimeout(() => setCartStatus('idle'), 2500);
     } catch (err: any) {
@@ -137,16 +131,8 @@ const ProductPage = () => {
     if (!currentUser) return;
     setWishlistBusy(true);
     try {
-      const listRef = ref(database, `users/${currentUser.uid}/wished products`);
-      if (wishlistKey) {
-        await remove(ref(database, `users/${currentUser.uid}/wished products/${wishlistKey}`));
-      } else {
-        // Évite un doublon si la liste a changé entre-temps
-        const existing = Object.values((await get(listRef)).val() || {}).some(
-          (item: any) => item && String(item.id) === String(product.id),
-        );
-        if (!existing) await push(listRef, summary);
-      }
+      if (wishlistKey) await removeFromWishlist(product.id);
+      else await addToWishlist(product.id);
     } catch (err) {
       console.error('Erreur lors de la mise à jour de la liste de souhaits :', err);
     } finally {

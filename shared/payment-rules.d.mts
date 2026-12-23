@@ -14,3 +14,4 @@ export function convertFromXAF(
   currency: PaymentCurrency,
   rates?: Partial<Record<PaymentCurrency, number>>,
 ): number;
+export const COUNTRY_NAMES: Record<string, string>;

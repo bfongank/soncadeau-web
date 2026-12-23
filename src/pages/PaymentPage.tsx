@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { onValue, ref } from 'firebase/database';
 import { CheckCircleIcon, ClipboardDocumentIcon } from '@heroicons/react/24/outline';
 import LoginPrompt from '../components/LoginPrompt';
 import Spinner from '../components/Spinner';
 import { formatAmount, getPaymentMethods, PaymentMethodId } from '../config/payments';
 import { useUser } from '../contexts/UserContext';
-import { database } from '../firebase/firebaseConfig';
+import { fetchOrder, invalidate, Order, watch } from '../lib/data';
 import { formatXAF } from '../lib/format';
 import { canPayOnline } from '../lib/orders';
 import { callFunction } from '../lib/paymentApi';
@@ -38,6 +37,7 @@ const NotchPayPanel = ({ orderId, returning }: { orderId: string; returning: boo
       attempts += 1;
       try {
         const result = await callFunction('payment-verify', { orderId });
+        if (result.status === 'paid') invalidate('orders');
         if (stopped || result.status === 'paid') return;
         if (result.status === 'failed') {
           setMessage(result.message || "Le paiement n'a pas abouti.");
@@ -128,6 +128,7 @@ const PayPalPanel = ({ orderId, method }: { orderId: string; method: 'paypal_eu'
           },
           onApprove: async (data: { orderID: string }) => {
             const result = await callFunction('payment-verify', { orderId, paypalOrderId: data.orderID });
+            invalidate('orders');
             if (result.status !== 'paid') setMessage(result.message || 'Le paiement est en cours de vérification par PayPal.');
           },
           onError: (error: unknown) => setMessage(errorText(error)),
@@ -255,18 +256,15 @@ const PaymentPage = () => {
   const [loading, setLoading] = useState(true);
   const [method, setMethod] = useState<PaymentMethodId | ''>('');
 
-  // Lecture en direct : la page change d'elle-même quand le serveur valide le paiement
+  // La commande est relue toutes les 4 secondes : la page change d'elle-même
+  // dès que le serveur a validé le paiement.
   useEffect(() => {
     if (!currentUser || !id) return;
-    return onValue(
-      ref(database, `users/${currentUser.uid}/orders/${id}`),
-      (snapshot) => {
-        const data = snapshot.val();
-        setOrder(data && typeof data === 'object' ? data : null);
-        setLoading(false);
-      },
-      () => setLoading(false),
-    );
+    const done = (data: Order | null) => {
+      setOrder(data);
+      setLoading(false);
+    };
+    return watch('orders', () => fetchOrder(id), done, { onError: () => setLoading(false), poll: 4000 });
   }, [currentUser, id]);
 
   const methods = order ? getPaymentMethods(order.payment_country_code) : [];

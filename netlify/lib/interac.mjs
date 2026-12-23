@@ -14,8 +14,8 @@
 // INTERAC_TRUSTED_AUTHSERV (serveur de réception dont on croit l'en-tête
 // Authentication-Results ; défaut « mx.google.com » pour Gmail / Google Workspace).
 import crypto from 'node:crypto';
-import { db } from './firebase.mjs';
-import { amountFor, isPaid, markPaid, sameAmount } from './orders.mjs';
+import { amountFor, isPaid, loadOrder, markPaid, sameAmount } from './orders.mjs';
+import { db, insertOnce, rows } from './supabase.mjs';
 
 const senderDomains = () =>
   (process.env.INTERAC_SENDER_DOMAINS || 'payments.interac.ca').split(',').map((d) => d.trim().toLowerCase()).filter(Boolean);
@@ -160,11 +160,11 @@ export const namesMatch = (a, b) => {
 };
 
 /**
- * Décide du sort d'un dépôt. `pendings` : { CODE: { orderId, amount, name } }.
+ * Décide du sort d'un dépôt. `pendings` : [{ code, orderId, amount, name }].
  * Renvoie { decision: 'paid' | 'review', code?, orderId?, match?, reason?, suggestions }.
  */
 export const matchDeposit = (deposit, pendings) => {
-  const entries = Object.entries(pendings || {}).map(([code, pending]) => ({ code, ...pending }));
+  const entries = pendings || [];
   const sameAmountEntries = entries.filter((entry) => sameAmount(entry.amount, deposit.amount));
   const suggestions = sameAmountEntries.map((entry) => entry.orderId);
 
@@ -216,34 +216,39 @@ export const processEmail = async (email) => {
     .update(email.messageId || `${email.from}|${email.date}|${email.subject}`)
     .digest('hex')
     .slice(0, 32);
-  const record = {
+  // La clé primaire garantit qu'un même courriel n'est traité qu'une fois
+  const created = await insertOnce('interac_inbox', {
+    id,
     status: 'processing',
-    receivedAt: email.date || new Date().toISOString(),
-    processedAt: new Date().toISOString(),
-    from: String(email.from || '').slice(0, 200),
+    received_at: email.date || new Date().toISOString(),
+    from_address: String(email.from || '').slice(0, 200),
     subject: String(email.subject || '').slice(0, 300),
     excerpt: String(email.text || '').replace(/\s+/g, ' ').trim().slice(0, 600),
-  };
-  if (!(await db.createIfAbsent(`interacInbox/${id}`, record))) return 'duplicate';
-
-  const finish = async (fields) => {
-    await db.set(`interacInbox/${id}`, { ...record, ...fields });
-    return fields.status;
-  };
+  });
+  if (!created) return 'duplicate';
 
   const auth = checkAuthenticity(email);
   const parsed = parseInteracEmail(email);
-  const details = {
-    auth,
-    amount: parsed.amount,
-    senderName: parsed.senderName,
-    message: parsed.message,
-    interacRef: parsed.interacRef,
+  const finish = async (fields) => {
+    await rows(
+      db()
+        .from('interac_inbox')
+        .update({
+          auth,
+          amount: parsed.amount,
+          sender_name: parsed.senderName,
+          message: parsed.message,
+          interac_ref: parsed.interacRef,
+          ...fields,
+        })
+        .eq('id', id),
+      'enregistrement du courriel',
+    );
+    return fields.status;
   };
 
   if (!auth.ok) {
     return finish({
-      ...details,
       status: 'review',
       kind: 'suspect',
       reason: `Courriel NON authentifié (${auth.reasons.join(' ; ')}). Ne validez rien sans voir le dépôt sur le compte bancaire.`,
@@ -251,48 +256,49 @@ export const processEmail = async (email) => {
   }
   if (!parsed.recognized) {
     return finish({
-      ...details,
       status: 'review',
       kind: 'unrecognized',
       reason: 'Courriel d’Interac dont le format n’est pas reconnu (ou qui n’est pas un avis de dépôt automatique).',
     });
   }
-  if (parsed.interacRef && !(await db.createIfAbsent(`interacDeposits/${parsed.interacRef}`, { inboxId: id, at: record.processedAt }))) {
-    return finish({ ...details, status: 'ignored', reason: 'Avis déjà reçu pour ce virement (même numéro de référence Interac).' });
+  if (parsed.interacRef && !(await insertOnce('interac_deposits', { interac_ref: parsed.interacRef, inbox_id: id }))) {
+    return finish({ status: 'ignored', reason: 'Avis déjà reçu pour ce virement (même numéro de référence Interac).' });
   }
 
-  const outcome = matchDeposit(parsed, await db.get('interacPending'));
-  if (outcome.decision === 'paid') {
-    const order = await db.get(`orders/${outcome.orderId}`);
-    // Le montant reçu doit couvrir la commande telle qu'elle est aujourd'hui en base
-    const expected = order ? await amountFor(order, 'interac').catch(() => null) : null;
-    if (order && !isPaid(order) && !(expected && sameAmount(expected.amount, parsed.amount))) {
-      return finish({
-        ...details,
-        status: 'review',
-        kind: 'payment',
-        reason: 'Virement reconnu, mais le contenu de la commande a changé depuis la demande de paiement : à vérifier.',
-        suggestions: [outcome.orderId],
-      });
-    }
-    if (order && !isPaid(order)) {
-      await markPaid(outcome.orderId, order, {
-        method: 'interac',
-        transaction: parsed.interacRef || outcome.code,
-        amount: parsed.amount,
-        currency: 'CAD',
-        note: `Virement Interac de ${parsed.senderName || 'expéditeur inconnu'} — rapprochement automatique : ${outcome.match}`,
-      });
-      await db.update({ [`interacPending/${outcome.code}`]: null });
-      return finish({ ...details, status: 'matched', match: outcome.match, orderId: outcome.orderId });
-    }
-    return finish({
-      ...details,
-      status: 'review',
-      kind: 'payment',
-      reason: 'Virement reçu pour une commande déjà payée ou introuvable : un remboursement manuel est peut-être nécessaire.',
-      suggestions: [outcome.orderId],
-    });
+  // Commandes qui attendent un virement
+  const waiting = await rows(
+    db()
+      .from('payments')
+      .select('order_id, interac_code, interac_amount, order:orders(billing_name, payment_status)')
+      .eq('interac_active', true),
+    'lecture des virements attendus',
+  );
+  const pendings = waiting
+    .filter((row) => row.order && row.order.payment_status !== 'Payé')
+    .map((row) => ({ code: row.interac_code, orderId: row.order_id, amount: Number(row.interac_amount), name: row.order.billing_name }));
+
+  const outcome = matchDeposit(parsed, pendings);
+  const review = (reason, suggestions) => finish({ status: 'review', kind: 'payment', reason, suggestions });
+  if (outcome.decision !== 'paid') return review(outcome.reason, outcome.suggestions);
+
+  const order = await loadOrder(outcome.orderId);
+  if (!order || isPaid(order)) {
+    return review('Virement reçu pour une commande déjà payée ou introuvable : un remboursement manuel est peut-être nécessaire.', [outcome.orderId]);
   }
-  return finish({ ...details, status: 'review', kind: 'payment', reason: outcome.reason, suggestions: outcome.suggestions });
+  // Le montant reçu doit couvrir la commande telle qu'elle est aujourd'hui en base
+  const expected = await amountFor(order, 'interac').catch(() => null);
+  if (!expected || !sameAmount(expected.amount, parsed.amount)) {
+    return review('Virement reconnu, mais le contenu ou le prix de la commande a changé depuis la demande de paiement : à vérifier.', [outcome.orderId]);
+  }
+  const validated = await markPaid(outcome.orderId, order, {
+    method: 'interac',
+    transaction: parsed.interacRef || outcome.code,
+    amount: parsed.amount,
+    currency: 'CAD',
+    note: `Virement Interac de ${parsed.senderName || 'expéditeur inconnu'} — rapprochement automatique : ${outcome.match}`,
+  });
+  if (!validated) {
+    return review('Virement reçu pour une commande qui vient d’être payée autrement : un remboursement manuel est peut-être nécessaire.', [outcome.orderId]);
+  }
+  return finish({ status: 'matched', match: outcome.match, order_id: outcome.orderId });
 };
