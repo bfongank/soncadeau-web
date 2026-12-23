@@ -20,8 +20,7 @@ const Row = ({ label, children }: { label: string; children: React.ReactNode }) 
 );
 
 /**
- * Détail d'une commande. Côté client, la commande est lue dans son espace
- * (users/<uid>/orders) ; côté administration (`admin`), dans la liste globale.
+ * Détail d'une commande, côté client ou côté administration (`admin`).
  */
 const OrderDetailsPage = ({ admin = false }: { admin?: boolean }) => {
   const { id } = useParams();
