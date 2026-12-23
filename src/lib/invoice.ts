@@ -1,3 +1,4 @@
+import { brandForOrder } from '../config/brands';
 import { countryLabel } from '../config/countries';
 import { paymentMethodLabel } from '../config/payments';
 import { formatDate, formatXAF } from './format';
@@ -14,6 +15,9 @@ export const printInvoice = (order: Record<string, any>): boolean => {
   const subtotal = itemsSubtotal(items);
   const number = order.orderNumber ?? order.id;
   const e = escapeHtml;
+  // GMT Elite pour une commande passée du Canada et livrée au Canada, Son Cadeau sinon
+  const brand = brandForOrder(order);
+  const logo = new URL(brand.logo, window.location.origin).href;
 
   const rows = items
     .map(
@@ -27,10 +31,12 @@ export const printInvoice = (order: Record<string, any>): boolean => {
     .join('');
 
   const html = `<!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>Facture n° ${e(number)} — Son Cadeau</title>
+<html lang="fr"><head><meta charset="utf-8"><title>Facture n° ${e(number)} — ${e(brand.name)}</title>
 <style>
   body { font-family: system-ui, sans-serif; color: #111827; margin: 40px; font-size: 14px; }
-  h1 { color: #DB2777; margin: 0 0 4px; }
+  h1 { color: ${brand.color}; margin: 0 0 4px; }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .brand img { height: 64px; width: auto; }
   .head { display: flex; justify-content: space-between; margin-bottom: 32px; }
   .cols { display: flex; gap: 48px; margin-bottom: 24px; }
   h2 { font-size: 12px; text-transform: uppercase; color: #6B7280; margin: 0 0 6px; }
@@ -44,7 +50,7 @@ export const printInvoice = (order: Record<string, any>): boolean => {
   .totals .total { font-weight: 700; font-size: 16px; border-top: 2px solid #111827; margin-top: 4px; padding-top: 8px; }
 </style></head><body>
   <div class="head">
-    <div><h1>Son Cadeau</h1><p>Facture n° ${e(number)}</p></div>
+    <div class="brand"><img src="${e(logo)}" alt=""><div><h1>${e(brand.name)}</h1><p>Facture n° ${e(number)}</p></div></div>
     <div style="text-align:right"><p>Date : ${e(formatDate(order.order_date))}</p><p>Statut : ${e(order.status || 'En traitement')}</p></div>
   </div>
   <div class="cols">

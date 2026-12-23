@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckIcon, ChevronRightIcon, CreditCardIcon, TruckIcon } from '@heroicons/react/24/outline';
+import GiftCanvas from '../components/GiftCanvas';
 import MediaImage from '../components/MediaImage';
 import ProductCard, { Product } from '../components/ProductCard';
+import Reveal from '../components/Reveal';
 import Spinner from '../components/Spinner';
 import { FacebookIcon } from '../components/icons';
 import { CUSTOMER_PHOTOS, SITE, TESTIMONIALS } from '../config/site';
@@ -37,6 +39,9 @@ const HomePage = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [featured, setFeatured] = useState<Product[]>([]);
   const [loading, setLoading] = useState({ categories: true, products: true });
+  const [with3d, setWith3d] = useState(true);
+  const pageRef = useRef<HTMLDivElement>(null);
+  const giftRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const offCategories = watch(
@@ -66,30 +71,43 @@ const HomePage = () => {
   const video = SITE.heroVideoId;
 
   return (
-    <div className="bg-white">
-      {/* Bannière */}
-      <section className="relative h-72 overflow-hidden bg-gray-900 sm:h-96 lg:h-[30rem]">
-        <iframe
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2"
-          src={`https://www.youtube-nocookie.com/embed/${video}?autoplay=1&mute=1&loop=1&playlist=${video}&controls=0&playsinline=1&rel=0`}
-          title="Vidéo de présentation Son Cadeau"
-          allow="autoplay; encrypted-media; picture-in-picture"
-          tabIndex={-1}
-        />
-        <div className="absolute inset-0 flex items-center justify-center bg-black/40 px-4 text-center">
-          <div>
-            <h1 className="mb-6 text-3xl font-bold text-white drop-shadow sm:text-4xl lg:text-5xl">
+    <div ref={pageRef} className="bg-white">
+      {with3d && <GiftCanvas anchor={giftRef} page={pageRef} onUnavailable={() => setWith3d(false)} />}
+
+      {/* Bannière : le cadeau 3D se tient dans l'emplacement réservé */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-pink-100 via-white to-indigo-100">
+        <div className="hero-halo" aria-hidden="true" />
+        <div className="container relative grid min-h-[calc(100svh-4rem)] items-center gap-4 py-10 lg:grid-cols-2 lg:gap-10">
+          <div ref={giftRef} className="order-1 mx-auto flex aspect-square w-full max-w-[17rem] items-center justify-center sm:max-w-sm lg:order-2 lg:max-w-xl">
+            {!with3d && <img src={SITE.logo} alt="" className="h-40 w-auto" />}
+          </div>
+          <div className="order-2 text-center lg:order-1 lg:text-left">
+            <h1 className="mb-6 text-4xl font-bold leading-tight text-gray-900 sm:text-5xl lg:text-6xl">
               Cadeaux exceptionnels pour vos proches
             </h1>
-            <Link to="/products" className="btn btn-primary px-6 py-3 text-base">
+            <Link to="/products" className="btn btn-primary px-7 py-3.5 text-base shadow-lg shadow-pink-300/50">
               Acheter maintenant
             </Link>
           </div>
         </div>
       </section>
 
+      {/* Vidéo de présentation */}
+      <Reveal as="section" className="container py-12" data-gift-section="">
+        <div className="relative mx-auto aspect-video max-w-5xl overflow-hidden rounded-3xl bg-gray-900 shadow-2xl shadow-pink-200">
+          <iframe
+            className="pointer-events-none absolute inset-0 h-full w-full"
+            src={`https://www.youtube-nocookie.com/embed/${video}?autoplay=1&mute=1&loop=1&playlist=${video}&controls=0&playsinline=1&rel=0`}
+            title="Vidéo de présentation Son Cadeau"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            loading="lazy"
+            tabIndex={-1}
+          />
+        </div>
+      </Reveal>
+
       {/* Catégories */}
-      <section className="container py-12">
+      <Reveal as="section" className="container py-12" data-gift-section="">
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-2xl font-bold">Nos catégories</h2>
           <Link to="/products" className="flex items-center text-sm font-medium text-primary hover:text-primary-dark">
@@ -106,7 +124,7 @@ const HomePage = () => {
               <Link
                 key={category.id}
                 to={`/products?category=${encodeURIComponent(category.category)}`}
-                className="group block text-center"
+                className="tilt group block text-center"
               >
                 <div className="mb-2 aspect-square overflow-hidden rounded-xl bg-gray-100">
                   <MediaImage
@@ -122,11 +140,11 @@ const HomePage = () => {
             ))}
           </div>
         )}
-      </section>
+      </Reveal>
 
       {/* Produits vedettes */}
-      <section className="bg-gray-50">
-        <div className="container py-12">
+      <section className="bg-gray-50" data-gift-section="">
+        <Reveal className="container py-12">
           <div className="mb-6 flex items-center justify-between">
             <h2 className="text-2xl font-bold">Produits vedettes</h2>
             <Link to="/products" className="flex items-center text-sm font-medium text-primary hover:text-primary-dark">
@@ -149,19 +167,19 @@ const HomePage = () => {
               ))}
             </div>
           )}
-        </div>
+        </Reveal>
       </section>
 
       {/* Témoignages */}
-      <section className="bg-pink-50">
-        <div className="container py-12">
+      <section className="bg-pink-50" data-gift-section="">
+        <Reveal className="container py-12">
           <div className="mb-10 text-center">
             <h2 className="text-2xl font-bold sm:text-3xl">Ils ont adoré leur expérience Son Cadeau 😍</h2>
             <p className="mt-2 text-gray-600">Des souvenirs précieux partagés</p>
           </div>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
             {TESTIMONIALS.map((testimonial) => (
-              <figure key={testimonial.id} className="card flex flex-col p-6 text-center">
+              <figure key={testimonial.id} className="card tilt flex flex-col p-6 text-center">
                 <MediaImage
                   src={testimonial.imageUrl}
                   alt={testimonial.name}
@@ -181,11 +199,11 @@ const HomePage = () => {
               Laissez votre avis sur Facebook
             </a>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* Galerie */}
-      <section className="container py-12">
+      <Reveal as="section" className="container py-12" data-gift-section="">
         <div className="mb-10 text-center">
           <h2 className="text-2xl font-bold sm:text-3xl">Une image vaut mille mots !</h2>
           <p className="mt-2 text-gray-600">Des moments de bonheur partagés</p>
@@ -207,10 +225,10 @@ const HomePage = () => {
             </a>
           ))}
         </div>
-      </section>
+      </Reveal>
 
       {/* Engagements */}
-      <section className="container pb-16">
+      <Reveal as="section" className="container pb-16" data-gift-section="">
         <div className="grid gap-8 md:grid-cols-3">
           {VALUES.map(({ icon: Icon, title, text }) => (
             <div key={title} className="text-center">
@@ -222,7 +240,7 @@ const HomePage = () => {
             </div>
           ))}
         </div>
-      </section>
+      </Reveal>
     </div>
   );
 };

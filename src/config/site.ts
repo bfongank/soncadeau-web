@@ -1,11 +1,12 @@
 import { DELIVERY_FEE } from '../../shared/payment-rules.mjs';
+import { SON_CADEAU } from './brands';
 // Réglages généraux du site. Les valeurs sensibles au déploiement viennent des
 // variables d'environnement (voir .env.example).
 const env = import.meta.env;
 
 export const SITE = {
   name: 'Son Cadeau',
-  logo: '/images/son_cadeau_512-removebg-preview.png',
+  logo: SON_CADEAU.logo,
   /** Frais de livraison forfaitaires, en FCFA */
   deliveryFee: DELIVERY_FEE,
   contactEmail: (env.VITE_CONTACT_EMAIL as string) || '',

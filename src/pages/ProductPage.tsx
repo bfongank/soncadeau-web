@@ -6,6 +6,8 @@ import MediaImage from '../components/MediaImage';
 import { Product } from '../components/ProductCard';
 import Spinner from '../components/Spinner';
 import { countryLabel } from '../config/countries';
+import { brandFor } from '../config/brands';
+import { usePageBrand } from '../contexts/BrandContext';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { useUser } from '../contexts/UserContext';
 import {
@@ -26,7 +28,7 @@ const ProductPage = () => {
   const { id } = useParams();
   const location = useLocation();
   const { currentUser } = useUser();
-  const { formatPrice, isConverted } = useCurrency();
+  const { formatPrice, isConverted, country: visitorCountry } = useCurrency();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -41,6 +43,9 @@ const ProductPage = () => {
   const [wishlistKey, setWishlistKey] = useState<string | null>(null);
   const [wishlistBusy, setWishlistBusy] = useState(false);
   const [error, setError] = useState('');
+
+  // Client au Canada devant un cadeau livré au Canada : enseigne GMT Elite
+  usePageBrand(brandFor(visitorCountry?.code, product?.country));
 
   useEffect(() => {
     setLoading(true);

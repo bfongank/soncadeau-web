@@ -4,6 +4,7 @@ import AdminLayout from './components/AdminLayout';
 import Footer from './components/Footer';
 import Navbar from './components/Navbar';
 import WhatsAppWidget from './components/WhatsAppWidget';
+import { BrandProvider } from './contexts/BrandContext';
 import { CurrencyProvider } from './contexts/CurrencyContext';
 import { UserProvider } from './contexts/UserContext';
 import NotFoundPage from './pages/404';
@@ -48,6 +49,7 @@ function App() {
   return (
     <UserProvider>
       <CurrencyProvider>
+       <BrandProvider>
         <Router>
           <ScrollToTop />
           <div className="flex min-h-screen flex-col">
@@ -89,6 +91,7 @@ function App() {
             <WhatsAppWidget />
           </div>
         </Router>
+       </BrandProvider>
       </CurrencyProvider>
     </UserProvider>
   );

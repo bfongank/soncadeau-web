@@ -5,6 +5,8 @@ import LoginPrompt from '../components/LoginPrompt';
 import Spinner from '../components/Spinner';
 import { formatAmount, getPaymentMethods, PaymentMethodId } from '../config/payments';
 import { useUser } from '../contexts/UserContext';
+import { brandForOrder, SON_CADEAU } from '../config/brands';
+import { usePageBrand } from '../contexts/BrandContext';
 import { fetchOrder, invalidate, Order, watch } from '../lib/data';
 import { formatXAF } from '../lib/format';
 import { canPayOnline } from '../lib/orders';
@@ -266,6 +268,9 @@ const PaymentPage = () => {
     };
     return watch('orders', () => fetchOrder(id), done, { onError: () => setLoading(false), poll: 4000 });
   }, [currentUser, id]);
+
+  // Commande passée du Canada pour le Canada : enseigne GMT Elite
+  usePageBrand(order ? brandForOrder(order) : SON_CADEAU);
 
   const methods = order ? getPaymentMethods(order.payment_country_code) : [];
   const methodIds = methods.map((item) => item.id).join(',');

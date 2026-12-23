@@ -3,7 +3,10 @@ import { useSearchParams } from 'react-router-dom';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import ProductCard, { Product } from '../components/ProductCard';
 import Spinner from '../components/Spinner';
+import { brandFor } from '../config/brands';
 import { countryLabel, sameCountry } from '../config/countries';
+import { usePageBrand } from '../contexts/BrandContext';
+import { useCurrency } from '../contexts/CurrencyContext';
 import { fetchCategories, fetchCountries, fetchProducts, watch } from '../lib/data';
 
 interface Category {
@@ -34,6 +37,9 @@ const CatalogPage = () => {
   const [loading, setLoading] = useState(true);
 
   const selectedCountry = searchParams.get('country') || '';
+  // Client au Canada qui choisit des cadeaux livrés au Canada : enseigne GMT Elite
+  const { country: visitorCountry } = useCurrency();
+  usePageBrand(brandFor(visitorCountry?.code, selectedCountry));
   const selectedCategory = searchParams.get('category') || '';
   const search = searchParams.get('q') || '';
 
