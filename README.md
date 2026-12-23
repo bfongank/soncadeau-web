@@ -53,7 +53,7 @@ Le schéma complet (tables, règles d'accès, déclencheurs) est dans
    ```
 
    ```bash
-   npx supabase db push
+   npx supabase db push --remote
    ```
 
 2. *Project Settings > API Keys* : copier l'URL du projet et la clé publique dans
