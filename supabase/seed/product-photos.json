@@ -1,0 +1,4402 @@
+[
+ {
+  "key": "cakes-gateau-a-la-noix-de-coco",
+  "name": "Gâteau à la noix de coco",
+  "category": "cakes",
+  "files": [
+   "cakes-gateau-a-la-noix-de-coco-1",
+   "cakes-gateau-a-la-noix-de-coco-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Gâteau à la noix de coco. Gâteau à la noix de coco : préparé à la commande par un pâtissier de Douala. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Gâteau à la noix de coco, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "cm-cakes-01"
+  ]
+ },
+ {
+  "key": "cakes-gateau-marbre-facon-douala",
+  "name": "Gâteau marbré façon Douala",
+  "category": "cakes",
+  "files": [
+   "cakes-gateau-marbre-facon-douala-1",
+   "cakes-gateau-marbre-facon-douala-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Gâteau marbré façon Douala. Gâteau marbré façon Douala : préparé à la commande par un pâtissier de Douala. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Gâteau marbré façon Douala, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "cm-cakes-02"
+  ]
+ },
+ {
+  "key": "cakes-gateau-d-anniversaire-vanille",
+  "name": "Gâteau d’anniversaire vanille",
+  "category": "cakes",
+  "files": [
+   "cakes-gateau-d-anniversaire-vanille-1",
+   "cakes-gateau-d-anniversaire-vanille-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Gâteau d’anniversaire vanille. Génoise moelleuse à la vanille et crème légère, avec le prénom de votre proche sur le dessus. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Gâteau d’anniversaire vanille, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "cm-cakes-03",
+   "fr-cakes-03",
+   "ca-cakes-03",
+   "us-cakes-03",
+   "de-cakes-03",
+   "ga-cakes-03",
+   "sn-cakes-03",
+   "ci-cakes-03"
+  ]
+ },
+ {
+  "key": "cakes-gateau-au-chocolat-fondant",
+  "name": "Gâteau au chocolat fondant",
+  "category": "cakes",
+  "files": [
+   "cakes-gateau-au-chocolat-fondant-1",
+   "cakes-gateau-au-chocolat-fondant-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Gâteau au chocolat fondant. Un fondant intense pour les amoureux du chocolat, à partager en famille. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Gâteau au chocolat fondant, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "cm-cakes-04",
+   "fr-cakes-04",
+   "ca-cakes-04",
+   "us-cakes-04",
+   "de-cakes-04",
+   "ga-cakes-04",
+   "sn-cakes-04",
+   "ci-cakes-04"
+  ]
+ },
+ {
+  "key": "cakes-gateau-photo-personnalise",
+  "name": "Gâteau photo personnalisé",
+  "category": "cakes",
+  "files": [
+   "cakes-gateau-photo-personnalise-1",
+   "cakes-gateau-photo-personnalise-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Gâteau photo personnalisé. Votre plus belle photo imprimée sur un gâteau : effet de surprise garanti. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Gâteau photo personnalisé, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "cm-cakes-05",
+   "fr-cakes-05",
+   "ca-cakes-05",
+   "us-cakes-05",
+   "de-cakes-05",
+   "ga-cakes-05",
+   "sn-cakes-05",
+   "ci-cakes-05"
+  ]
+ },
+ {
+  "key": "cakes-gateau-c-ur-fraise",
+  "name": "Gâteau cœur fraise",
+  "category": "cakes",
+  "files": [
+   "cakes-gateau-c-ur-fraise-1",
+   "cakes-gateau-c-ur-fraise-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Gâteau cœur fraise. Un gâteau en forme de cœur nappé de fraise pour dire « je t’aime » autrement. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Gâteau cœur fraise, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "cm-cakes-06",
+   "fr-cakes-06",
+   "ca-cakes-06",
+   "us-cakes-06",
+   "de-cakes-06",
+   "ga-cakes-06",
+   "sn-cakes-06",
+   "ci-cakes-06"
+  ]
+ },
+ {
+  "key": "cakes-gateau-chiffre",
+  "name": "Gâteau chiffre",
+  "category": "cakes",
+  "files": [
+   "cakes-gateau-chiffre-1",
+   "cakes-gateau-chiffre-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Gâteau chiffre. Le chiffre de l’âge fêté, garni de crème et de fruits frais. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Gâteau chiffre, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "cm-cakes-07",
+   "fr-cakes-07",
+   "ca-cakes-07",
+   "us-cakes-07",
+   "de-cakes-07",
+   "ga-cakes-07",
+   "sn-cakes-07",
+   "ci-cakes-07"
+  ]
+ },
+ {
+  "key": "cakes-boite-de-12-cupcakes",
+  "name": "Boîte de 12 cupcakes",
+  "category": "cakes",
+  "files": [
+   "cakes-boite-de-12-cupcakes-1",
+   "cakes-boite-de-12-cupcakes-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Boîte de 12 cupcakes. Douze cupcakes décorés à la main, parfums assortis. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Boîte de 12 cupcakes, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "cm-cakes-08",
+   "fr-cakes-08",
+   "ca-cakes-08",
+   "us-cakes-08",
+   "de-cakes-08",
+   "ga-cakes-08",
+   "sn-cakes-08",
+   "ci-cakes-08"
+  ]
+ },
+ {
+  "key": "cakes-gateau-a-etages",
+  "name": "Gâteau à étages",
+  "category": "cakes",
+  "files": [
+   "cakes-gateau-a-etages-1",
+   "cakes-gateau-a-etages-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Gâteau à étages. Deux étages décorés pour les grandes occasions : anniversaire, fiançailles, baptême. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Gâteau à étages, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "cm-cakes-09",
+   "fr-cakes-09",
+   "ca-cakes-09",
+   "us-cakes-09",
+   "de-cakes-09",
+   "ga-cakes-09",
+   "sn-cakes-09",
+   "ci-cakes-09"
+  ]
+ },
+ {
+  "key": "cakes-tarte-aux-fruits-de-saison",
+  "name": "Tarte aux fruits de saison",
+  "category": "cakes",
+  "files": [
+   "cakes-tarte-aux-fruits-de-saison-1",
+   "cakes-tarte-aux-fruits-de-saison-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tarte aux fruits de saison. Pâte sablée et fruits frais du moment, légère et colorée. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tarte aux fruits de saison, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "cm-cakes-10",
+   "fr-cakes-10",
+   "ca-cakes-10",
+   "us-cakes-10",
+   "de-cakes-10",
+   "ga-cakes-10",
+   "sn-cakes-10",
+   "ci-cakes-10"
+  ]
+ },
+ {
+  "key": "cakes-gateau-felicitations",
+  "name": "Gâteau « Félicitations »",
+  "category": "cakes",
+  "files": [
+   "cakes-gateau-felicitations-1",
+   "cakes-gateau-felicitations-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Gâteau « Félicitations ». Pour un diplôme, une promotion ou une bonne nouvelle à célébrer. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Gâteau « Félicitations », posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "cm-cakes-11",
+   "fr-cakes-11",
+   "ca-cakes-11",
+   "us-cakes-11",
+   "de-cakes-11",
+   "ga-cakes-11",
+   "sn-cakes-11",
+   "ci-cakes-11"
+  ]
+ },
+ {
+  "key": "cakes-mini-gateaux-assortis-boite-de-6",
+  "name": "Mini-gâteaux assortis (boîte de 6)",
+  "category": "cakes",
+  "files": [
+   "cakes-mini-gateaux-assortis-boite-de-6-1",
+   "cakes-mini-gateaux-assortis-boite-de-6-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Mini-gâteaux assortis (boîte de 6). Six mignardises pour une petite attention gourmande. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Mini-gâteaux assortis (boîte de 6), posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "cm-cakes-12",
+   "fr-cakes-12",
+   "ca-cakes-12",
+   "us-cakes-12",
+   "de-cakes-12",
+   "ga-cakes-12",
+   "sn-cakes-12",
+   "ci-cakes-12"
+  ]
+ },
+ {
+  "key": "cakes-gateau-licorne",
+  "name": "Gâteau licorne",
+  "category": "cakes",
+  "files": [
+   "cakes-gateau-licorne-1",
+   "cakes-gateau-licorne-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Gâteau licorne. Le gâteau qui fait briller les yeux des enfants, tout en couleurs. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Gâteau licorne, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "cm-cakes-13",
+   "fr-cakes-13",
+   "ca-cakes-13",
+   "us-cakes-13",
+   "de-cakes-13",
+   "ga-cakes-13",
+   "sn-cakes-13",
+   "ci-cakes-13"
+  ]
+ },
+ {
+  "key": "events-soiree-grillades-de-poisson-braise",
+  "name": "Soirée grillades de poisson braisé",
+  "category": "events",
+  "files": [
+   "events-soiree-grillades-de-poisson-braise-1",
+   "events-soiree-grillades-de-poisson-braise-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Soirée grillades de poisson braisé. Soirée grillades de poisson braisé : un moment organisé pour votre proche à Douala. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Soirée grillades de poisson braisé, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-events-01"
+  ]
+ },
+ {
+  "key": "events-escapade-a-kribi-pour-deux",
+  "name": "Escapade à Kribi pour deux",
+  "category": "events",
+  "files": [
+   "events-escapade-a-kribi-pour-deux-1",
+   "events-escapade-a-kribi-pour-deux-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Escapade à Kribi pour deux. Escapade à Kribi pour deux : un moment organisé pour votre proche à Douala. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Escapade à Kribi pour deux, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-events-02"
+  ]
+ },
+ {
+  "key": "events-diner-romantique-pour-deux",
+  "name": "Dîner romantique pour deux",
+  "category": "events",
+  "files": [
+   "events-diner-romantique-pour-deux-1",
+   "events-diner-romantique-pour-deux-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Dîner romantique pour deux. Une table réservée et décorée, menu complet : vous n’avez plus qu’à profiter. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Dîner romantique pour deux, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-events-03",
+   "fr-events-03",
+   "ca-events-03",
+   "us-events-03",
+   "de-events-03",
+   "ga-events-03",
+   "sn-events-03",
+   "ci-events-03"
+  ]
+ },
+ {
+  "key": "events-decoration-d-anniversaire-a-domicile",
+  "name": "Décoration d’anniversaire à domicile",
+  "category": "events",
+  "files": [
+   "events-decoration-d-anniversaire-a-domicile-1",
+   "events-decoration-d-anniversaire-a-domicile-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Décoration d’anniversaire à domicile. Ballons, guirlandes et table décorée, installés chez votre proche avant son arrivée. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Décoration d’anniversaire à domicile, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-events-04",
+   "fr-events-04",
+   "ca-events-04",
+   "us-events-04",
+   "de-events-04",
+   "ga-events-04",
+   "sn-events-04",
+   "ci-events-04"
+  ]
+ },
+ {
+  "key": "events-petit-dejeuner-surprise-livre",
+  "name": "Petit-déjeuner surprise livré",
+  "category": "events",
+  "files": [
+   "events-petit-dejeuner-surprise-livre-1",
+   "events-petit-dejeuner-surprise-livre-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Petit-déjeuner surprise livré. Un plateau complet déposé le matin, avec un mot de votre part. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Petit-déjeuner surprise livré, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-events-05",
+   "fr-events-05",
+   "ca-events-05",
+   "us-events-05",
+   "de-events-05",
+   "ga-events-05",
+   "sn-events-05",
+   "ci-events-05"
+  ]
+ },
+ {
+  "key": "events-seance-photo-en-couple",
+  "name": "Séance photo en couple",
+  "category": "events",
+  "files": [
+   "events-seance-photo-en-couple-1",
+   "events-seance-photo-en-couple-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Séance photo en couple. Une heure avec un photographe et vos plus belles images retouchées. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Séance photo en couple, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-events-06",
+   "fr-events-06",
+   "ca-events-06",
+   "us-events-06",
+   "de-events-06",
+   "ga-events-06",
+   "sn-events-06",
+   "ci-events-06"
+  ]
+ },
+ {
+  "key": "events-serenade-surprise",
+  "name": "Sérénade surprise",
+  "category": "events",
+  "files": [
+   "events-serenade-surprise-1",
+   "events-serenade-surprise-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Sérénade surprise. Un musicien se présente à la porte de votre proche et joue sa chanson préférée. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Sérénade surprise, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-events-07",
+   "fr-events-07",
+   "ca-events-07",
+   "us-events-07",
+   "de-events-07",
+   "ga-events-07",
+   "sn-events-07",
+   "ci-events-07"
+  ]
+ },
+ {
+  "key": "events-chambre-decoree-pour-demande-en-mariage",
+  "name": "Chambre décorée pour demande en mariage",
+  "category": "events",
+  "files": [
+   "events-chambre-decoree-pour-demande-en-mariage-1",
+   "events-chambre-decoree-pour-demande-en-mariage-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Chambre décorée pour demande en mariage. Pétales, bougies et lettres lumineuses pour le grand moment. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Chambre décorée pour demande en mariage, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-events-08",
+   "fr-events-08",
+   "ca-events-08",
+   "us-events-08",
+   "de-events-08",
+   "ga-events-08",
+   "sn-events-08",
+   "ci-events-08"
+  ]
+ },
+ {
+  "key": "events-filtre-snapchat-personnalise",
+  "name": "Filtre Snapchat personnalisé",
+  "category": "events",
+  "files": [
+   "events-filtre-snapchat-personnalise-1",
+   "events-filtre-snapchat-personnalise-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Filtre Snapchat personnalisé. Un filtre à vos couleurs pour que votre journée reste inoubliable. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Filtre Snapchat personnalisé, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-events-09",
+   "fr-events-09",
+   "ca-events-09",
+   "us-events-09",
+   "de-events-09",
+   "ga-events-09",
+   "sn-events-09",
+   "ci-events-09"
+  ]
+ },
+ {
+  "key": "events-pique-nique-surprise",
+  "name": "Pique-nique surprise",
+  "category": "events",
+  "files": [
+   "events-pique-nique-surprise-1",
+   "events-pique-nique-surprise-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pique-nique surprise. Panier garni, nappe et décoration installés dans un joli cadre. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pique-nique surprise, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-events-10",
+   "fr-events-10",
+   "ca-events-10",
+   "us-events-10",
+   "de-events-10",
+   "ga-events-10",
+   "sn-events-10",
+   "ci-events-10"
+  ]
+ },
+ {
+  "key": "events-soiree-cinema-privee",
+  "name": "Soirée cinéma privée",
+  "category": "events",
+  "files": [
+   "events-soiree-cinema-privee-1",
+   "events-soiree-cinema-privee-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Soirée cinéma privée. Une séance rien que pour vous, pop-corn et boissons compris. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Soirée cinéma privée, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-events-11",
+   "fr-events-11",
+   "ca-events-11",
+   "us-events-11",
+   "de-events-11",
+   "ga-events-11",
+   "sn-events-11",
+   "ci-events-11"
+  ]
+ },
+ {
+  "key": "events-journee-spa-et-detente",
+  "name": "Journée spa et détente",
+  "category": "events",
+  "files": [
+   "events-journee-spa-et-detente-1",
+   "events-journee-spa-et-detente-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Journée spa et détente. Massage, soins et tisane pour une vraie pause bien-être. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Journée spa et détente, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-events-12",
+   "fr-events-12",
+   "ca-events-12",
+   "us-events-12",
+   "de-events-12",
+   "ga-events-12",
+   "sn-events-12",
+   "ci-events-12"
+  ]
+ },
+ {
+  "key": "events-animation-d-anniversaire-pour-enfants",
+  "name": "Animation d’anniversaire pour enfants",
+  "category": "events",
+  "files": [
+   "events-animation-d-anniversaire-pour-enfants-1",
+   "events-animation-d-anniversaire-pour-enfants-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Animation d’anniversaire pour enfants. Jeux, maquillage et surprises menés par un animateur. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Animation d’anniversaire pour enfants, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-events-13",
+   "fr-events-13",
+   "ca-events-13",
+   "us-events-13",
+   "de-events-13",
+   "ga-events-13",
+   "sn-events-13",
+   "ci-events-13"
+  ]
+ },
+ {
+  "key": "chocolates-chocolats-au-cacao-du-cameroun",
+  "name": "Chocolats au cacao du Cameroun",
+  "category": "chocolates",
+  "files": [
+   "chocolates-chocolats-au-cacao-du-cameroun-1",
+   "chocolates-chocolats-au-cacao-du-cameroun-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Chocolats au cacao du Cameroun. Chocolats au cacao du Cameroun : une douceur choisie auprès d’un artisan de Douala. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Chocolats au cacao du Cameroun, sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "cm-chocolates-01"
+  ]
+ },
+ {
+  "key": "chocolates-pate-a-tartiner-artisanale-au-cacao-du-centre",
+  "name": "Pâte à tartiner artisanale au cacao du Centre",
+  "category": "chocolates",
+  "files": [
+   "chocolates-pate-a-tartiner-artisanale-au-cacao-du-centre-1",
+   "chocolates-pate-a-tartiner-artisanale-au-cacao-du-centre-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pâte à tartiner artisanale au cacao du Centre. Pâte à tartiner artisanale au cacao du Centre : une douceur choisie auprès d’un artisan de Douala. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pâte à tartiner artisanale au cacao du Centre, sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "cm-chocolates-02"
+  ]
+ },
+ {
+  "key": "chocolates-ballotin-de-16-chocolats-fins",
+  "name": "Ballotin de 16 chocolats fins",
+  "category": "chocolates",
+  "files": [
+   "chocolates-ballotin-de-16-chocolats-fins-1",
+   "chocolates-ballotin-de-16-chocolats-fins-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Ballotin de 16 chocolats fins. Un assortiment de pralinés, ganaches et caramels. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Ballotin de 16 chocolats fins, sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "cm-chocolates-03",
+   "fr-chocolates-03",
+   "ca-chocolates-03",
+   "us-chocolates-03",
+   "de-chocolates-03",
+   "ga-chocolates-03",
+   "sn-chocolates-03",
+   "ci-chocolates-03"
+  ]
+ },
+ {
+  "key": "chocolates-coffret-c-ur-en-chocolat",
+  "name": "Coffret cœur en chocolat",
+  "category": "chocolates",
+  "files": [
+   "chocolates-coffret-c-ur-en-chocolat-1",
+   "chocolates-coffret-c-ur-en-chocolat-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Coffret cœur en chocolat. Des chocolats présentés dans un coffret en forme de cœur. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Coffret cœur en chocolat, sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "cm-chocolates-04",
+   "fr-chocolates-04",
+   "ca-chocolates-04",
+   "us-chocolates-04",
+   "de-chocolates-04",
+   "ga-chocolates-04",
+   "sn-chocolates-04",
+   "ci-chocolates-04"
+  ]
+ },
+ {
+  "key": "chocolates-tablette-personnalisee",
+  "name": "Tablette personnalisée",
+  "category": "chocolates",
+  "files": [
+   "chocolates-tablette-personnalisee-1",
+   "chocolates-tablette-personnalisee-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tablette personnalisée. Une tablette avec le message de votre choix gravé dessus. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tablette personnalisée, sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "cm-chocolates-05",
+   "fr-chocolates-05",
+   "ca-chocolates-05",
+   "us-chocolates-05",
+   "de-chocolates-05",
+   "ga-chocolates-05",
+   "sn-chocolates-05",
+   "ci-chocolates-05"
+  ]
+ },
+ {
+  "key": "chocolates-truffes-au-cacao-boite-de-20",
+  "name": "Truffes au cacao (boîte de 20)",
+  "category": "chocolates",
+  "files": [
+   "chocolates-truffes-au-cacao-boite-de-20-1",
+   "chocolates-truffes-au-cacao-boite-de-20-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Truffes au cacao (boîte de 20). Des truffes fondantes roulées dans le cacao. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Truffes au cacao (boîte de 20), sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "cm-chocolates-06",
+   "fr-chocolates-06",
+   "ca-chocolates-06",
+   "us-chocolates-06",
+   "de-chocolates-06",
+   "ga-chocolates-06",
+   "sn-chocolates-06",
+   "ci-chocolates-06"
+  ]
+ },
+ {
+  "key": "chocolates-fraises-enrobees-de-chocolat",
+  "name": "Fraises enrobées de chocolat",
+  "category": "chocolates",
+  "files": [
+   "chocolates-fraises-enrobees-de-chocolat-1",
+   "chocolates-fraises-enrobees-de-chocolat-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Fraises enrobées de chocolat. Douze fraises fraîches trempées dans le chocolat noir et blanc. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Fraises enrobées de chocolat, sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "cm-chocolates-07",
+   "fr-chocolates-07",
+   "ca-chocolates-07",
+   "us-chocolates-07",
+   "de-chocolates-07",
+   "ga-chocolates-07",
+   "sn-chocolates-07",
+   "ci-chocolates-07"
+  ]
+ },
+ {
+  "key": "chocolates-coffret-degustation-noir-lait-blanc",
+  "name": "Coffret dégustation noir, lait, blanc",
+  "category": "chocolates",
+  "files": [
+   "chocolates-coffret-degustation-noir-lait-blanc-1",
+   "chocolates-coffret-degustation-noir-lait-blanc-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Coffret dégustation noir, lait, blanc. Trois chocolats, trois caractères, pour les connaisseurs. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Coffret dégustation noir, lait, blanc, sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "cm-chocolates-08",
+   "fr-chocolates-08",
+   "ca-chocolates-08",
+   "us-chocolates-08",
+   "de-chocolates-08",
+   "ga-chocolates-08",
+   "sn-chocolates-08",
+   "ci-chocolates-08"
+  ]
+ },
+ {
+  "key": "chocolates-bouquet-de-chocolats",
+  "name": "Bouquet de chocolats",
+  "category": "chocolates",
+  "files": [
+   "chocolates-bouquet-de-chocolats-1",
+   "chocolates-bouquet-de-chocolats-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Bouquet de chocolats. Un bouquet qui se mange : chocolats montés comme des fleurs. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Bouquet de chocolats, sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "cm-chocolates-09",
+   "fr-chocolates-09",
+   "ca-chocolates-09",
+   "us-chocolates-09",
+   "de-chocolates-09",
+   "ga-chocolates-09",
+   "sn-chocolates-09",
+   "ci-chocolates-09"
+  ]
+ },
+ {
+  "key": "chocolates-rochers-pralines-boite-de-24",
+  "name": "Rochers pralinés (boîte de 24)",
+  "category": "chocolates",
+  "files": [
+   "chocolates-rochers-pralines-boite-de-24-1",
+   "chocolates-rochers-pralines-boite-de-24-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Rochers pralinés (boîte de 24). Le grand classique croustillant, à partager… ou pas. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Rochers pralinés (boîte de 24), sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "cm-chocolates-10",
+   "fr-chocolates-10",
+   "ca-chocolates-10",
+   "us-chocolates-10",
+   "de-chocolates-10",
+   "ga-chocolates-10",
+   "sn-chocolates-10",
+   "ci-chocolates-10"
+  ]
+ },
+ {
+  "key": "chocolates-chocolats-merci",
+  "name": "Chocolats « Merci »",
+  "category": "chocolates",
+  "files": [
+   "chocolates-chocolats-merci-1",
+   "chocolates-chocolats-merci-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Chocolats « Merci ». Une petite boîte pour remercier quelqu’un avec gourmandise. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Chocolats « Merci », sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "cm-chocolates-11",
+   "fr-chocolates-11",
+   "ca-chocolates-11",
+   "us-chocolates-11",
+   "de-chocolates-11",
+   "ga-chocolates-11",
+   "sn-chocolates-11",
+   "ci-chocolates-11"
+  ]
+ },
+ {
+  "key": "chocolates-lettres-en-chocolat",
+  "name": "Lettres en chocolat",
+  "category": "chocolates",
+  "files": [
+   "chocolates-lettres-en-chocolat-1",
+   "chocolates-lettres-en-chocolat-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Lettres en chocolat. Un prénom ou un mot doux écrit en lettres de chocolat. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Lettres en chocolat, sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "cm-chocolates-12",
+   "fr-chocolates-12",
+   "ca-chocolates-12",
+   "us-chocolates-12",
+   "de-chocolates-12",
+   "ga-chocolates-12",
+   "sn-chocolates-12",
+   "ci-chocolates-12"
+  ]
+ },
+ {
+  "key": "chocolates-orangettes-et-mendiants",
+  "name": "Orangettes et mendiants",
+  "category": "chocolates",
+  "files": [
+   "chocolates-orangettes-et-mendiants-1",
+   "chocolates-orangettes-et-mendiants-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Orangettes et mendiants. Écorces d’orange confites et palets aux fruits secs. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Orangettes et mendiants, sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "cm-chocolates-13",
+   "fr-chocolates-13",
+   "ca-chocolates-13",
+   "us-chocolates-13",
+   "de-chocolates-13",
+   "ga-chocolates-13",
+   "sn-chocolates-13",
+   "ci-chocolates-13"
+  ]
+ },
+ {
+  "key": "drinks-jus-de-folere-maison",
+  "name": "Jus de foléré maison",
+  "category": "drinks",
+  "files": [
+   "drinks-jus-de-folere-maison-1",
+   "drinks-jus-de-folere-maison-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Jus de foléré maison. Jus de foléré maison : sélectionné avec soin et livré à Douala. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Jus de foléré maison, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "cm-drinks-01"
+  ]
+ },
+ {
+  "key": "drinks-coffret-de-cafe-de-l-ouest",
+  "name": "Coffret de café de l’Ouest",
+  "category": "drinks",
+  "files": [
+   "drinks-coffret-de-cafe-de-l-ouest-1",
+   "drinks-coffret-de-cafe-de-l-ouest-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Coffret de café de l’Ouest. Coffret de café de l’Ouest : sélectionné avec soin et livré à Douala. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Coffret de café de l’Ouest, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "cm-drinks-02"
+  ]
+ },
+ {
+  "key": "drinks-champagne-brut",
+  "name": "Champagne brut",
+  "category": "drinks",
+  "files": [
+   "drinks-champagne-brut-1",
+   "drinks-champagne-brut-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Champagne brut. Une bouteille pour trinquer aux grandes nouvelles. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Champagne brut, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "cm-drinks-03",
+   "fr-drinks-03",
+   "ca-drinks-03",
+   "us-drinks-03",
+   "de-drinks-03",
+   "ga-drinks-03",
+   "sn-drinks-03",
+   "ci-drinks-03"
+  ]
+ },
+ {
+  "key": "drinks-vin-rouge-de-caractere",
+  "name": "Vin rouge de caractère",
+  "category": "drinks",
+  "files": [
+   "drinks-vin-rouge-de-caractere-1",
+   "drinks-vin-rouge-de-caractere-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Vin rouge de caractère. Un rouge soigneusement choisi pour accompagner un bon repas. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Vin rouge de caractère, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "cm-drinks-04",
+   "fr-drinks-04",
+   "ca-drinks-04",
+   "us-drinks-04",
+   "de-drinks-04",
+   "ga-drinks-04",
+   "sn-drinks-04",
+   "ci-drinks-04"
+  ]
+ },
+ {
+  "key": "drinks-vin-blanc-fruite",
+  "name": "Vin blanc fruité",
+  "category": "drinks",
+  "files": [
+   "drinks-vin-blanc-fruite-1",
+   "drinks-vin-blanc-fruite-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Vin blanc fruité. Un blanc frais et parfumé, idéal en apéritif. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Vin blanc fruité, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "cm-drinks-05",
+   "fr-drinks-05",
+   "ca-drinks-05",
+   "us-drinks-05",
+   "de-drinks-05",
+   "ga-drinks-05",
+   "sn-drinks-05",
+   "ci-drinks-05"
+  ]
+ },
+ {
+  "key": "drinks-coffret-de-jus-de-fruits-presses",
+  "name": "Coffret de jus de fruits pressés",
+  "category": "drinks",
+  "files": [
+   "drinks-coffret-de-jus-de-fruits-presses-1",
+   "drinks-coffret-de-jus-de-fruits-presses-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Coffret de jus de fruits pressés. Six bouteilles de jus naturels, sans sucre ajouté. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Coffret de jus de fruits pressés, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "cm-drinks-06",
+   "fr-drinks-06",
+   "ca-drinks-06",
+   "us-drinks-06",
+   "de-drinks-06",
+   "ga-drinks-06",
+   "sn-drinks-06",
+   "ci-drinks-06"
+  ]
+ },
+ {
+  "key": "drinks-coffret-de-thes-du-monde",
+  "name": "Coffret de thés du monde",
+  "category": "drinks",
+  "files": [
+   "drinks-coffret-de-thes-du-monde-1",
+   "drinks-coffret-de-thes-du-monde-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Coffret de thés du monde. Une sélection de thés et d’infusions à découvrir tasse après tasse. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Coffret de thés du monde, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "cm-drinks-07",
+   "fr-drinks-07",
+   "ca-drinks-07",
+   "us-drinks-07",
+   "de-drinks-07",
+   "ga-drinks-07",
+   "sn-drinks-07",
+   "ci-drinks-07"
+  ]
+ },
+ {
+  "key": "drinks-coffret-de-cafes-d-exception",
+  "name": "Coffret de cafés d’exception",
+  "category": "drinks",
+  "files": [
+   "drinks-coffret-de-cafes-d-exception-1",
+   "drinks-coffret-de-cafes-d-exception-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Coffret de cafés d’exception. Trois cafés de terroir, moulus ou en grains. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Coffret de cafés d’exception, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "cm-drinks-08",
+   "fr-drinks-08",
+   "ca-drinks-08",
+   "us-drinks-08",
+   "de-drinks-08",
+   "ga-drinks-08",
+   "sn-drinks-08",
+   "ci-drinks-08"
+  ]
+ },
+ {
+  "key": "drinks-vin-mousseux-rose",
+  "name": "Vin mousseux rosé",
+  "category": "drinks",
+  "files": [
+   "drinks-vin-mousseux-rose-1",
+   "drinks-vin-mousseux-rose-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Vin mousseux rosé. Des bulles légères pour une soirée à deux. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Vin mousseux rosé, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "cm-drinks-09",
+   "fr-drinks-09",
+   "ca-drinks-09",
+   "us-drinks-09",
+   "de-drinks-09",
+   "ga-drinks-09",
+   "sn-drinks-09",
+   "ci-drinks-09"
+  ]
+ },
+ {
+  "key": "drinks-cidre-artisanal",
+  "name": "Cidre artisanal",
+  "category": "drinks",
+  "files": [
+   "drinks-cidre-artisanal-1",
+   "drinks-cidre-artisanal-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Cidre artisanal. Un cidre doux et fruité, à boire bien frais. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Cidre artisanal, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "cm-drinks-10",
+   "fr-drinks-10",
+   "ca-drinks-10",
+   "us-drinks-10",
+   "de-drinks-10",
+   "ga-drinks-10",
+   "sn-drinks-10",
+   "ci-drinks-10"
+  ]
+ },
+ {
+  "key": "drinks-coffret-cocktails-sans-alcool",
+  "name": "Coffret cocktails sans alcool",
+  "category": "drinks",
+  "files": [
+   "drinks-coffret-cocktails-sans-alcool-1",
+   "drinks-coffret-cocktails-sans-alcool-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Coffret cocktails sans alcool. Tout le nécessaire pour préparer quatre cocktails fruités. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Coffret cocktails sans alcool, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "cm-drinks-11",
+   "fr-drinks-11",
+   "ca-drinks-11",
+   "us-drinks-11",
+   "de-drinks-11",
+   "ga-drinks-11",
+   "sn-drinks-11",
+   "ci-drinks-11"
+  ]
+ },
+ {
+  "key": "drinks-whisky-12-ans-d-age",
+  "name": "Whisky 12 ans d’âge",
+  "category": "drinks",
+  "files": [
+   "drinks-whisky-12-ans-d-age-1",
+   "drinks-whisky-12-ans-d-age-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Whisky 12 ans d’âge. Un whisky rond et boisé pour les amateurs. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Whisky 12 ans d’âge, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "cm-drinks-12",
+   "fr-drinks-12",
+   "ca-drinks-12",
+   "us-drinks-12",
+   "de-drinks-12",
+   "ga-drinks-12",
+   "sn-drinks-12",
+   "ci-drinks-12"
+  ]
+ },
+ {
+  "key": "drinks-bouteille-gravee-au-prenom",
+  "name": "Bouteille gravée au prénom",
+  "category": "drinks",
+  "files": [
+   "drinks-bouteille-gravee-au-prenom-1",
+   "drinks-bouteille-gravee-au-prenom-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Bouteille gravée au prénom. Une bouteille de vin dont l’étiquette porte le message de votre choix. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Bouteille gravée au prénom, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "cm-drinks-13",
+   "fr-drinks-13",
+   "ca-drinks-13",
+   "us-drinks-13",
+   "de-drinks-13",
+   "ga-drinks-13",
+   "sn-drinks-13",
+   "ci-drinks-13"
+  ]
+ },
+ {
+  "key": "accessories-pagne-wax-de-6-yards",
+  "name": "Pagne wax de 6 yards",
+  "category": "accessories",
+  "files": [
+   "accessories-pagne-wax-de-6-yards-1",
+   "accessories-pagne-wax-de-6-yards-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pagne wax de 6 yards. Pagne wax de 6 yards : un cadeau à garder, remis en main propre à Douala. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pagne wax de 6 yards, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-accessories-01"
+  ]
+ },
+ {
+  "key": "accessories-sac-en-raphia-tresse",
+  "name": "Sac en raphia tressé",
+  "category": "accessories",
+  "files": [
+   "accessories-sac-en-raphia-tresse-1",
+   "accessories-sac-en-raphia-tresse-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Sac en raphia tressé. Sac en raphia tressé : un cadeau à garder, remis en main propre à Douala. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Sac en raphia tressé, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-accessories-02"
+  ]
+ },
+ {
+  "key": "accessories-eventail-en-tissu-wax",
+  "name": "Éventail en tissu wax",
+  "category": "accessories",
+  "files": [
+   "accessories-eventail-en-tissu-wax-1",
+   "accessories-eventail-en-tissu-wax-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Éventail en tissu wax. Éventail en tissu wax : un cadeau à garder, remis en main propre à Douala. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Éventail en tissu wax, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-accessories-03"
+  ]
+ },
+ {
+  "key": "accessories-1-rose",
+  "name": "1 rose",
+  "category": "accessories",
+  "files": [
+   "accessories-1-rose-1",
+   "accessories-1-rose-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : 1 rose. Une rose unique qui marque une présence particulière auprès de votre proche. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : 1 rose, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-accessories-04",
+   "fr-accessories-04",
+   "ca-accessories-04",
+   "us-accessories-04",
+   "de-accessories-04",
+   "ga-accessories-04",
+   "sn-accessories-04",
+   "ci-accessories-04"
+  ]
+ },
+ {
+  "key": "accessories-bouquet-de-10-roses",
+  "name": "Bouquet de 10 roses",
+  "category": "accessories",
+  "files": [
+   "accessories-bouquet-de-10-roses-1",
+   "accessories-bouquet-de-10-roses-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Bouquet de 10 roses. Dix roses pour marquer le coup. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Bouquet de 10 roses, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-accessories-05",
+   "fr-accessories-05",
+   "ca-accessories-05",
+   "us-accessories-05",
+   "de-accessories-05",
+   "ga-accessories-05",
+   "sn-accessories-05",
+   "ci-accessories-05"
+  ]
+ },
+ {
+  "key": "accessories-bouquet-de-24-roses",
+  "name": "Bouquet de 24 roses",
+  "category": "accessories",
+  "files": [
+   "accessories-bouquet-de-24-roses-1",
+   "accessories-bouquet-de-24-roses-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Bouquet de 24 roses. Deux douzaines de roses pour les grandes déclarations. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Bouquet de 24 roses, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-accessories-06",
+   "fr-accessories-06",
+   "ca-accessories-06",
+   "us-accessories-06",
+   "de-accessories-06",
+   "ga-accessories-06",
+   "sn-accessories-06",
+   "ci-accessories-06"
+  ]
+ },
+ {
+  "key": "accessories-peluche-ourson",
+  "name": "Peluche ourson",
+  "category": "accessories",
+  "files": [
+   "accessories-peluche-ourson-1",
+   "accessories-peluche-ourson-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Peluche ourson. Un ourson tout doux, à serrer quand vous êtes loin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Peluche ourson, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-accessories-07",
+   "fr-accessories-07",
+   "ca-accessories-07",
+   "us-accessories-07",
+   "de-accessories-07",
+   "ga-accessories-07",
+   "sn-accessories-07",
+   "ci-accessories-07"
+  ]
+ },
+ {
+  "key": "accessories-bracelet-grave",
+  "name": "Bracelet gravé",
+  "category": "accessories",
+  "files": [
+   "accessories-bracelet-grave-1",
+   "accessories-bracelet-grave-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Bracelet gravé. Un bracelet gravé d’un prénom ou d’une date. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Bracelet gravé, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-accessories-08",
+   "fr-accessories-08",
+   "ca-accessories-08",
+   "us-accessories-08",
+   "de-accessories-08",
+   "ga-accessories-08",
+   "sn-accessories-08",
+   "ci-accessories-08"
+  ]
+ },
+ {
+  "key": "accessories-collier-pendentif-c-ur",
+  "name": "Collier pendentif cœur",
+  "category": "accessories",
+  "files": [
+   "accessories-collier-pendentif-c-ur-1",
+   "accessories-collier-pendentif-c-ur-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Collier pendentif cœur. Un pendentif délicat présenté dans son écrin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Collier pendentif cœur, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-accessories-09",
+   "fr-accessories-09",
+   "ca-accessories-09",
+   "us-accessories-09",
+   "de-accessories-09",
+   "ga-accessories-09",
+   "sn-accessories-09",
+   "ci-accessories-09"
+  ]
+ },
+ {
+  "key": "accessories-bougie-parfumee",
+  "name": "Bougie parfumée",
+  "category": "accessories",
+  "files": [
+   "accessories-bougie-parfumee-1",
+   "accessories-bougie-parfumee-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Bougie parfumée. Une bougie aux notes douces pour une ambiance chaleureuse. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Bougie parfumée, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-accessories-10",
+   "fr-accessories-10",
+   "ca-accessories-10",
+   "us-accessories-10",
+   "de-accessories-10",
+   "ga-accessories-10",
+   "sn-accessories-10",
+   "ci-accessories-10"
+  ]
+ },
+ {
+  "key": "accessories-cadre-photo-personnalise",
+  "name": "Cadre photo personnalisé",
+  "category": "accessories",
+  "files": [
+   "accessories-cadre-photo-personnalise-1",
+   "accessories-cadre-photo-personnalise-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Cadre photo personnalisé. Votre photo encadrée avec un message en dessous. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Cadre photo personnalisé, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-accessories-11",
+   "fr-accessories-11",
+   "ca-accessories-11",
+   "us-accessories-11",
+   "de-accessories-11",
+   "ga-accessories-11",
+   "sn-accessories-11",
+   "ci-accessories-11"
+  ]
+ },
+ {
+  "key": "accessories-porte-cles-photo",
+  "name": "Porte-clés photo",
+  "category": "accessories",
+  "files": [
+   "accessories-porte-cles-photo-1",
+   "accessories-porte-cles-photo-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Porte-clés photo. Un souvenir à garder toujours sur soi. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Porte-clés photo, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "cm-accessories-12",
+   "fr-accessories-12",
+   "ca-accessories-12",
+   "us-accessories-12",
+   "de-accessories-12",
+   "ga-accessories-12",
+   "sn-accessories-12",
+   "ci-accessories-12"
+  ]
+ },
+ {
+  "key": "cups-tasse-237",
+  "name": "Tasse « 237 »",
+  "category": "cups",
+  "files": [
+   "cups-tasse-237-1",
+   "cups-tasse-237-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse « 237 ». Tasse « 237 » : pour penser à vous à chaque boisson chaude, livrée à Douala. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse « 237 », sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "cm-cups-01"
+  ]
+ },
+ {
+  "key": "cups-tasse-motif-ndop",
+  "name": "Tasse motif ndop",
+  "category": "cups",
+  "files": [
+   "cups-tasse-motif-ndop-1",
+   "cups-tasse-motif-ndop-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse motif ndop. Tasse motif ndop : pour penser à vous à chaque boisson chaude, livrée à Douala. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse motif ndop, sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "cm-cups-02"
+  ]
+ },
+ {
+  "key": "cups-chope-en-bambou-gravee",
+  "name": "Chope en bambou gravée",
+  "category": "cups",
+  "files": [
+   "cups-chope-en-bambou-gravee-1",
+   "cups-chope-en-bambou-gravee-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Chope en bambou gravée. Chope en bambou gravée : pour penser à vous à chaque boisson chaude, livrée à Douala. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Chope en bambou gravée, sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "cm-cups-03"
+  ]
+ },
+ {
+  "key": "cups-tasse-photo",
+  "name": "Tasse photo",
+  "category": "cups",
+  "files": [
+   "cups-tasse-photo-1",
+   "cups-tasse-photo-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse photo. Votre photo imprimée sur une tasse en céramique. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse photo, sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "cm-cups-04",
+   "fr-cups-04",
+   "ca-cups-04",
+   "us-cups-04",
+   "de-cups-04",
+   "ga-cups-04",
+   "sn-cups-04",
+   "ci-cups-04"
+  ]
+ },
+ {
+  "key": "cups-tasse-prenom",
+  "name": "Tasse prénom",
+  "category": "cups",
+  "files": [
+   "cups-tasse-prenom-1",
+   "cups-tasse-prenom-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse prénom. Une tasse au prénom de votre proche. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse prénom, sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "cm-cups-05",
+   "fr-cups-05",
+   "ca-cups-05",
+   "us-cups-05",
+   "de-cups-05",
+   "ga-cups-05",
+   "sn-cups-05",
+   "ci-cups-05"
+  ]
+ },
+ {
+  "key": "cups-tasse-magique",
+  "name": "Tasse magique",
+  "category": "cups",
+  "files": [
+   "cups-tasse-magique-1",
+   "cups-tasse-magique-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse magique. L’image apparaît quand on verse une boisson chaude. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse magique, sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "cm-cups-06",
+   "fr-cups-06",
+   "ca-cups-06",
+   "us-cups-06",
+   "de-cups-06",
+   "ga-cups-06",
+   "sn-cups-06",
+   "ci-cups-06"
+  ]
+ },
+ {
+  "key": "cups-duo-de-tasses-pour-couple",
+  "name": "Duo de tasses pour couple",
+  "category": "cups",
+  "files": [
+   "cups-duo-de-tasses-pour-couple-1",
+   "cups-duo-de-tasses-pour-couple-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Duo de tasses pour couple. Deux tasses qui se complètent, pour lui et pour elle. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Duo de tasses pour couple, sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "cm-cups-07",
+   "fr-cups-07",
+   "ca-cups-07",
+   "us-cups-07",
+   "de-cups-07",
+   "ga-cups-07",
+   "sn-cups-07",
+   "ci-cups-07"
+  ]
+ },
+ {
+  "key": "cups-tasse-meilleure-maman",
+  "name": "Tasse « Meilleure maman »",
+  "category": "cups",
+  "files": [
+   "cups-tasse-meilleure-maman-1",
+   "cups-tasse-meilleure-maman-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse « Meilleure maman ». Pour lui rappeler chaque matin qu’elle est la meilleure. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse « Meilleure maman », sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "cm-cups-08",
+   "fr-cups-08",
+   "ca-cups-08",
+   "us-cups-08",
+   "de-cups-08",
+   "ga-cups-08",
+   "sn-cups-08",
+   "ci-cups-08"
+  ]
+ },
+ {
+  "key": "cups-tasse-meilleur-papa",
+  "name": "Tasse « Meilleur papa »",
+  "category": "cups",
+  "files": [
+   "cups-tasse-meilleur-papa-1",
+   "cups-tasse-meilleur-papa-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse « Meilleur papa ». Pour celui qui mérite bien son café. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse « Meilleur papa », sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "cm-cups-09",
+   "fr-cups-09",
+   "ca-cups-09",
+   "us-cups-09",
+   "de-cups-09",
+   "ga-cups-09",
+   "sn-cups-09",
+   "ci-cups-09"
+  ]
+ },
+ {
+  "key": "cups-mug-isotherme-de-voyage",
+  "name": "Mug isotherme de voyage",
+  "category": "cups",
+  "files": [
+   "cups-mug-isotherme-de-voyage-1",
+   "cups-mug-isotherme-de-voyage-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Mug isotherme de voyage. Garde le café chaud pendant des heures, partout. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Mug isotherme de voyage, sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "cm-cups-10",
+   "fr-cups-10",
+   "ca-cups-10",
+   "us-cups-10",
+   "de-cups-10",
+   "ga-cups-10",
+   "sn-cups-10",
+   "ci-cups-10"
+  ]
+ },
+ {
+  "key": "cups-tasse-a-message",
+  "name": "Tasse à message",
+  "category": "cups",
+  "files": [
+   "cups-tasse-a-message-1",
+   "cups-tasse-a-message-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse à message. Le message de votre choix, à lire à chaque gorgée. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse à message, sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "cm-cups-11",
+   "fr-cups-11",
+   "ca-cups-11",
+   "us-cups-11",
+   "de-cups-11",
+   "ga-cups-11",
+   "sn-cups-11",
+   "ci-cups-11"
+  ]
+ },
+ {
+  "key": "cups-coffret-tasse-et-the",
+  "name": "Coffret tasse et thé",
+  "category": "cups",
+  "files": [
+   "cups-coffret-tasse-et-the-1",
+   "cups-coffret-tasse-et-the-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Coffret tasse et thé. Une jolie tasse accompagnée d’une sélection de thés. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Coffret tasse et thé, sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "cm-cups-12",
+   "fr-cups-12",
+   "ca-cups-12",
+   "us-cups-12",
+   "de-cups-12",
+   "ga-cups-12",
+   "sn-cups-12",
+   "ci-cups-12"
+  ]
+ },
+ {
+  "key": "wishcards-carte-en-tissu-wax",
+  "name": "Carte en tissu wax",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-en-tissu-wax-1",
+   "wishcards-carte-en-tissu-wax-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte en tissu wax. Carte en tissu wax : votre message recopié à la main et remis à Douala. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte en tissu wax, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "cm-wishcards-01"
+  ]
+ },
+ {
+  "key": "wishcards-carte-aquarelle-du-mont-cameroun",
+  "name": "Carte aquarelle du mont Cameroun",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-aquarelle-du-mont-cameroun-1",
+   "wishcards-carte-aquarelle-du-mont-cameroun-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte aquarelle du mont Cameroun. Carte aquarelle du mont Cameroun : votre message recopié à la main et remis à Douala. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte aquarelle du mont Cameroun, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "cm-wishcards-02"
+  ]
+ },
+ {
+  "key": "wishcards-carte-joyeuse-fete-en-pidgin",
+  "name": "Carte « Joyeuse fête » en pidgin",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-joyeuse-fete-en-pidgin-1",
+   "wishcards-carte-joyeuse-fete-en-pidgin-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte « Joyeuse fête » en pidgin. Carte « Joyeuse fête » en pidgin : votre message recopié à la main et remis à Douala. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte « Joyeuse fête » en pidgin, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "cm-wishcards-03"
+  ]
+ },
+ {
+  "key": "wishcards-carte-d-anniversaire",
+  "name": "Carte d’anniversaire",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-d-anniversaire-1",
+   "wishcards-carte-d-anniversaire-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte d’anniversaire. Une carte personnalisée avec votre message pour son anniversaire. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte d’anniversaire, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "cm-wishcards-04",
+   "fr-wishcards-04",
+   "ca-wishcards-04",
+   "us-wishcards-04",
+   "de-wishcards-04",
+   "ga-wishcards-04",
+   "sn-wishcards-04",
+   "ci-wishcards-04"
+  ]
+ },
+ {
+  "key": "wishcards-carte-je-t-aime",
+  "name": "Carte « Je t’aime »",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-je-t-aime-1",
+   "wishcards-carte-je-t-aime-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte « Je t’aime ». Quelques mots d’amour, écrits pour vous et remis en main propre. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte « Je t’aime », posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "cm-wishcards-05",
+   "fr-wishcards-05",
+   "ca-wishcards-05",
+   "us-wishcards-05",
+   "de-wishcards-05",
+   "ga-wishcards-05",
+   "sn-wishcards-05",
+   "ci-wishcards-05"
+  ]
+ },
+ {
+  "key": "wishcards-carte-de-felicitations",
+  "name": "Carte de félicitations",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-de-felicitations-1",
+   "wishcards-carte-de-felicitations-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte de félicitations. Pour saluer une réussite, un mariage ou une naissance. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte de félicitations, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "cm-wishcards-06",
+   "fr-wishcards-06",
+   "ca-wishcards-06",
+   "us-wishcards-06",
+   "de-wishcards-06",
+   "ga-wishcards-06",
+   "sn-wishcards-06",
+   "ci-wishcards-06"
+  ]
+ },
+ {
+  "key": "wishcards-carte-de-remerciement",
+  "name": "Carte de remerciement",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-de-remerciement-1",
+   "wishcards-carte-de-remerciement-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte de remerciement. Dire merci avec élégance. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte de remerciement, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "cm-wishcards-07",
+   "fr-wishcards-07",
+   "ca-wishcards-07",
+   "us-wishcards-07",
+   "de-wishcards-07",
+   "ga-wishcards-07",
+   "sn-wishcards-07",
+   "ci-wishcards-07"
+  ]
+ },
+ {
+  "key": "wishcards-carte-de-prompt-retablissement",
+  "name": "Carte de prompt rétablissement",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-de-prompt-retablissement-1",
+   "wishcards-carte-de-prompt-retablissement-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte de prompt rétablissement. Un mot réconfortant pour accompagner une convalescence. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte de prompt rétablissement, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "cm-wishcards-08",
+   "fr-wishcards-08",
+   "ca-wishcards-08",
+   "us-wishcards-08",
+   "de-wishcards-08",
+   "ga-wishcards-08",
+   "sn-wishcards-08",
+   "ci-wishcards-08"
+  ]
+ },
+ {
+  "key": "wishcards-carte-photo-personnalisee",
+  "name": "Carte photo personnalisée",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-photo-personnalisee-1",
+   "wishcards-carte-photo-personnalisee-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte photo personnalisée. Votre photo en couverture et votre message à l’intérieur. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte photo personnalisée, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "cm-wishcards-09",
+   "fr-wishcards-09",
+   "ca-wishcards-09",
+   "us-wishcards-09",
+   "de-wishcards-09",
+   "ga-wishcards-09",
+   "sn-wishcards-09",
+   "ci-wishcards-09"
+  ]
+ },
+ {
+  "key": "wishcards-carte-musicale",
+  "name": "Carte musicale",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-musicale-1",
+   "wishcards-carte-musicale-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte musicale. Une mélodie se joue à l’ouverture de la carte. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte musicale, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "cm-wishcards-10",
+   "fr-wishcards-10",
+   "ca-wishcards-10",
+   "us-wishcards-10",
+   "de-wishcards-10",
+   "ga-wishcards-10",
+   "sn-wishcards-10",
+   "ci-wishcards-10"
+  ]
+ },
+ {
+  "key": "wishcards-carte-geante",
+  "name": "Carte géante",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-geante-1",
+   "wishcards-carte-geante-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte géante. Une carte format XXL que tout le monde peut signer. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte géante, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "cm-wishcards-11",
+   "fr-wishcards-11",
+   "ca-wishcards-11",
+   "us-wishcards-11",
+   "de-wishcards-11",
+   "ga-wishcards-11",
+   "sn-wishcards-11",
+   "ci-wishcards-11"
+  ]
+ },
+ {
+  "key": "wishcards-carte-de-v-ux-de-fin-d-annee",
+  "name": "Carte de vœux de fin d’année",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-de-v-ux-de-fin-d-annee-1",
+   "wishcards-carte-de-v-ux-de-fin-d-annee-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte de vœux de fin d’année. Vos vœux pour la nouvelle année, joliment présentés. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte de vœux de fin d’année, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "cm-wishcards-12",
+   "fr-wishcards-12",
+   "ca-wishcards-12",
+   "us-wishcards-12",
+   "de-wishcards-12",
+   "ga-wishcards-12",
+   "sn-wishcards-12",
+   "ci-wishcards-12"
+  ]
+ },
+ {
+  "key": "packs-pack-saveurs-du-cameroun",
+  "name": "Pack Saveurs du Cameroun",
+  "category": "packs",
+  "files": [
+   "packs-pack-saveurs-du-cameroun-1",
+   "packs-pack-saveurs-du-cameroun-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Saveurs du Cameroun. Pack Saveurs du Cameroun : un ensemble complet livré en une fois à Douala. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Saveurs du Cameroun, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "cm-packs-01"
+  ]
+ },
+ {
+  "key": "packs-pack-voyage-a-deux",
+  "name": "Pack Voyage à deux",
+  "category": "packs",
+  "files": [
+   "packs-pack-voyage-a-deux-1",
+   "packs-pack-voyage-a-deux-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Voyage à deux. Pack Voyage à deux : un ensemble complet livré en une fois à Douala. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Voyage à deux, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "cm-packs-02"
+  ]
+ },
+ {
+  "key": "packs-pack-seance-photo",
+  "name": "Pack Séance photo",
+  "category": "packs",
+  "files": [
+   "packs-pack-seance-photo-1",
+   "packs-pack-seance-photo-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Séance photo. Pack Séance photo : un ensemble complet livré en une fois à Douala. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Séance photo, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "cm-packs-03"
+  ]
+ },
+ {
+  "key": "packs-pack-je-t-aime",
+  "name": "Pack Je t’aime",
+  "category": "packs",
+  "files": [
+   "packs-pack-je-t-aime-1",
+   "packs-pack-je-t-aime-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Je t’aime. Roses, chocolats et carte : tout pour déclarer sa flamme. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Je t’aime, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "cm-packs-04",
+   "fr-packs-04",
+   "ca-packs-04",
+   "us-packs-04",
+   "de-packs-04",
+   "ga-packs-04",
+   "sn-packs-04",
+   "ci-packs-04"
+  ]
+ },
+ {
+  "key": "packs-pack-anniversaire",
+  "name": "Pack Anniversaire",
+  "category": "packs",
+  "files": [
+   "packs-pack-anniversaire-1",
+   "packs-pack-anniversaire-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Anniversaire. Gâteau, ballons et carte livrés ensemble. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Anniversaire, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "cm-packs-05",
+   "fr-packs-05",
+   "ca-packs-05",
+   "us-packs-05",
+   "de-packs-05",
+   "ga-packs-05",
+   "sn-packs-05",
+   "ci-packs-05"
+  ]
+ },
+ {
+  "key": "packs-pack-nouveau-ne",
+  "name": "Pack Nouveau-né",
+  "category": "packs",
+  "files": [
+   "packs-pack-nouveau-ne-1",
+   "packs-pack-nouveau-ne-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Nouveau-né. Un panier de douceurs pour accueillir bébé et féliciter les parents. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Nouveau-né, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "cm-packs-06",
+   "fr-packs-06",
+   "ca-packs-06",
+   "us-packs-06",
+   "de-packs-06",
+   "ga-packs-06",
+   "sn-packs-06",
+   "ci-packs-06"
+  ]
+ },
+ {
+  "key": "packs-pack-special-soins",
+  "name": "Pack Spécial soins",
+  "category": "packs",
+  "files": [
+   "packs-pack-special-soins-1",
+   "packs-pack-special-soins-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Spécial soins. Des soins dans un institut pour lui permettre de vraiment se reposer. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Spécial soins, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "cm-packs-07",
+   "fr-packs-07",
+   "ca-packs-07",
+   "us-packs-07",
+   "de-packs-07",
+   "ga-packs-07",
+   "sn-packs-07",
+   "ci-packs-07"
+  ]
+ },
+ {
+  "key": "packs-pack-petit-dejeuner-au-lit",
+  "name": "Pack Petit-déjeuner au lit",
+  "category": "packs",
+  "files": [
+   "packs-pack-petit-dejeuner-au-lit-1",
+   "packs-pack-petit-dejeuner-au-lit-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Petit-déjeuner au lit. Viennoiseries, jus, boisson chaude et une rose. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Petit-déjeuner au lit, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "cm-packs-08",
+   "fr-packs-08",
+   "ca-packs-08",
+   "us-packs-08",
+   "de-packs-08",
+   "ga-packs-08",
+   "sn-packs-08",
+   "ci-packs-08"
+  ]
+ },
+ {
+  "key": "packs-pack-fete-des-meres",
+  "name": "Pack Fête des mères",
+  "category": "packs",
+  "files": [
+   "packs-pack-fete-des-meres-1",
+   "packs-pack-fete-des-meres-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Fête des mères. Fleurs, chocolats et tasse pour la plus belle des mamans. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Fête des mères, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "cm-packs-09",
+   "fr-packs-09",
+   "ca-packs-09",
+   "us-packs-09",
+   "de-packs-09",
+   "ga-packs-09",
+   "sn-packs-09",
+   "ci-packs-09"
+  ]
+ },
+ {
+  "key": "packs-pack-fete-des-peres",
+  "name": "Pack Fête des pères",
+  "category": "packs",
+  "files": [
+   "packs-pack-fete-des-peres-1",
+   "packs-pack-fete-des-peres-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Fête des pères. Une bouteille, des gourmandises et une carte pour papa. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Fête des pères, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "cm-packs-10",
+   "fr-packs-10",
+   "ca-packs-10",
+   "us-packs-10",
+   "de-packs-10",
+   "ga-packs-10",
+   "sn-packs-10",
+   "ci-packs-10"
+  ]
+ },
+ {
+  "key": "packs-pack-saint-valentin",
+  "name": "Pack Saint-Valentin",
+  "category": "packs",
+  "files": [
+   "packs-pack-saint-valentin-1",
+   "packs-pack-saint-valentin-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Saint-Valentin. Roses rouges, peluche, chocolats et mousseux. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Saint-Valentin, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "cm-packs-11",
+   "fr-packs-11",
+   "ca-packs-11",
+   "us-packs-11",
+   "de-packs-11",
+   "ga-packs-11",
+   "sn-packs-11",
+   "ci-packs-11"
+  ]
+ },
+ {
+  "key": "packs-pack-felicitations",
+  "name": "Pack Félicitations",
+  "category": "packs",
+  "files": [
+   "packs-pack-felicitations-1",
+   "packs-pack-felicitations-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Félicitations. Fleurs, bulles et carte pour célébrer une réussite. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Félicitations, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "cm-packs-12",
+   "fr-packs-12",
+   "ca-packs-12",
+   "us-packs-12",
+   "de-packs-12",
+   "ga-packs-12",
+   "sn-packs-12",
+   "ci-packs-12"
+  ]
+ },
+ {
+  "key": "cakes-fraisier",
+  "name": "Fraisier",
+  "category": "cakes",
+  "files": [
+   "cakes-fraisier-1",
+   "cakes-fraisier-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Fraisier. Fraisier : préparé à la commande par un pâtissier de Paris. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Fraisier, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "fr-cakes-01"
+  ]
+ },
+ {
+  "key": "cakes-paris-brest",
+  "name": "Paris-Brest",
+  "category": "cakes",
+  "files": [
+   "cakes-paris-brest-1",
+   "cakes-paris-brest-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Paris-Brest. Paris-Brest : préparé à la commande par un pâtissier de Paris. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Paris-Brest, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "fr-cakes-02"
+  ]
+ },
+ {
+  "key": "events-croisiere-diner-sur-la-seine",
+  "name": "Croisière-dîner sur la Seine",
+  "category": "events",
+  "files": [
+   "events-croisiere-diner-sur-la-seine-1",
+   "events-croisiere-diner-sur-la-seine-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Croisière-dîner sur la Seine. Croisière-dîner sur la Seine : un moment organisé pour votre proche à Paris. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Croisière-dîner sur la Seine, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "fr-events-01"
+  ]
+ },
+ {
+  "key": "events-atelier-patisserie-a-deux",
+  "name": "Atelier pâtisserie à deux",
+  "category": "events",
+  "files": [
+   "events-atelier-patisserie-a-deux-1",
+   "events-atelier-patisserie-a-deux-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Atelier pâtisserie à deux. Atelier pâtisserie à deux : un moment organisé pour votre proche à Paris. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Atelier pâtisserie à deux, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "fr-events-02"
+  ]
+ },
+ {
+  "key": "chocolates-macarons-parisiens-boite-de-12",
+  "name": "Macarons parisiens (boîte de 12)",
+  "category": "chocolates",
+  "files": [
+   "chocolates-macarons-parisiens-boite-de-12-1",
+   "chocolates-macarons-parisiens-boite-de-12-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Macarons parisiens (boîte de 12). Macarons parisiens (boîte de 12) : une douceur choisie auprès d’un artisan de Paris. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Macarons parisiens (boîte de 12), sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "fr-chocolates-01"
+  ]
+ },
+ {
+  "key": "chocolates-calissons-et-nougats-de-provence",
+  "name": "Calissons et nougats de Provence",
+  "category": "chocolates",
+  "files": [
+   "chocolates-calissons-et-nougats-de-provence-1",
+   "chocolates-calissons-et-nougats-de-provence-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Calissons et nougats de Provence. Calissons et nougats de Provence : une douceur choisie auprès d’un artisan de Paris. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Calissons et nougats de Provence, sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "fr-chocolates-02"
+  ]
+ },
+ {
+  "key": "drinks-bordeaux-grand-cru",
+  "name": "Bordeaux grand cru",
+  "category": "drinks",
+  "files": [
+   "drinks-bordeaux-grand-cru-1",
+   "drinks-bordeaux-grand-cru-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Bordeaux grand cru. Bordeaux grand cru : sélectionné avec soin et livré à Paris. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Bordeaux grand cru, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "fr-drinks-01"
+  ]
+ },
+ {
+  "key": "drinks-coffret-de-sirops-artisanaux",
+  "name": "Coffret de sirops artisanaux",
+  "category": "drinks",
+  "files": [
+   "drinks-coffret-de-sirops-artisanaux-1",
+   "drinks-coffret-de-sirops-artisanaux-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Coffret de sirops artisanaux. Coffret de sirops artisanaux : sélectionné avec soin et livré à Paris. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Coffret de sirops artisanaux, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "fr-drinks-02"
+  ]
+ },
+ {
+  "key": "accessories-foulard-en-soie",
+  "name": "Foulard en soie",
+  "category": "accessories",
+  "files": [
+   "accessories-foulard-en-soie-1",
+   "accessories-foulard-en-soie-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Foulard en soie. Foulard en soie : un cadeau à garder, remis en main propre à Paris. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Foulard en soie, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "fr-accessories-01"
+  ]
+ },
+ {
+  "key": "accessories-beret-en-laine",
+  "name": "Béret en laine",
+  "category": "accessories",
+  "files": [
+   "accessories-beret-en-laine-1",
+   "accessories-beret-en-laine-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Béret en laine. Béret en laine : un cadeau à garder, remis en main propre à Paris. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Béret en laine, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "fr-accessories-02"
+  ]
+ },
+ {
+  "key": "accessories-savons-de-marseille-coffret",
+  "name": "Savons de Marseille (coffret)",
+  "category": "accessories",
+  "files": [
+   "accessories-savons-de-marseille-coffret-1",
+   "accessories-savons-de-marseille-coffret-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Savons de Marseille (coffret). Savons de Marseille (coffret) : un cadeau à garder, remis en main propre à Paris. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Savons de Marseille (coffret), tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "fr-accessories-03"
+  ]
+ },
+ {
+  "key": "cups-tasse-tour-eiffel",
+  "name": "Tasse tour Eiffel",
+  "category": "cups",
+  "files": [
+   "cups-tasse-tour-eiffel-1",
+   "cups-tasse-tour-eiffel-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse tour Eiffel. Tasse tour Eiffel : pour penser à vous à chaque boisson chaude, livrée à Paris. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse tour Eiffel, sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "fr-cups-01"
+  ]
+ },
+ {
+  "key": "cups-bol-breton-au-prenom",
+  "name": "Bol breton au prénom",
+  "category": "cups",
+  "files": [
+   "cups-bol-breton-au-prenom-1",
+   "cups-bol-breton-au-prenom-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Bol breton au prénom. Bol breton au prénom : pour penser à vous à chaque boisson chaude, livrée à Paris. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Bol breton au prénom, sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "fr-cups-02"
+  ]
+ },
+ {
+  "key": "cups-tasse-de-bistrot-parisien",
+  "name": "Tasse de bistrot parisien",
+  "category": "cups",
+  "files": [
+   "cups-tasse-de-bistrot-parisien-1",
+   "cups-tasse-de-bistrot-parisien-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse de bistrot parisien. Tasse de bistrot parisien : pour penser à vous à chaque boisson chaude, livrée à Paris. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse de bistrot parisien, sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "fr-cups-03"
+  ]
+ },
+ {
+  "key": "wishcards-carte-aquarelle-de-paris",
+  "name": "Carte aquarelle de Paris",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-aquarelle-de-paris-1",
+   "wishcards-carte-aquarelle-de-paris-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte aquarelle de Paris. Carte aquarelle de Paris : votre message recopié à la main et remis à Paris. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte aquarelle de Paris, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "fr-wishcards-01"
+  ]
+ },
+ {
+  "key": "wishcards-carte-calligraphiee-a-la-plume",
+  "name": "Carte calligraphiée à la plume",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-calligraphiee-a-la-plume-1",
+   "wishcards-carte-calligraphiee-a-la-plume-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte calligraphiée à la plume. Carte calligraphiée à la plume : votre message recopié à la main et remis à Paris. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte calligraphiée à la plume, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "fr-wishcards-02"
+  ]
+ },
+ {
+  "key": "wishcards-carte-bonne-fete-retro",
+  "name": "Carte « Bonne fête » rétro",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-bonne-fete-retro-1",
+   "wishcards-carte-bonne-fete-retro-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte « Bonne fête » rétro. Carte « Bonne fête » rétro : votre message recopié à la main et remis à Paris. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte « Bonne fête » rétro, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "fr-wishcards-03"
+  ]
+ },
+ {
+  "key": "packs-pack-aperitif-a-la-francaise",
+  "name": "Pack Apéritif à la française",
+  "category": "packs",
+  "files": [
+   "packs-pack-aperitif-a-la-francaise-1",
+   "packs-pack-aperitif-a-la-francaise-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Apéritif à la française. Pack Apéritif à la française : un ensemble complet livré en une fois à Paris. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Apéritif à la française, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "fr-packs-01"
+  ]
+ },
+ {
+  "key": "packs-pack-fromages-et-vin",
+  "name": "Pack Fromages et vin",
+  "category": "packs",
+  "files": [
+   "packs-pack-fromages-et-vin-1",
+   "packs-pack-fromages-et-vin-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Fromages et vin. Pack Fromages et vin : un ensemble complet livré en une fois à Paris. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Fromages et vin, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "fr-packs-02"
+  ]
+ },
+ {
+  "key": "packs-pack-douceurs-de-provence",
+  "name": "Pack Douceurs de Provence",
+  "category": "packs",
+  "files": [
+   "packs-pack-douceurs-de-provence-1",
+   "packs-pack-douceurs-de-provence-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Douceurs de Provence. Pack Douceurs de Provence : un ensemble complet livré en une fois à Paris. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Douceurs de Provence, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "fr-packs-03"
+  ]
+ },
+ {
+  "key": "cakes-gateau-a-l-erable",
+  "name": "Gâteau à l’érable",
+  "category": "cakes",
+  "files": [
+   "cakes-gateau-a-l-erable-1",
+   "cakes-gateau-a-l-erable-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Gâteau à l’érable. Gâteau à l’érable : préparé à la commande par un pâtissier de Montréal. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Gâteau à l’érable, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "ca-cakes-01"
+  ]
+ },
+ {
+  "key": "cakes-tarte-au-sucre",
+  "name": "Tarte au sucre",
+  "category": "cakes",
+  "files": [
+   "cakes-tarte-au-sucre-1",
+   "cakes-tarte-au-sucre-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tarte au sucre. Tarte au sucre : préparé à la commande par un pâtissier de Montréal. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tarte au sucre, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "ca-cakes-02"
+  ]
+ },
+ {
+  "key": "events-sortie-a-la-cabane-a-sucre",
+  "name": "Sortie à la cabane à sucre",
+  "category": "events",
+  "files": [
+   "events-sortie-a-la-cabane-a-sucre-1",
+   "events-sortie-a-la-cabane-a-sucre-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Sortie à la cabane à sucre. Sortie à la cabane à sucre : un moment organisé pour votre proche à Montréal. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Sortie à la cabane à sucre, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "ca-events-01"
+  ]
+ },
+ {
+  "key": "events-soiree-patinoire-et-chocolat-chaud",
+  "name": "Soirée patinoire et chocolat chaud",
+  "category": "events",
+  "files": [
+   "events-soiree-patinoire-et-chocolat-chaud-1",
+   "events-soiree-patinoire-et-chocolat-chaud-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Soirée patinoire et chocolat chaud. Soirée patinoire et chocolat chaud : un moment organisé pour votre proche à Montréal. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Soirée patinoire et chocolat chaud, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "ca-events-02"
+  ]
+ },
+ {
+  "key": "chocolates-chocolats-a-l-erable",
+  "name": "Chocolats à l’érable",
+  "category": "chocolates",
+  "files": [
+   "chocolates-chocolats-a-l-erable-1",
+   "chocolates-chocolats-a-l-erable-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Chocolats à l’érable. Chocolats à l’érable : une douceur choisie auprès d’un artisan de Montréal. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Chocolats à l’érable, sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "ca-chocolates-01"
+  ]
+ },
+ {
+  "key": "chocolates-fudge-artisanal-boite",
+  "name": "Fudge artisanal (boîte)",
+  "category": "chocolates",
+  "files": [
+   "chocolates-fudge-artisanal-boite-1",
+   "chocolates-fudge-artisanal-boite-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Fudge artisanal (boîte). Fudge artisanal (boîte) : une douceur choisie auprès d’un artisan de Montréal. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Fudge artisanal (boîte), sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "ca-chocolates-02"
+  ]
+ },
+ {
+  "key": "drinks-cidre-de-glace-du-quebec",
+  "name": "Cidre de glace du Québec",
+  "category": "drinks",
+  "files": [
+   "drinks-cidre-de-glace-du-quebec-1",
+   "drinks-cidre-de-glace-du-quebec-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Cidre de glace du Québec. Cidre de glace du Québec : sélectionné avec soin et livré à Montréal. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Cidre de glace du Québec, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "ca-drinks-01"
+  ]
+ },
+ {
+  "key": "drinks-sirop-d-erable-ambre",
+  "name": "Sirop d’érable ambré",
+  "category": "drinks",
+  "files": [
+   "drinks-sirop-d-erable-ambre-1",
+   "drinks-sirop-d-erable-ambre-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Sirop d’érable ambré. Sirop d’érable ambré : sélectionné avec soin et livré à Montréal. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Sirop d’érable ambré, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "ca-drinks-02"
+  ]
+ },
+ {
+  "key": "accessories-tuque-en-laine",
+  "name": "Tuque en laine",
+  "category": "accessories",
+  "files": [
+   "accessories-tuque-en-laine-1",
+   "accessories-tuque-en-laine-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tuque en laine. Tuque en laine : un cadeau à garder, remis en main propre à Montréal. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tuque en laine, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "ca-accessories-01"
+  ]
+ },
+ {
+  "key": "accessories-mitaines-doublees",
+  "name": "Mitaines doublées",
+  "category": "accessories",
+  "files": [
+   "accessories-mitaines-doublees-1",
+   "accessories-mitaines-doublees-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Mitaines doublées. Mitaines doublées : un cadeau à garder, remis en main propre à Montréal. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Mitaines doublées, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "ca-accessories-02"
+  ]
+ },
+ {
+  "key": "accessories-plaid-a-carreaux",
+  "name": "Plaid à carreaux",
+  "category": "accessories",
+  "files": [
+   "accessories-plaid-a-carreaux-1",
+   "accessories-plaid-a-carreaux-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Plaid à carreaux. Plaid à carreaux : un cadeau à garder, remis en main propre à Montréal. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Plaid à carreaux, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "ca-accessories-03"
+  ]
+ },
+ {
+  "key": "cups-tasse-feuille-d-erable",
+  "name": "Tasse feuille d’érable",
+  "category": "cups",
+  "files": [
+   "cups-tasse-feuille-d-erable-1",
+   "cups-tasse-feuille-d-erable-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse feuille d’érable. Tasse feuille d’érable : pour penser à vous à chaque boisson chaude, livrée à Montréal. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse feuille d’érable, sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "ca-cups-01"
+  ]
+ },
+ {
+  "key": "cups-tasse-de-chalet-emaillee",
+  "name": "Tasse de chalet émaillée",
+  "category": "cups",
+  "files": [
+   "cups-tasse-de-chalet-emaillee-1",
+   "cups-tasse-de-chalet-emaillee-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse de chalet émaillée. Tasse de chalet émaillée : pour penser à vous à chaque boisson chaude, livrée à Montréal. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse de chalet émaillée, sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "ca-cups-02"
+  ]
+ },
+ {
+  "key": "cups-tasse-montreal",
+  "name": "Tasse « Montréal »",
+  "category": "cups",
+  "files": [
+   "cups-tasse-montreal-1",
+   "cups-tasse-montreal-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse « Montréal ». Tasse « Montréal » : pour penser à vous à chaque boisson chaude, livrée à Montréal. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse « Montréal », sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "ca-cups-03"
+  ]
+ },
+ {
+  "key": "wishcards-carte-aux-couleurs-de-l-automne",
+  "name": "Carte aux couleurs de l’automne",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-aux-couleurs-de-l-automne-1",
+   "wishcards-carte-aux-couleurs-de-l-automne-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte aux couleurs de l’automne. Carte aux couleurs de l’automne : votre message recopié à la main et remis à Montréal. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte aux couleurs de l’automne, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "ca-wishcards-01"
+  ]
+ },
+ {
+  "key": "wishcards-carte-bonne-fete-quebecoise",
+  "name": "Carte « Bonne fête » québécoise",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-bonne-fete-quebecoise-1",
+   "wishcards-carte-bonne-fete-quebecoise-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte « Bonne fête » québécoise. Carte « Bonne fête » québécoise : votre message recopié à la main et remis à Montréal. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte « Bonne fête » québécoise, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "ca-wishcards-02"
+  ]
+ },
+ {
+  "key": "wishcards-carte-aurore-boreale",
+  "name": "Carte aurore boréale",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-aurore-boreale-1",
+   "wishcards-carte-aurore-boreale-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte aurore boréale. Carte aurore boréale : votre message recopié à la main et remis à Montréal. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte aurore boréale, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "ca-wishcards-03"
+  ]
+ },
+ {
+  "key": "packs-pack-erable",
+  "name": "Pack Érable",
+  "category": "packs",
+  "files": [
+   "packs-pack-erable-1",
+   "packs-pack-erable-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Érable. Pack Érable : un ensemble complet livré en une fois à Montréal. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Érable, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "ca-packs-01"
+  ]
+ },
+ {
+  "key": "packs-pack-soiree-d-hiver",
+  "name": "Pack Soirée d’hiver",
+  "category": "packs",
+  "files": [
+   "packs-pack-soiree-d-hiver-1",
+   "packs-pack-soiree-d-hiver-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Soirée d’hiver. Pack Soirée d’hiver : un ensemble complet livré en une fois à Montréal. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Soirée d’hiver, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "ca-packs-02"
+  ]
+ },
+ {
+  "key": "packs-pack-brunch-du-dimanche",
+  "name": "Pack Brunch du dimanche",
+  "category": "packs",
+  "files": [
+   "packs-pack-brunch-du-dimanche-1",
+   "packs-pack-brunch-du-dimanche-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Brunch du dimanche. Pack Brunch du dimanche : un ensemble complet livré en une fois à Montréal. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Brunch du dimanche, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "ca-packs-03"
+  ]
+ },
+ {
+  "key": "cakes-cheesecake-new-yorkais",
+  "name": "Cheesecake new-yorkais",
+  "category": "cakes",
+  "files": [
+   "cakes-cheesecake-new-yorkais-1",
+   "cakes-cheesecake-new-yorkais-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Cheesecake new-yorkais. Cheesecake new-yorkais : préparé à la commande par un pâtissier de New York. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Cheesecake new-yorkais, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "us-cakes-01"
+  ]
+ },
+ {
+  "key": "cakes-red-velvet",
+  "name": "Red velvet",
+  "category": "cakes",
+  "files": [
+   "cakes-red-velvet-1",
+   "cakes-red-velvet-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Red velvet. Red velvet : préparé à la commande par un pâtissier de New York. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Red velvet, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "us-cakes-02"
+  ]
+ },
+ {
+  "key": "events-brunch-sur-un-toit-terrasse",
+  "name": "Brunch sur un toit-terrasse",
+  "category": "events",
+  "files": [
+   "events-brunch-sur-un-toit-terrasse-1",
+   "events-brunch-sur-un-toit-terrasse-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Brunch sur un toit-terrasse. Brunch sur un toit-terrasse : un moment organisé pour votre proche à New York. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Brunch sur un toit-terrasse, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "us-events-01"
+  ]
+ },
+ {
+  "key": "events-soiree-comedie-musicale",
+  "name": "Soirée comédie musicale",
+  "category": "events",
+  "files": [
+   "events-soiree-comedie-musicale-1",
+   "events-soiree-comedie-musicale-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Soirée comédie musicale. Soirée comédie musicale : un moment organisé pour votre proche à New York. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Soirée comédie musicale, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "us-events-02"
+  ]
+ },
+ {
+  "key": "chocolates-brownies-aux-noix-de-pecan-boite",
+  "name": "Brownies aux noix de pécan (boîte)",
+  "category": "chocolates",
+  "files": [
+   "chocolates-brownies-aux-noix-de-pecan-boite-1",
+   "chocolates-brownies-aux-noix-de-pecan-boite-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Brownies aux noix de pécan (boîte). Brownies aux noix de pécan (boîte) : une douceur choisie auprès d’un artisan de New York. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Brownies aux noix de pécan (boîte), sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "us-chocolates-01"
+  ]
+ },
+ {
+  "key": "chocolates-cookies-geants-aux-pepites-boite-de-8",
+  "name": "Cookies géants aux pépites (boîte de 8)",
+  "category": "chocolates",
+  "files": [
+   "chocolates-cookies-geants-aux-pepites-boite-de-8-1",
+   "chocolates-cookies-geants-aux-pepites-boite-de-8-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Cookies géants aux pépites (boîte de 8). Cookies géants aux pépites (boîte de 8) : une douceur choisie auprès d’un artisan de New York. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Cookies géants aux pépites (boîte de 8), sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "us-chocolates-02"
+  ]
+ },
+ {
+  "key": "drinks-vin-de-californie",
+  "name": "Vin de Californie",
+  "category": "drinks",
+  "files": [
+   "drinks-vin-de-californie-1",
+   "drinks-vin-de-californie-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Vin de Californie. Vin de Californie : sélectionné avec soin et livré à New York. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Vin de Californie, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "us-drinks-01"
+  ]
+ },
+ {
+  "key": "drinks-coffret-de-limonades-artisanales",
+  "name": "Coffret de limonades artisanales",
+  "category": "drinks",
+  "files": [
+   "drinks-coffret-de-limonades-artisanales-1",
+   "drinks-coffret-de-limonades-artisanales-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Coffret de limonades artisanales. Coffret de limonades artisanales : sélectionné avec soin et livré à New York. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Coffret de limonades artisanales, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "us-drinks-02"
+  ]
+ },
+ {
+  "key": "accessories-casquette-brodee-au-prenom",
+  "name": "Casquette brodée au prénom",
+  "category": "accessories",
+  "files": [
+   "accessories-casquette-brodee-au-prenom-1",
+   "accessories-casquette-brodee-au-prenom-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Casquette brodée au prénom. Casquette brodée au prénom : un cadeau à garder, remis en main propre à New York. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Casquette brodée au prénom, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "us-accessories-01"
+  ]
+ },
+ {
+  "key": "accessories-sac-fourre-tout-en-toile",
+  "name": "Sac fourre-tout en toile",
+  "category": "accessories",
+  "files": [
+   "accessories-sac-fourre-tout-en-toile-1",
+   "accessories-sac-fourre-tout-en-toile-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Sac fourre-tout en toile. Sac fourre-tout en toile : un cadeau à garder, remis en main propre à New York. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Sac fourre-tout en toile, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "us-accessories-02"
+  ]
+ },
+ {
+  "key": "accessories-sweat-a-capuche-personnalise",
+  "name": "Sweat à capuche personnalisé",
+  "category": "accessories",
+  "files": [
+   "accessories-sweat-a-capuche-personnalise-1",
+   "accessories-sweat-a-capuche-personnalise-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Sweat à capuche personnalisé. Sweat à capuche personnalisé : un cadeau à garder, remis en main propre à New York. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Sweat à capuche personnalisé, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "us-accessories-03"
+  ]
+ },
+ {
+  "key": "cups-tasse-nyc",
+  "name": "Tasse « NYC »",
+  "category": "cups",
+  "files": [
+   "cups-tasse-nyc-1",
+   "cups-tasse-nyc-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse « NYC ». Tasse « NYC » : pour penser à vous à chaque boisson chaude, livrée à New York. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse « NYC », sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "us-cups-01"
+  ]
+ },
+ {
+  "key": "cups-gobelet-a-cafe-reutilisable",
+  "name": "Gobelet à café réutilisable",
+  "category": "cups",
+  "files": [
+   "cups-gobelet-a-cafe-reutilisable-1",
+   "cups-gobelet-a-cafe-reutilisable-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Gobelet à café réutilisable. Gobelet à café réutilisable : pour penser à vous à chaque boisson chaude, livrée à New York. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Gobelet à café réutilisable, sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "us-cups-02"
+  ]
+ },
+ {
+  "key": "cups-tasse-de-diner-americain",
+  "name": "Tasse de diner américain",
+  "category": "cups",
+  "files": [
+   "cups-tasse-de-diner-americain-1",
+   "cups-tasse-de-diner-americain-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse de diner américain. Tasse de diner américain : pour penser à vous à chaque boisson chaude, livrée à New York. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse de diner américain, sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "us-cups-03"
+  ]
+ },
+ {
+  "key": "wishcards-carte-happy-birthday-doree",
+  "name": "Carte « Happy Birthday » dorée",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-happy-birthday-doree-1",
+   "wishcards-carte-happy-birthday-doree-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte « Happy Birthday » dorée. Carte « Happy Birthday » dorée : votre message recopié à la main et remis à New York. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte « Happy Birthday » dorée, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "us-wishcards-01"
+  ]
+ },
+ {
+  "key": "wishcards-carte-skyline-de-new-york",
+  "name": "Carte skyline de New York",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-skyline-de-new-york-1",
+   "wishcards-carte-skyline-de-new-york-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte skyline de New York. Carte skyline de New York : votre message recopié à la main et remis à New York. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte skyline de New York, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "us-wishcards-02"
+  ]
+ },
+ {
+  "key": "wishcards-carte-congrats-a-paillettes",
+  "name": "Carte « Congrats » à paillettes",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-congrats-a-paillettes-1",
+   "wishcards-carte-congrats-a-paillettes-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte « Congrats » à paillettes. Carte « Congrats » à paillettes : votre message recopié à la main et remis à New York. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte « Congrats » à paillettes, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "us-wishcards-03"
+  ]
+ },
+ {
+  "key": "packs-pack-soiree-film",
+  "name": "Pack Soirée film",
+  "category": "packs",
+  "files": [
+   "packs-pack-soiree-film-1",
+   "packs-pack-soiree-film-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Soirée film. Pack Soirée film : un ensemble complet livré en une fois à New York. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Soirée film, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "us-packs-01"
+  ]
+ },
+ {
+  "key": "packs-pack-brunch-americain",
+  "name": "Pack Brunch américain",
+  "category": "packs",
+  "files": [
+   "packs-pack-brunch-americain-1",
+   "packs-pack-brunch-americain-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Brunch américain. Pack Brunch américain : un ensemble complet livré en une fois à New York. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Brunch américain, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "us-packs-02"
+  ]
+ },
+ {
+  "key": "packs-pack-thanksgiving",
+  "name": "Pack Thanksgiving",
+  "category": "packs",
+  "files": [
+   "packs-pack-thanksgiving-1",
+   "packs-pack-thanksgiving-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Thanksgiving. Pack Thanksgiving : un ensemble complet livré en une fois à New York. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Thanksgiving, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "us-packs-03"
+  ]
+ },
+ {
+  "key": "cakes-foret-noire",
+  "name": "Forêt-Noire",
+  "category": "cakes",
+  "files": [
+   "cakes-foret-noire-1",
+   "cakes-foret-noire-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Forêt-Noire. Forêt-Noire : préparé à la commande par un pâtissier de Berlin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Forêt-Noire, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "de-cakes-01"
+  ]
+ },
+ {
+  "key": "cakes-gateau-au-fromage-blanc",
+  "name": "Gâteau au fromage blanc",
+  "category": "cakes",
+  "files": [
+   "cakes-gateau-au-fromage-blanc-1",
+   "cakes-gateau-au-fromage-blanc-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Gâteau au fromage blanc. Gâteau au fromage blanc : préparé à la commande par un pâtissier de Berlin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Gâteau au fromage blanc, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "de-cakes-02"
+  ]
+ },
+ {
+  "key": "events-soiree-au-marche-de-noel",
+  "name": "Soirée au marché de Noël",
+  "category": "events",
+  "files": [
+   "events-soiree-au-marche-de-noel-1",
+   "events-soiree-au-marche-de-noel-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Soirée au marché de Noël. Soirée au marché de Noël : un moment organisé pour votre proche à Berlin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Soirée au marché de Noël, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "de-events-01"
+  ]
+ },
+ {
+  "key": "events-croisiere-sur-le-rhin",
+  "name": "Croisière sur le Rhin",
+  "category": "events",
+  "files": [
+   "events-croisiere-sur-le-rhin-1",
+   "events-croisiere-sur-le-rhin-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Croisière sur le Rhin. Croisière sur le Rhin : un moment organisé pour votre proche à Berlin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Croisière sur le Rhin, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "de-events-02"
+  ]
+ },
+ {
+  "key": "chocolates-massepain-de-lubeck",
+  "name": "Massepain de Lübeck",
+  "category": "chocolates",
+  "files": [
+   "chocolates-massepain-de-lubeck-1",
+   "chocolates-massepain-de-lubeck-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Massepain de Lübeck. Massepain de Lübeck : une douceur choisie auprès d’un artisan de Berlin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Massepain de Lübeck, sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "de-chocolates-01"
+  ]
+ },
+ {
+  "key": "chocolates-pain-d-epices-de-nuremberg",
+  "name": "Pain d’épices de Nuremberg",
+  "category": "chocolates",
+  "files": [
+   "chocolates-pain-d-epices-de-nuremberg-1",
+   "chocolates-pain-d-epices-de-nuremberg-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pain d’épices de Nuremberg. Pain d’épices de Nuremberg : une douceur choisie auprès d’un artisan de Berlin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pain d’épices de Nuremberg, sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "de-chocolates-02"
+  ]
+ },
+ {
+  "key": "drinks-riesling-de-la-moselle",
+  "name": "Riesling de la Moselle",
+  "category": "drinks",
+  "files": [
+   "drinks-riesling-de-la-moselle-1",
+   "drinks-riesling-de-la-moselle-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Riesling de la Moselle. Riesling de la Moselle : sélectionné avec soin et livré à Berlin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Riesling de la Moselle, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "de-drinks-01"
+  ]
+ },
+ {
+  "key": "drinks-coffret-de-bieres-artisanales",
+  "name": "Coffret de bières artisanales",
+  "category": "drinks",
+  "files": [
+   "drinks-coffret-de-bieres-artisanales-1",
+   "drinks-coffret-de-bieres-artisanales-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Coffret de bières artisanales. Coffret de bières artisanales : sélectionné avec soin et livré à Berlin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Coffret de bières artisanales, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "de-drinks-02"
+  ]
+ },
+ {
+  "key": "accessories-echarpe-en-laine",
+  "name": "Écharpe en laine",
+  "category": "accessories",
+  "files": [
+   "accessories-echarpe-en-laine-1",
+   "accessories-echarpe-en-laine-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Écharpe en laine. Écharpe en laine : un cadeau à garder, remis en main propre à Berlin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Écharpe en laine, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "de-accessories-01"
+  ]
+ },
+ {
+  "key": "accessories-calendrier-de-l-avent-garni",
+  "name": "Calendrier de l’avent garni",
+  "category": "accessories",
+  "files": [
+   "accessories-calendrier-de-l-avent-garni-1",
+   "accessories-calendrier-de-l-avent-garni-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Calendrier de l’avent garni. Calendrier de l’avent garni : un cadeau à garder, remis en main propre à Berlin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Calendrier de l’avent garni, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "de-accessories-02"
+  ]
+ },
+ {
+  "key": "accessories-casse-noisette-en-bois",
+  "name": "Casse-noisette en bois",
+  "category": "accessories",
+  "files": [
+   "accessories-casse-noisette-en-bois-1",
+   "accessories-casse-noisette-en-bois-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Casse-noisette en bois. Casse-noisette en bois : un cadeau à garder, remis en main propre à Berlin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Casse-noisette en bois, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "de-accessories-03"
+  ]
+ },
+ {
+  "key": "cups-chope-en-gres",
+  "name": "Chope en grès",
+  "category": "cups",
+  "files": [
+   "cups-chope-en-gres-1",
+   "cups-chope-en-gres-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Chope en grès. Chope en grès : pour penser à vous à chaque boisson chaude, livrée à Berlin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Chope en grès, sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "de-cups-01"
+  ]
+ },
+ {
+  "key": "cups-tasse-du-marche-de-noel",
+  "name": "Tasse du marché de Noël",
+  "category": "cups",
+  "files": [
+   "cups-tasse-du-marche-de-noel-1",
+   "cups-tasse-du-marche-de-noel-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse du marché de Noël. Tasse du marché de Noël : pour penser à vous à chaque boisson chaude, livrée à Berlin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse du marché de Noël, sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "de-cups-02"
+  ]
+ },
+ {
+  "key": "cups-tasse-berlin",
+  "name": "Tasse « Berlin »",
+  "category": "cups",
+  "files": [
+   "cups-tasse-berlin-1",
+   "cups-tasse-berlin-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse « Berlin ». Tasse « Berlin » : pour penser à vous à chaque boisson chaude, livrée à Berlin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse « Berlin », sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "de-cups-03"
+  ]
+ },
+ {
+  "key": "wishcards-carte-alles-gute",
+  "name": "Carte « Alles Gute »",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-alles-gute-1",
+   "wishcards-carte-alles-gute-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte « Alles Gute ». Carte « Alles Gute » : votre message recopié à la main et remis à Berlin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte « Alles Gute », posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "de-wishcards-01"
+  ]
+ },
+ {
+  "key": "wishcards-carte-en-papier-decoupe",
+  "name": "Carte en papier découpé",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-en-papier-decoupe-1",
+   "wishcards-carte-en-papier-decoupe-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte en papier découpé. Carte en papier découpé : votre message recopié à la main et remis à Berlin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte en papier découpé, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "de-wishcards-02"
+  ]
+ },
+ {
+  "key": "wishcards-carte-de-noel-traditionnelle",
+  "name": "Carte de Noël traditionnelle",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-de-noel-traditionnelle-1",
+   "wishcards-carte-de-noel-traditionnelle-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte de Noël traditionnelle. Carte de Noël traditionnelle : votre message recopié à la main et remis à Berlin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte de Noël traditionnelle, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "de-wishcards-03"
+  ]
+ },
+ {
+  "key": "packs-pack-petit-dejeuner-allemand",
+  "name": "Pack Petit-déjeuner allemand",
+  "category": "packs",
+  "files": [
+   "packs-pack-petit-dejeuner-allemand-1",
+   "packs-pack-petit-dejeuner-allemand-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Petit-déjeuner allemand. Pack Petit-déjeuner allemand : un ensemble complet livré en une fois à Berlin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Petit-déjeuner allemand, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "de-packs-01"
+  ]
+ },
+ {
+  "key": "packs-pack-noel",
+  "name": "Pack Noël",
+  "category": "packs",
+  "files": [
+   "packs-pack-noel-1",
+   "packs-pack-noel-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Noël. Pack Noël : un ensemble complet livré en une fois à Berlin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Noël, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "de-packs-02"
+  ]
+ },
+ {
+  "key": "packs-pack-fete-de-la-biere",
+  "name": "Pack Fête de la bière",
+  "category": "packs",
+  "files": [
+   "packs-pack-fete-de-la-biere-1",
+   "packs-pack-fete-de-la-biere-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Fête de la bière. Pack Fête de la bière : un ensemble complet livré en une fois à Berlin. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Fête de la bière, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "de-packs-03"
+  ]
+ },
+ {
+  "key": "cakes-gateau-a-la-banane",
+  "name": "Gâteau à la banane",
+  "category": "cakes",
+  "files": [
+   "cakes-gateau-a-la-banane-1",
+   "cakes-gateau-a-la-banane-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Gâteau à la banane. Gâteau à la banane : préparé à la commande par un pâtissier de Libreville. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Gâteau à la banane, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "ga-cakes-01"
+  ]
+ },
+ {
+  "key": "cakes-gateau-a-l-ananas",
+  "name": "Gâteau à l’ananas",
+  "category": "cakes",
+  "files": [
+   "cakes-gateau-a-l-ananas-1",
+   "cakes-gateau-a-l-ananas-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Gâteau à l’ananas. Gâteau à l’ananas : préparé à la commande par un pâtissier de Libreville. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Gâteau à l’ananas, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "ga-cakes-02"
+  ]
+ },
+ {
+  "key": "events-journee-a-la-pointe-denis",
+  "name": "Journée à la pointe Denis",
+  "category": "events",
+  "files": [
+   "events-journee-a-la-pointe-denis-1",
+   "events-journee-a-la-pointe-denis-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Journée à la pointe Denis. Journée à la pointe Denis : un moment organisé pour votre proche à Libreville. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Journée à la pointe Denis, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "ga-events-01"
+  ]
+ },
+ {
+  "key": "events-diner-en-bord-de-mer",
+  "name": "Dîner en bord de mer",
+  "category": "events",
+  "files": [
+   "events-diner-en-bord-de-mer-1",
+   "events-diner-en-bord-de-mer-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Dîner en bord de mer. Dîner en bord de mer : un moment organisé pour votre proche à Libreville. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Dîner en bord de mer, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "ga-events-02"
+  ]
+ },
+ {
+  "key": "chocolates-chocolats-a-l-atanga",
+  "name": "Chocolats à l’atanga",
+  "category": "chocolates",
+  "files": [
+   "chocolates-chocolats-a-l-atanga-1",
+   "chocolates-chocolats-a-l-atanga-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Chocolats à l’atanga. Chocolats à l’atanga : une douceur choisie auprès d’un artisan de Libreville. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Chocolats à l’atanga, sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "ga-chocolates-01"
+  ]
+ },
+ {
+  "key": "chocolates-pralines-aux-arachides-grillees",
+  "name": "Pralinés aux arachides grillées",
+  "category": "chocolates",
+  "files": [
+   "chocolates-pralines-aux-arachides-grillees-1",
+   "chocolates-pralines-aux-arachides-grillees-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pralinés aux arachides grillées. Pralinés aux arachides grillées : une douceur choisie auprès d’un artisan de Libreville. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pralinés aux arachides grillées, sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "ga-chocolates-02"
+  ]
+ },
+ {
+  "key": "drinks-jus-de-gingembre-maison",
+  "name": "Jus de gingembre maison",
+  "category": "drinks",
+  "files": [
+   "drinks-jus-de-gingembre-maison-1",
+   "drinks-jus-de-gingembre-maison-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Jus de gingembre maison. Jus de gingembre maison : sélectionné avec soin et livré à Libreville. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Jus de gingembre maison, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "ga-drinks-01"
+  ]
+ },
+ {
+  "key": "drinks-jus-de-bissap-et-d-ananas",
+  "name": "Jus de bissap et d’ananas",
+  "category": "drinks",
+  "files": [
+   "drinks-jus-de-bissap-et-d-ananas-1",
+   "drinks-jus-de-bissap-et-d-ananas-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Jus de bissap et d’ananas. Jus de bissap et d’ananas : sélectionné avec soin et livré à Libreville. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Jus de bissap et d’ananas, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "ga-drinks-02"
+  ]
+ },
+ {
+  "key": "accessories-statuette-en-pierre-de-mbigou",
+  "name": "Statuette en pierre de Mbigou",
+  "category": "accessories",
+  "files": [
+   "accessories-statuette-en-pierre-de-mbigou-1",
+   "accessories-statuette-en-pierre-de-mbigou-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Statuette en pierre de Mbigou. Statuette en pierre de Mbigou : un cadeau à garder, remis en main propre à Libreville. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Statuette en pierre de Mbigou, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "ga-accessories-01"
+  ]
+ },
+ {
+  "key": "accessories-panier-tresse",
+  "name": "Panier tressé",
+  "category": "accessories",
+  "files": [
+   "accessories-panier-tresse-1",
+   "accessories-panier-tresse-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Panier tressé. Panier tressé : un cadeau à garder, remis en main propre à Libreville. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Panier tressé, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "ga-accessories-02"
+  ]
+ },
+ {
+  "key": "accessories-bracelet-en-perles",
+  "name": "Bracelet en perles",
+  "category": "accessories",
+  "files": [
+   "accessories-bracelet-en-perles-1",
+   "accessories-bracelet-en-perles-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Bracelet en perles. Bracelet en perles : un cadeau à garder, remis en main propre à Libreville. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Bracelet en perles, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "ga-accessories-03"
+  ]
+ },
+ {
+  "key": "cups-tasse-libreville",
+  "name": "Tasse « Libreville »",
+  "category": "cups",
+  "files": [
+   "cups-tasse-libreville-1",
+   "cups-tasse-libreville-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse « Libreville ». Tasse « Libreville » : pour penser à vous à chaque boisson chaude, livrée à Libreville. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse « Libreville », sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "ga-cups-01"
+  ]
+ },
+ {
+  "key": "cups-tasse-motif-masque-punu",
+  "name": "Tasse motif masque punu",
+  "category": "cups",
+  "files": [
+   "cups-tasse-motif-masque-punu-1",
+   "cups-tasse-motif-masque-punu-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse motif masque punu. Tasse motif masque punu : pour penser à vous à chaque boisson chaude, livrée à Libreville. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse motif masque punu, sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "ga-cups-02"
+  ]
+ },
+ {
+  "key": "cups-tasse-241",
+  "name": "Tasse « 241 »",
+  "category": "cups",
+  "files": [
+   "cups-tasse-241-1",
+   "cups-tasse-241-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse « 241 ». Tasse « 241 » : pour penser à vous à chaque boisson chaude, livrée à Libreville. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse « 241 », sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "ga-cups-03"
+  ]
+ },
+ {
+  "key": "wishcards-carte-en-raphia",
+  "name": "Carte en raphia",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-en-raphia-1",
+   "wishcards-carte-en-raphia-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte en raphia. Carte en raphia : votre message recopié à la main et remis à Libreville. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte en raphia, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "ga-wishcards-01"
+  ]
+ },
+ {
+  "key": "wishcards-carte-foret-equatoriale",
+  "name": "Carte forêt équatoriale",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-foret-equatoriale-1",
+   "wishcards-carte-foret-equatoriale-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte forêt équatoriale. Carte forêt équatoriale : votre message recopié à la main et remis à Libreville. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte forêt équatoriale, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "ga-wishcards-02"
+  ]
+ },
+ {
+  "key": "wishcards-carte-bonne-fete-aux-couleurs-du-gabon",
+  "name": "Carte « Bonne fête » aux couleurs du Gabon",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-bonne-fete-aux-couleurs-du-gabon-1",
+   "wishcards-carte-bonne-fete-aux-couleurs-du-gabon-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte « Bonne fête » aux couleurs du Gabon. Carte « Bonne fête » aux couleurs du Gabon : votre message recopié à la main et remis à Libreville. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte « Bonne fête » aux couleurs du Gabon, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "ga-wishcards-03"
+  ]
+ },
+ {
+  "key": "packs-pack-saveurs-du-gabon",
+  "name": "Pack Saveurs du Gabon",
+  "category": "packs",
+  "files": [
+   "packs-pack-saveurs-du-gabon-1",
+   "packs-pack-saveurs-du-gabon-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Saveurs du Gabon. Pack Saveurs du Gabon : un ensemble complet livré en une fois à Libreville. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Saveurs du Gabon, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "ga-packs-01"
+  ]
+ },
+ {
+  "key": "packs-pack-detente-a-la-plage",
+  "name": "Pack Détente à la plage",
+  "category": "packs",
+  "files": [
+   "packs-pack-detente-a-la-plage-1",
+   "packs-pack-detente-a-la-plage-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Détente à la plage. Pack Détente à la plage : un ensemble complet livré en une fois à Libreville. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Détente à la plage, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "ga-packs-02"
+  ]
+ },
+ {
+  "key": "packs-pack-fruits-tropicaux",
+  "name": "Pack Fruits tropicaux",
+  "category": "packs",
+  "files": [
+   "packs-pack-fruits-tropicaux-1",
+   "packs-pack-fruits-tropicaux-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Fruits tropicaux. Pack Fruits tropicaux : un ensemble complet livré en une fois à Libreville. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Fruits tropicaux, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "ga-packs-03"
+  ]
+ },
+ {
+  "key": "cakes-gateau-au-bissap",
+  "name": "Gâteau au bissap",
+  "category": "cakes",
+  "files": [
+   "cakes-gateau-au-bissap-1",
+   "cakes-gateau-au-bissap-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Gâteau au bissap. Gâteau au bissap : préparé à la commande par un pâtissier de Dakar. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Gâteau au bissap, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "sn-cakes-01"
+  ]
+ },
+ {
+  "key": "cakes-gateau-a-la-mangue",
+  "name": "Gâteau à la mangue",
+  "category": "cakes",
+  "files": [
+   "cakes-gateau-a-la-mangue-1",
+   "cakes-gateau-a-la-mangue-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Gâteau à la mangue. Gâteau à la mangue : préparé à la commande par un pâtissier de Dakar. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Gâteau à la mangue, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "sn-cakes-02"
+  ]
+ },
+ {
+  "key": "events-excursion-a-l-ile-de-goree",
+  "name": "Excursion à l’île de Gorée",
+  "category": "events",
+  "files": [
+   "events-excursion-a-l-ile-de-goree-1",
+   "events-excursion-a-l-ile-de-goree-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Excursion à l’île de Gorée. Excursion à l’île de Gorée : un moment organisé pour votre proche à Dakar. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Excursion à l’île de Gorée, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "sn-events-01"
+  ]
+ },
+ {
+  "key": "events-diner-de-thieboudienne-en-famille",
+  "name": "Dîner de thiéboudienne en famille",
+  "category": "events",
+  "files": [
+   "events-diner-de-thieboudienne-en-famille-1",
+   "events-diner-de-thieboudienne-en-famille-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Dîner de thiéboudienne en famille. Dîner de thiéboudienne en famille : un moment organisé pour votre proche à Dakar. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Dîner de thiéboudienne en famille, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "sn-events-02"
+  ]
+ },
+ {
+  "key": "chocolates-chocolats-au-bouye",
+  "name": "Chocolats au bouye",
+  "category": "chocolates",
+  "files": [
+   "chocolates-chocolats-au-bouye-1",
+   "chocolates-chocolats-au-bouye-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Chocolats au bouye. Chocolats au bouye : une douceur choisie auprès d’un artisan de Dakar. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Chocolats au bouye, sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "sn-chocolates-01"
+  ]
+ },
+ {
+  "key": "chocolates-nougats-aux-arachides",
+  "name": "Nougats aux arachides",
+  "category": "chocolates",
+  "files": [
+   "chocolates-nougats-aux-arachides-1",
+   "chocolates-nougats-aux-arachides-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Nougats aux arachides. Nougats aux arachides : une douceur choisie auprès d’un artisan de Dakar. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Nougats aux arachides, sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "sn-chocolates-02"
+  ]
+ },
+ {
+  "key": "drinks-jus-de-bissap-maison",
+  "name": "Jus de bissap maison",
+  "category": "drinks",
+  "files": [
+   "drinks-jus-de-bissap-maison-1",
+   "drinks-jus-de-bissap-maison-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Jus de bissap maison. Jus de bissap maison : sélectionné avec soin et livré à Dakar. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Jus de bissap maison, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "sn-drinks-01"
+  ]
+ },
+ {
+  "key": "drinks-jus-de-bouye",
+  "name": "Jus de bouye",
+  "category": "drinks",
+  "files": [
+   "drinks-jus-de-bouye-1",
+   "drinks-jus-de-bouye-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Jus de bouye. Jus de bouye : sélectionné avec soin et livré à Dakar. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Jus de bouye, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "sn-drinks-02"
+  ]
+ },
+ {
+  "key": "accessories-boubou-brode",
+  "name": "Boubou brodé",
+  "category": "accessories",
+  "files": [
+   "accessories-boubou-brode-1",
+   "accessories-boubou-brode-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Boubou brodé. Boubou brodé : un cadeau à garder, remis en main propre à Dakar. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Boubou brodé, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "sn-accessories-01"
+  ]
+ },
+ {
+  "key": "accessories-panier-de-thies",
+  "name": "Panier de Thiès",
+  "category": "accessories",
+  "files": [
+   "accessories-panier-de-thies-1",
+   "accessories-panier-de-thies-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Panier de Thiès. Panier de Thiès : un cadeau à garder, remis en main propre à Dakar. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Panier de Thiès, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "sn-accessories-02"
+  ]
+ },
+ {
+  "key": "accessories-bijoux-en-perles",
+  "name": "Bijoux en perles",
+  "category": "accessories",
+  "files": [
+   "accessories-bijoux-en-perles-1",
+   "accessories-bijoux-en-perles-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Bijoux en perles. Bijoux en perles : un cadeau à garder, remis en main propre à Dakar. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Bijoux en perles, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "sn-accessories-03"
+  ]
+ },
+ {
+  "key": "cups-tasse-teranga",
+  "name": "Tasse « Teranga »",
+  "category": "cups",
+  "files": [
+   "cups-tasse-teranga-1",
+   "cups-tasse-teranga-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse « Teranga ». Tasse « Teranga » : pour penser à vous à chaque boisson chaude, livrée à Dakar. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse « Teranga », sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "sn-cups-01"
+  ]
+ },
+ {
+  "key": "cups-service-a-the-ataya",
+  "name": "Service à thé ataya",
+  "category": "cups",
+  "files": [
+   "cups-service-a-the-ataya-1",
+   "cups-service-a-the-ataya-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Service à thé ataya. Service à thé ataya : pour penser à vous à chaque boisson chaude, livrée à Dakar. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Service à thé ataya, sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "sn-cups-02"
+  ]
+ },
+ {
+  "key": "cups-tasse-dakar",
+  "name": "Tasse « Dakar »",
+  "category": "cups",
+  "files": [
+   "cups-tasse-dakar-1",
+   "cups-tasse-dakar-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse « Dakar ». Tasse « Dakar » : pour penser à vous à chaque boisson chaude, livrée à Dakar. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse « Dakar », sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "sn-cups-03"
+  ]
+ },
+ {
+  "key": "wishcards-carte-en-batik",
+  "name": "Carte en batik",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-en-batik-1",
+   "wishcards-carte-en-batik-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte en batik. Carte en batik : votre message recopié à la main et remis à Dakar. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte en batik, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "sn-wishcards-01"
+  ]
+ },
+ {
+  "key": "wishcards-carte-sous-verre-de-dakar",
+  "name": "Carte sous-verre de Dakar",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-sous-verre-de-dakar-1",
+   "wishcards-carte-sous-verre-de-dakar-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte sous-verre de Dakar. Carte sous-verre de Dakar : votre message recopié à la main et remis à Dakar. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte sous-verre de Dakar, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "sn-wishcards-02"
+  ]
+ },
+ {
+  "key": "wishcards-carte-bonne-fete-en-wolof",
+  "name": "Carte « Bonne fête » en wolof",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-bonne-fete-en-wolof-1",
+   "wishcards-carte-bonne-fete-en-wolof-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte « Bonne fête » en wolof. Carte « Bonne fête » en wolof : votre message recopié à la main et remis à Dakar. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte « Bonne fête » en wolof, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "sn-wishcards-03"
+  ]
+ },
+ {
+  "key": "packs-pack-teranga",
+  "name": "Pack Teranga",
+  "category": "packs",
+  "files": [
+   "packs-pack-teranga-1",
+   "packs-pack-teranga-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Teranga. Pack Teranga : un ensemble complet livré en une fois à Dakar. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Teranga, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "sn-packs-01"
+  ]
+ },
+ {
+  "key": "packs-pack-tabaski",
+  "name": "Pack Tabaski",
+  "category": "packs",
+  "files": [
+   "packs-pack-tabaski-1",
+   "packs-pack-tabaski-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Tabaski. Pack Tabaski : un ensemble complet livré en une fois à Dakar. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Tabaski, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "sn-packs-02"
+  ]
+ },
+ {
+  "key": "packs-pack-korite",
+  "name": "Pack Korité",
+  "category": "packs",
+  "files": [
+   "packs-pack-korite-1",
+   "packs-pack-korite-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Korité. Pack Korité : un ensemble complet livré en une fois à Dakar. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Korité, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "sn-packs-03"
+  ]
+ },
+ {
+  "key": "cakes-gateau-tout-chocolat-ivoirien",
+  "name": "Gâteau tout chocolat ivoirien",
+  "category": "cakes",
+  "files": [
+   "cakes-gateau-tout-chocolat-ivoirien-1",
+   "cakes-gateau-tout-chocolat-ivoirien-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Gâteau tout chocolat ivoirien. Gâteau tout chocolat ivoirien : préparé à la commande par un pâtissier de Abidjan. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Gâteau tout chocolat ivoirien, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "ci-cakes-01"
+  ]
+ },
+ {
+  "key": "cakes-gateau-coco-et-ananas",
+  "name": "Gâteau coco et ananas",
+  "category": "cakes",
+  "files": [
+   "cakes-gateau-coco-et-ananas-1",
+   "cakes-gateau-coco-et-ananas-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Gâteau coco et ananas. Gâteau coco et ananas : préparé à la commande par un pâtissier de Abidjan. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Gâteau coco et ananas, posé sur une table de fête décorée, lumière chaleureuse. Sans texte."
+  ],
+  "productIds": [
+   "ci-cakes-02"
+  ]
+ },
+ {
+  "key": "events-week-end-a-grand-bassam",
+  "name": "Week-end à Grand-Bassam",
+  "category": "events",
+  "files": [
+   "events-week-end-a-grand-bassam-1",
+   "events-week-end-a-grand-bassam-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Week-end à Grand-Bassam. Week-end à Grand-Bassam : un moment organisé pour votre proche à Abidjan. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Week-end à Grand-Bassam, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "ci-events-01"
+  ]
+ },
+ {
+  "key": "events-soiree-dans-un-maquis",
+  "name": "Soirée dans un maquis",
+  "category": "events",
+  "files": [
+   "events-soiree-dans-un-maquis-1",
+   "events-soiree-dans-un-maquis-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Soirée dans un maquis. Soirée dans un maquis : un moment organisé pour votre proche à Abidjan. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Soirée dans un maquis, scène réelle de l’évènement, ambiance joyeuse, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "ci-events-02"
+  ]
+ },
+ {
+  "key": "chocolates-chocolats-grand-cru-de-cote-d-ivoire",
+  "name": "Chocolats grand cru de Côte d’Ivoire",
+  "category": "chocolates",
+  "files": [
+   "chocolates-chocolats-grand-cru-de-cote-d-ivoire-1",
+   "chocolates-chocolats-grand-cru-de-cote-d-ivoire-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Chocolats grand cru de Côte d’Ivoire. Chocolats grand cru de Côte d’Ivoire : une douceur choisie auprès d’un artisan de Abidjan. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Chocolats grand cru de Côte d’Ivoire, sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "ci-chocolates-01"
+  ]
+ },
+ {
+  "key": "chocolates-feves-de-cacao-enrobees",
+  "name": "Fèves de cacao enrobées",
+  "category": "chocolates",
+  "files": [
+   "chocolates-feves-de-cacao-enrobees-1",
+   "chocolates-feves-de-cacao-enrobees-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Fèves de cacao enrobées. Fèves de cacao enrobées : une douceur choisie auprès d’un artisan de Abidjan. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Fèves de cacao enrobées, sur une table en bois sombre avec un ruban rose, lumière douce. Sans texte."
+  ],
+  "productIds": [
+   "ci-chocolates-02"
+  ]
+ },
+ {
+  "key": "drinks-jus-de-gnamakoudji",
+  "name": "Jus de gnamakoudji",
+  "category": "drinks",
+  "files": [
+   "drinks-jus-de-gnamakoudji-1",
+   "drinks-jus-de-gnamakoudji-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Jus de gnamakoudji. Jus de gnamakoudji : sélectionné avec soin et livré à Abidjan. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Jus de gnamakoudji, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "ci-drinks-01"
+  ]
+ },
+ {
+  "key": "drinks-jus-de-passion-maison",
+  "name": "Jus de passion maison",
+  "category": "drinks",
+  "files": [
+   "drinks-jus-de-passion-maison-1",
+   "drinks-jus-de-passion-maison-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Jus de passion maison. Jus de passion maison : sélectionné avec soin et livré à Abidjan. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Jus de passion maison, sur une table dressée avec deux verres, arrière-plan flou. Sans texte."
+  ],
+  "productIds": [
+   "ci-drinks-02"
+  ]
+ },
+ {
+  "key": "accessories-pagne-baoule-tisse",
+  "name": "Pagne baoulé tissé",
+  "category": "accessories",
+  "files": [
+   "accessories-pagne-baoule-tisse-1",
+   "accessories-pagne-baoule-tisse-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pagne baoulé tissé. Pagne baoulé tissé : un cadeau à garder, remis en main propre à Abidjan. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pagne baoulé tissé, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "ci-accessories-01"
+  ]
+ },
+ {
+  "key": "accessories-sandales-en-cuir-artisanales",
+  "name": "Sandales en cuir artisanales",
+  "category": "accessories",
+  "files": [
+   "accessories-sandales-en-cuir-artisanales-1",
+   "accessories-sandales-en-cuir-artisanales-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Sandales en cuir artisanales. Sandales en cuir artisanales : un cadeau à garder, remis en main propre à Abidjan. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Sandales en cuir artisanales, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "ci-accessories-02"
+  ]
+ },
+ {
+  "key": "accessories-collier-en-perles-de-kapo",
+  "name": "Collier en perles de Kapo",
+  "category": "accessories",
+  "files": [
+   "accessories-collier-en-perles-de-kapo-1",
+   "accessories-collier-en-perles-de-kapo-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Collier en perles de Kapo. Collier en perles de Kapo : un cadeau à garder, remis en main propre à Abidjan. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Collier en perles de Kapo, tenu dans des mains ou posé sur un tissu rose, lumière naturelle. Sans texte."
+  ],
+  "productIds": [
+   "ci-accessories-03"
+  ]
+ },
+ {
+  "key": "cups-tasse-babi",
+  "name": "Tasse « Babi »",
+  "category": "cups",
+  "files": [
+   "cups-tasse-babi-1",
+   "cups-tasse-babi-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse « Babi ». Tasse « Babi » : pour penser à vous à chaque boisson chaude, livrée à Abidjan. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse « Babi », sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "ci-cups-01"
+  ]
+ },
+ {
+  "key": "cups-tasse-motif-korhogo",
+  "name": "Tasse motif korhogo",
+  "category": "cups",
+  "files": [
+   "cups-tasse-motif-korhogo-1",
+   "cups-tasse-motif-korhogo-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse motif korhogo. Tasse motif korhogo : pour penser à vous à chaque boisson chaude, livrée à Abidjan. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse motif korhogo, sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "ci-cups-02"
+  ]
+ },
+ {
+  "key": "cups-tasse-225",
+  "name": "Tasse « 225 »",
+  "category": "cups",
+  "files": [
+   "cups-tasse-225-1",
+   "cups-tasse-225-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Tasse « 225 ». Tasse « 225 » : pour penser à vous à chaque boisson chaude, livrée à Abidjan. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Tasse « 225 », sur une table de petit-déjeuner, boisson chaude fumante. Sans texte."
+  ],
+  "productIds": [
+   "ci-cups-03"
+  ]
+ },
+ {
+  "key": "wishcards-carte-en-toile-de-korhogo",
+  "name": "Carte en toile de Korhogo",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-en-toile-de-korhogo-1",
+   "wishcards-carte-en-toile-de-korhogo-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte en toile de Korhogo. Carte en toile de Korhogo : votre message recopié à la main et remis à Abidjan. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte en toile de Korhogo, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "ci-wishcards-01"
+  ]
+ },
+ {
+  "key": "wishcards-carte-lagune-ebrie",
+  "name": "Carte lagune Ébrié",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-lagune-ebrie-1",
+   "wishcards-carte-lagune-ebrie-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte lagune Ébrié. Carte lagune Ébrié : votre message recopié à la main et remis à Abidjan. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte lagune Ébrié, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "ci-wishcards-02"
+  ]
+ },
+ {
+  "key": "wishcards-carte-bonne-fete-en-nouchi",
+  "name": "Carte « Bonne fête » en nouchi",
+  "category": "wishcards",
+  "files": [
+   "wishcards-carte-bonne-fete-en-nouchi-1",
+   "wishcards-carte-bonne-fete-en-nouchi-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Carte « Bonne fête » en nouchi. Carte « Bonne fête » en nouchi : votre message recopié à la main et remis à Abidjan. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Carte « Bonne fête » en nouchi, posée sur un bureau avec une enveloppe et un stylo. Sans texte."
+  ],
+  "productIds": [
+   "ci-wishcards-03"
+  ]
+ },
+ {
+  "key": "packs-pack-cacao",
+  "name": "Pack Cacao",
+  "category": "packs",
+  "files": [
+   "packs-pack-cacao-1",
+   "packs-pack-cacao-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Cacao. Pack Cacao : un ensemble complet livré en une fois à Abidjan. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Cacao, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "ci-packs-01"
+  ]
+ },
+ {
+  "key": "packs-pack-garba-party",
+  "name": "Pack Garba party",
+  "category": "packs",
+  "files": [
+   "packs-pack-garba-party-1",
+   "packs-pack-garba-party-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Garba party. Pack Garba party : un ensemble complet livré en une fois à Abidjan. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Garba party, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "ci-packs-02"
+  ]
+ },
+ {
+  "key": "packs-pack-saveurs-d-abidjan",
+  "name": "Pack Saveurs d’Abidjan",
+  "category": "packs",
+  "files": [
+   "packs-pack-saveurs-d-abidjan-1",
+   "packs-pack-saveurs-d-abidjan-2"
+  ],
+  "prompts": [
+   "Photo de produit professionnelle : Pack Saveurs d’Abidjan. Pack Saveurs d’Abidjan : un ensemble complet livré en une fois à Abidjan. Fond blanc uni, éclairage studio, sans texte.",
+   "Photo de produit professionnelle : Pack Saveurs d’Abidjan, l’ensemble du pack dans un panier cadeau avec ruban, fond coloré. Sans texte."
+  ],
+  "productIds": [
+   "ci-packs-03"
+  ]
+ }
+]

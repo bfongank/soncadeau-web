@@ -4,7 +4,7 @@
 // - quand on fait défiler la page, il vient se ranger en bas à gauche et
 //   accompagne la lecture : son couvercle s'ouvre et il lance des confettis à
 //   chaque nouvelle section ;
-// - un clic (ou un appui) dessus le fait sauter et lancer des confettis.
+// - un clic (ou un appui) dessus le fait sauter, lancer des confettis, puis ouvre le jeu.
 import * as THREE from 'three';
 
 const PINK = 0xdb2777;
@@ -23,6 +23,8 @@ export interface GiftSceneOptions {
   anchor: HTMLElement;
   /** Éléments dont l'arrivée à l'écran déclenche une ouverture du cadeau. */
   sections: HTMLElement[];
+  /** Appelé quand le visiteur clique (ou appuie) sur le cadeau. */
+  onActivate?: () => void;
   /** Animation réduite (préférence du système) : pas de mouvement permanent. */
   reducedMotion: boolean;
 }
@@ -136,7 +138,14 @@ const newParticles = (count: number): Particle[] =>
  * Lève une erreur si WebGL n'est pas disponible.
  */
 export const mountGiftScene = (canvas: HTMLCanvasElement, options: GiftSceneOptions): (() => void) => {
-  const { anchor, sections, reducedMotion } = options;
+  const { anchor, sections, reducedMotion, onActivate } = options;
+  let activateTimer = 0;
+  // Le cadeau s'ouvre, lance ses confettis, puis passe la main (ouverture du jeu)
+  const activate = () => {
+    burst();
+    window.clearTimeout(activateTimer);
+    if (onActivate) activateTimer = window.setTimeout(onActivate, 650);
+  };
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
@@ -300,7 +309,7 @@ export const mountGiftScene = (canvas: HTMLCanvasElement, options: GiftSceneOpti
       document.documentElement.style.userSelect = 'none';
       event.preventDefault();
     } else {
-      burst();
+      activate();
     }
   };
   const onPointerUp = () => {
@@ -308,7 +317,7 @@ export const mountGiftScene = (canvas: HTMLCanvasElement, options: GiftSceneOpti
     dragging = false;
     document.documentElement.style.userSelect = '';
     document.documentElement.style.cursor = hovering ? 'grab' : '';
-    if (!dragMoved) burst();
+    if (!dragMoved) activate();
   };
 
   // ---------- Défilement ----------
@@ -432,6 +441,7 @@ export const mountGiftScene = (canvas: HTMLCanvasElement, options: GiftSceneOpti
   return () => {
     running = false;
     cancelAnimationFrame(frame);
+    window.clearTimeout(activateTimer);
     observer.disconnect();
     window.removeEventListener('resize', resize);
     window.removeEventListener('scroll', onScroll);

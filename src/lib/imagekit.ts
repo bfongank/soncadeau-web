@@ -19,6 +19,7 @@ export const IMAGEKIT_FOLDERS = {
   categories: '/soncadeau/categories',
   countries: '/soncadeau/countries',
   customers: '/soncadeau/customer-uploads',
+  reviews: '/soncadeau/reviews',
 } as const;
 
 export interface UploadedMedia {

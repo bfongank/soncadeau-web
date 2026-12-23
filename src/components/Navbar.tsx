@@ -13,6 +13,7 @@ const ADMIN_LINKS = [
   { path: '/admin/orders', label: 'Commandes' },
   { path: '/admin/payments', label: 'Paiements' },
   { path: '/admin/customers', label: 'Clients' },
+  { path: '/admin/reviews', label: 'Avis' },
 ];
 
 const Navbar = () => {

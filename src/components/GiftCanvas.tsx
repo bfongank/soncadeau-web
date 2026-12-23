@@ -5,6 +5,8 @@ interface GiftCanvasProps {
   anchor: RefObject<HTMLElement | null>;
   /** Conteneur dont les sections (`[data-gift-section]`) font réagir le cadeau. */
   page: RefObject<HTMLElement | null>;
+  /** Appelé quand le visiteur clique sur le cadeau. */
+  onActivate?: () => void;
   /** Appelé si la 3D ne peut pas s'afficher sur cet appareil. */
   onUnavailable?: () => void;
 }
@@ -14,7 +16,10 @@ interface GiftCanvasProps {
  * clics : les liens de la page restent utilisables sous le cadeau.
  * Three.js n'est chargé qu'ici, après l'affichage de la page.
  */
-const GiftCanvas = ({ anchor, page, onUnavailable }: GiftCanvasProps) => {
+const GiftCanvas = ({ anchor, page, onActivate, onUnavailable }: GiftCanvasProps) => {
+  // Toujours la dernière fonction reçue, sans remonter la scène
+  const activateRef = useRef(onActivate);
+  activateRef.current = onActivate;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
 
@@ -31,6 +36,7 @@ const GiftCanvas = ({ anchor, page, onUnavailable }: GiftCanvasProps) => {
         unmount = mountGiftScene(canvas, {
           anchor: anchorElement,
           sections: Array.from(page.current?.querySelectorAll<HTMLElement>('[data-gift-section]') ?? []),
+          onActivate: () => activateRef.current?.(),
           reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
         });
         setReady(true);
