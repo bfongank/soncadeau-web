@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { onValue, ref } from 'firebase/database';
 import { CheckIcon, ChevronRightIcon, CreditCardIcon, TruckIcon } from '@heroicons/react/24/outline';
 import MediaImage from '../components/MediaImage';
 import ProductCard, { Product } from '../components/ProductCard';
 import Spinner from '../components/Spinner';
 import { FacebookIcon } from '../components/icons';
 import { CUSTOMER_PHOTOS, SITE, TESTIMONIALS } from '../config/site';
-import { database } from '../firebase/firebaseConfig';
-import { toList } from '../lib/orders';
+import { fetchCategories, fetchProducts, watch } from '../lib/data';
 
 interface Category {
   id: string;
@@ -41,14 +39,24 @@ const HomePage = () => {
   const [loading, setLoading] = useState({ categories: true, products: true });
 
   useEffect(() => {
-    const offCategories = onValue(ref(database, 'Category'), (snapshot) => {
-      setCategories(toList<Category>(snapshot.val()));
-      setLoading((prev) => ({ ...prev, categories: false }));
-    });
-    const offProducts = onValue(ref(database, 'products'), (snapshot) => {
-      setFeatured(toList<Product>(snapshot.val()).filter((product) => product.starred));
-      setLoading((prev) => ({ ...prev, products: false }));
-    });
+    const offCategories = watch(
+      'categories',
+      fetchCategories,
+      (list) => {
+        setCategories(list);
+        setLoading((prev) => ({ ...prev, categories: false }));
+      },
+      { onError: () => setLoading((prev) => ({ ...prev, categories: false })) },
+    );
+    const offProducts = watch(
+      'products',
+      fetchProducts,
+      (list) => {
+        setFeatured(list.filter((product) => product.starred));
+        setLoading((prev) => ({ ...prev, products: false }));
+      },
+      { onError: () => setLoading((prev) => ({ ...prev, products: false })) },
+    );
     return () => {
       offCategories();
       offProducts();

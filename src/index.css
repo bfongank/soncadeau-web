@@ -110,6 +110,41 @@
     @apply border-t border-gray-100;
   }
 
+  /* Sur mobile, un tableau « data-table-stack » devient une liste de fiches :
+     chaque ligne est une fiche, chaque cellule affiche son intitulé (data-label). */
+  @media (max-width: 767px) {
+    .data-table-stack,
+    .data-table-stack tbody {
+      @apply block;
+    }
+    .data-table-stack thead {
+      @apply hidden;
+    }
+    .data-table-stack tbody tr {
+      @apply block px-4 py-3;
+    }
+    .data-table-stack tbody tr:first-child {
+      @apply border-t-0;
+    }
+    .data-table-stack td {
+      @apply grid items-center gap-x-3 px-0 py-1.5;
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      overflow-wrap: anywhere;
+    }
+    .data-table-stack td[data-label]::before {
+      content: attr(data-label);
+      @apply text-xs font-semibold uppercase tracking-wide text-gray-500;
+    }
+    /* Cellule de titre de la fiche, et cellules pleine largeur (sans intitulé) */
+    .data-table-stack td.stack-head,
+    .data-table-stack td.stack-full {
+      @apply block;
+    }
+    .data-table-stack td.stack-head {
+      @apply pb-2 text-base;
+    }
+  }
+
   .line-clamp-2 {
     display: -webkit-box;
     -webkit-line-clamp: 2;

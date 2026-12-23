@@ -1,16 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  get,
-  limitToLast,
-  onValue,
-  orderByKey,
-  push,
-  query,
-  ref,
-  runTransaction,
-  update,
-} from 'firebase/database';
 import { BuildingLibraryIcon, DevicePhoneMobileIcon, WalletIcon } from '@heroicons/react/24/outline';
 import LoginPrompt from '../components/LoginPrompt';
 import Spinner from '../components/Spinner';
@@ -19,9 +8,10 @@ import { getPaymentMethods, PaymentMethodId } from '../config/payments';
 import { SITE } from '../config/site';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { useUser } from '../contexts/UserContext';
-import { database } from '../firebase/firebaseConfig';
+import { fetchCart, fetchCountries, invalidate, watch } from '../lib/data';
 import { formatXAF, todayISO } from '../lib/format';
-import { AWAITING_PAYMENT, getLineItems, itemsSubtotal, toList } from '../lib/orders';
+import { itemsSubtotal, LineItem } from '../lib/orders';
+import { callFunction } from '../lib/paymentApi';
 
 const METHOD_ICONS: Record<PaymentMethodId, typeof WalletIcon> = {
   notchpay: DevicePhoneMobileIcon,
@@ -33,42 +23,12 @@ const METHOD_ICONS: Record<PaymentMethodId, typeof WalletIcon> = {
 const DELIVERY_TYPES = ['Agent Son Cadeau', 'Envoi par poste'];
 const FALLBACK_DELIVERY_COUNTRIES = ['Cameroun', 'France', 'Canada', 'États-Unis', 'Allemagne'];
 
-/**
- * Numéro de la prochaine commande. Le compteur « orders/number of orders » est
- * incrémenté dans une transaction pour que deux commandes simultanées
- * n'obtiennent pas le même numéro.
- */
-const reserveOrderNumber = async (): Promise<number> => {
-  let lastSeen = 0;
-  try {
-    const snapshot = await get(query(ref(database, 'orders'), orderByKey(), limitToLast(3)));
-    snapshot.forEach((child) => {
-      const value = child.val();
-      const number = typeof value === 'object' ? Number(value?.orderNumber) : Number(value);
-      if (Number.isFinite(number)) lastSeen = Math.max(lastSeen, number);
-    });
-  } catch (error) {
-    console.warn('Lecture du dernier numéro de commande impossible :', error);
-  }
-  try {
-    const result = await runTransaction(
-      ref(database, 'orders/number of orders'),
-      (current) => Math.max(Number(current) || 0, lastSeen) + 1,
-    );
-    const number = Number(result.snapshot.val());
-    if (result.committed && Number.isFinite(number)) return number;
-  } catch (error) {
-    console.warn('Compteur de commandes indisponible :', error);
-  }
-  return lastSeen > 0 ? lastSeen + 1 : Number(String(Date.now()).slice(-8));
-};
-
 const CheckoutPage = () => {
   const { currentUser, userData, loading: userLoading } = useUser();
   const { formatPrice, isConverted, country: visitorCountry } = useCurrency();
   const navigate = useNavigate();
 
-  const [cart, setCart] = useState<Record<string, any>>({});
+  const [items, setItems] = useState<LineItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [deliveryCountries, setDeliveryCountries] = useState<string[]>(FALLBACK_DELIVERY_COUNTRIES);
 
@@ -88,25 +48,22 @@ const CheckoutPage = () => {
 
   useEffect(() => {
     if (!currentUser) return;
-    return onValue(ref(database, `users/${currentUser.uid}/cart`), (snapshot) => {
-      setCart(snapshot.val() || {});
+    const done = (list: LineItem[]) => {
+      setItems(list);
       setLoading(false);
-    });
+    };
+    return watch('cart', fetchCart, done, { onError: () => setLoading(false) });
   }, [currentUser]);
 
   // Pays de livraison proposés : ceux du catalogue
   useEffect(
     () =>
-      onValue(ref(database, 'Country'), (snapshot) => {
-        const list = toList<{ country?: string }>(snapshot.val())
-          .map((entry) => entry.country)
-          .filter((name): name is string => Boolean(name));
+      watch('countries', fetchCountries, (countries) => {
+        const list = countries.map((entry) => entry.country).filter(Boolean);
         if (list.length) setDeliveryCountries(list);
       }),
     [],
   );
-
-  const items = useMemo(() => getLineItems(cart), [cart]);
 
   // Pays de livraison par défaut : celui des produits du panier
   useEffect(() => {
@@ -171,57 +128,26 @@ const CheckoutPage = () => {
 
     setIsSubmitting(true);
     try {
-      const orderNumber = await reserveOrderNumber();
-
-      // Les articles gardent la clé qu'ils avaient dans le panier
-      const orderItems = Object.fromEntries(items.map(({ key }) => [key, cart[key]]));
-      const billingName = [userData?.name, userData?.surname].filter(Boolean).join(' ');
-
-      const orderData: Record<string, unknown> = {
-        ...orderItems,
-        orderNumber,
-        userId: currentUser.uid,
-        customer_email: userData?.email || currentUser.email || '',
-        status: AWAITING_PAYMENT,
-        order_date: new Date().toISOString(),
-        total,
-        deliveryFee: String(SITE.deliveryFee),
-        // Livraison
-        delivery_type: deliveryType,
-        delivery_date: deliveryDate,
-        delivery_country: deliveryCountry,
-        delivery_name: recipientName.trim(),
-        recipient: recipientName.trim(),
-        delivery_phone: recipientPhone.trim(),
-        delivery_street: deliveryStreet.trim(),
-        delivery_zip_Town: deliveryTown.trim(),
-        // Facturation
-        billing_name: billingName,
-        billing_country: userData?.country || payerCountry?.value || '',
-        billing_street: userData?.street || '',
-        billing_zip_Town: [userData?.zipCode, userData?.town].filter(Boolean).join(' '),
-        billing_phone: userData?.mobileNumber || '',
-        // Paiement
-        payment_method: selectedMethod.id,
-        payment_country: payerCountry?.value || 'Autre',
-        payment_country_code: payerCountry?.code || 'ZZ',
-        payment_status: 'En attente',
-      };
-
-      // Même identifiant côté client et côté administration, et panier vidé,
-      // en une seule écriture.
-      const orderId = push(ref(database, 'orders')).key as string;
-      await update(ref(database), {
-        [`orders/${orderId}`]: orderData,
-        [`users/${currentUser.uid}/orders/${orderId}`]: orderData,
-        [`users/${currentUser.uid}/cart`]: null,
+      // Le serveur relit le panier, calcule le total avec les prix du catalogue,
+      // enregistre la commande et vide le panier.
+      const { orderId } = await callFunction<{ orderId: string }>('order-create', {
+        deliveryType,
+        deliveryDate,
+        deliveryCountry,
+        recipientName: recipientName.trim(),
+        recipientPhone: recipientPhone.trim(),
+        deliveryStreet: deliveryStreet.trim(),
+        deliveryTown: deliveryTown.trim(),
+        paymentCountryCode: payerCountry?.code || 'ZZ',
+        paymentMethod: selectedMethod.id,
       });
+      invalidate('cart', 'orders');
 
       // La commande est enregistrée : place au paiement en ligne
       navigate(`/orders/${orderId}/pay`, { replace: true });
     } catch (err) {
       console.error('Erreur lors de la passation de commande :', err);
-      setError("La commande n'a pas pu être enregistrée. Vérifiez votre connexion puis réessayez.");
+      setError(err instanceof Error ? err.message : "La commande n'a pas pu être enregistrée. Réessayez.");
       setIsSubmitting(false);
     }
   };

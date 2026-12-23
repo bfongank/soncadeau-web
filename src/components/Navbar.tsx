@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { signOut } from 'firebase/auth';
-import { onValue, ref } from 'firebase/database';
 import { Bars3Icon, ChevronDownIcon, ShoppingCartIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { SITE } from '../config/site';
 import { useUser } from '../contexts/UserContext';
-import { auth, database } from '../firebase/firebaseConfig';
-import { getLineItems, itemsCount } from '../lib/orders';
+import { signOut } from '../lib/auth';
+import { fetchCart, watch } from '../lib/data';
+import { itemsCount } from '../lib/orders';
 
 const ADMIN_LINKS = [
   { path: '/admin', label: 'Tableau de bord' },
   { path: '/admin/products', label: 'Produits' },
   { path: '/admin/orders', label: 'Commandes' },
+  { path: '/admin/payments', label: 'Paiements' },
   { path: '/admin/customers', label: 'Clients' },
 ];
 
@@ -30,9 +30,7 @@ const Navbar = () => {
       setCartCount(0);
       return;
     }
-    return onValue(ref(database, `users/${currentUser.uid}/cart`), (snapshot) => {
-      setCartCount(itemsCount(getLineItems(snapshot.val())));
-    });
+    return watch('cart', fetchCart, (items) => setCartCount(itemsCount(items)));
   }, [currentUser]);
 
   // Les menus se referment à chaque changement de page
@@ -52,7 +50,7 @@ const Navbar = () => {
 
   const handleLogout = async () => {
     try {
-      await signOut(auth);
+      await signOut();
       navigate('/');
     } catch (error) {
       console.error('Erreur lors de la déconnexion :', error);

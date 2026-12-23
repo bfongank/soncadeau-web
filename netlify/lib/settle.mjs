@@ -1,13 +1,10 @@
 // Confirmation d'un paiement Notch Pay ou PayPal auprès du prestataire.
 // Utilisé par la page de paiement (payment-verify) et par le webhook Notch Pay.
-import { db } from './firebase.mjs';
 import { HttpError } from './http.mjs';
 import { fetchNotchPayment } from './notchpay.mjs';
 import { amountFor, isPaid, markPaid, sameAmount } from './orders.mjs';
 import { capturePayPalOrder } from './paypal.mjs';
-
-/** Clé de base de données sûre pour une référence de prestataire. */
-export const refKey = (reference) => String(reference).replace(/[^\w-]/g, '_').slice(0, 120);
+import { db, rows } from './supabase.mjs';
 
 /**
  * Le montant réellement encaissé doit être celui de la commande telle qu'elle
@@ -24,11 +21,11 @@ const assertAmount = async (order, method, paid) => {
 /** Renvoie { status: 'paid' | 'pending' | 'failed', message? }. */
 export const settleOrder = async (orderId, order, { paypalOrderId } = {}) => {
   if (isPaid(order)) return { status: 'paid' };
-  const record = await db.get(`payments/${orderId}`);
+  const record = await rows(db().from('payments').select('*').eq('order_id', orderId).maybeSingle(), 'lecture du paiement');
   if (!record?.method) return { status: 'pending' };
 
   if (record.method === 'notchpay') {
-    const payment = await fetchNotchPayment(record.gatewayRef);
+    const payment = await fetchNotchPayment(record.gateway_ref);
     if (payment.status === 'complete') {
       if (payment.merchantReference && payment.merchantReference !== record.ref) {
         throw new HttpError(409, 'Ce paiement ne correspond pas à cette commande.');
@@ -44,8 +41,8 @@ export const settleOrder = async (orderId, order, { paypalOrderId } = {}) => {
   }
 
   if (record.method === 'paypal_eu' || record.method === 'paypal_us') {
-    if (!paypalOrderId || paypalOrderId !== record.gatewayRef) return { status: 'pending' };
-    const capture = await capturePayPalOrder(record.method === 'paypal_eu' ? 'eu' : 'us', record.gatewayRef);
+    if (!paypalOrderId || paypalOrderId !== record.gateway_ref) return { status: 'pending' };
+    const capture = await capturePayPalOrder(record.method === 'paypal_eu' ? 'eu' : 'us', record.gateway_ref);
     if (capture.orderStatus === 'DECLINED') {
       return { status: 'failed', message: 'PayPal a refusé ce moyen de paiement. Essayez-en un autre.' };
     }

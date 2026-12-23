@@ -1,10 +1,10 @@
 // Tous les médias (photos, vidéos, fichiers) sont envoyés et servis par ImageKit.
-// Firebase ne garde que l'authentification et la base de données.
+// Supabase gère l'authentification et la base de données.
 //
 // L'envoi depuis le navigateur exige une signature produite avec la clé privée :
 // elle est fournie par la fonction Netlify `imagekit-auth`, réservée aux
 // utilisateurs connectés.
-import { auth } from '../firebase/firebaseConfig';
+import { accessToken } from './supabase';
 
 const URL_ENDPOINT = ((import.meta.env.VITE_IMAGEKIT_URL_ENDPOINT as string) || '').replace(/\/+$/, '');
 const PUBLIC_KEY = (import.meta.env.VITE_IMAGEKIT_PUBLIC_KEY as string) || '';
@@ -32,9 +32,8 @@ const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 const MAX_VIDEO_SIZE = 100 * 1024 * 1024;
 
 const getUploadAuth = async () => {
-  const user = auth.currentUser;
-  if (!user) throw new Error('Connectez-vous pour envoyer un fichier.');
-  const idToken = await user.getIdToken();
+  const idToken = await accessToken();
+  if (!idToken) throw new Error('Connectez-vous pour envoyer un fichier.');
   let response: Response;
   try {
     response = await fetch(AUTH_ENDPOINT, { headers: { Authorization: `Bearer ${idToken}` } });

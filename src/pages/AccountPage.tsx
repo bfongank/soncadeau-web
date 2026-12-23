@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { signOut } from 'firebase/auth';
-import { ref, update } from 'firebase/database';
 import LoginPrompt from '../components/LoginPrompt';
 import Spinner from '../components/Spinner';
 import { COUNTRIES, countryLabel, resolveCountry } from '../config/countries';
 import { useUser, UserData } from '../contexts/UserContext';
-import { auth, database } from '../firebase/firebaseConfig';
+import { signOut } from '../lib/auth';
+import { updateProfile } from '../lib/data';
 import { formatDate, todayISO } from '../lib/format';
 
 type FormData = Omit<UserData, 'role' | 'email'>;
@@ -53,10 +52,7 @@ const AccountPage = () => {
     setSaving(true);
     setMessage(null);
     try {
-      await update(ref(database, `users/${currentUser.uid}`), {
-        ...formData,
-        email: userData?.email || currentUser.email || '',
-      });
+      await updateProfile(currentUser.uid, formData);
       setIsEditing(false);
       setMessage({ type: 'success', text: 'Vos informations ont été enregistrées.' });
     } catch (error) {
@@ -68,7 +64,7 @@ const AccountPage = () => {
   };
 
   const handleLogout = async () => {
-    await signOut(auth).catch((error) => console.error('Erreur lors de la déconnexion :', error));
+    await signOut().catch((error) => console.error('Erreur lors de la déconnexion :', error));
     navigate('/');
   };
 

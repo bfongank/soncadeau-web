@@ -1,16 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { onValue, ref } from 'firebase/database';
 import { DocumentArrowDownIcon, EyeIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import MediaImage from '../../components/MediaImage';
 import Spinner from '../../components/Spinner';
 import { countryLabel } from '../../config/countries';
 import { PAYMENT_STATUSES, paymentMethodLabel, paymentStatusColor } from '../../config/payments';
-import { database } from '../../firebase/firebaseConfig';
+import { fetchAllOrders, Order, updateOrder, watch } from '../../lib/data';
 import { formatDate, formatXAF } from '../../lib/format';
 import { printInvoice } from '../../lib/invoice';
-import { updateOrder } from '../../lib/orderActions';
-import { AWAITING_PAYMENT, getLineItems, normalizeStatus, ORDER_STATUSES, orderRecipient, statusColor, toList } from '../../lib/orders';
+import { AWAITING_PAYMENT, getLineItems, normalizeStatus, ORDER_STATUSES, orderRecipient, statusColor } from '../../lib/orders';
 
 const AllOrdersPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -25,13 +23,15 @@ const AllOrdersPage = () => {
 
   useEffect(
     () =>
-      onValue(ref(database, 'orders'), (snapshot) => {
-        // toList écarte les compteurs (« number of orders ») : seules les commandes sont des objets
-        const list = toList(snapshot.val());
-        list.sort((a: any, b: any) => String(b.order_date || '').localeCompare(String(a.order_date || '')));
-        setOrders(list);
-        setLoading(false);
-      }),
+      watch(
+        'orders',
+        fetchAllOrders,
+        (list: Order[]) => {
+          setOrders(list);
+          setLoading(false);
+        },
+        { onError: () => setLoading(false), poll: 30_000 },
+      ),
     [],
   );
 
@@ -57,12 +57,11 @@ const AllOrdersPage = () => {
     });
   }, [orders, statusFilter, paymentFilter, search]);
 
-  // La modification est reportée dans la copie de la commande rangée chez le client
-  const changeOrder = async (order: any, changes: Record<string, unknown>) => {
+  const changeOrder = async (order: any, changes: Parameters<typeof updateOrder>[1]) => {
     setSavingId(order.id);
     setError('');
     try {
-      await updateOrder(order.id, order.userId, changes, 'global');
+      await updateOrder(order.id, changes);
     } catch (err) {
       console.error('Erreur lors de la mise à jour de la commande :', err);
       setError(`La commande n° ${order.orderNumber ?? order.id} n'a pas pu être mise à jour.`);
@@ -115,7 +114,7 @@ const AllOrdersPage = () => {
           <p className="p-6 text-center text-sm text-gray-500">Aucune commande ne correspond.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="data-table">
+            <table className="data-table data-table-stack">
               <thead>
                 <tr>
                   <th>Commande</th>
@@ -136,18 +135,20 @@ const AllOrdersPage = () => {
                   const saving = savingId === order.id;
                   return (
                     <tr key={order.id} className="hover:bg-gray-50">
-                      <td className="whitespace-nowrap">
+                      <td className="stack-head whitespace-nowrap">
                         <Link to={`/admin/orders/${order.id}`} className="font-semibold text-primary hover:underline">
                           n° {order.orderNumber ?? order.id}
                         </Link>
                         <div className="text-xs text-gray-500">{formatDate(order.order_date)}</div>
                       </td>
-                      <td>
-                        <div className="font-medium text-gray-900">{order.billing_name || '—'}</div>
-                        <div className="text-xs text-gray-500">{countryLabel(order.billing_country)}</div>
+                      <td data-label="Client">
+                        <div>
+                          <div className="font-medium text-gray-900">{order.billing_name || '—'}</div>
+                          <div className="text-xs text-gray-500">{countryLabel(order.billing_country)}</div>
+                        </div>
                       </td>
-                      <td>
-                        <div className="flex max-w-xs flex-wrap gap-1.5">
+                      <td data-label="Articles">
+                        <div className="flex flex-wrap gap-1.5 md:max-w-xs">
                           {items.map((item) => (
                             <span key={item.key} className="flex items-center gap-1.5 rounded-full bg-gray-100 py-0.5 pl-0.5 pr-2.5 text-xs">
                               <MediaImage src={item.image} alt="" width={48} height={48} className="h-6 w-6 rounded-full object-cover" />
@@ -158,14 +159,17 @@ const AllOrdersPage = () => {
                           {items.length === 0 && <span className="text-xs text-gray-400">—</span>}
                         </div>
                       </td>
-                      <td>
-                        <div className="text-gray-900">{orderRecipient(order) || '—'}</div>
-                        <div className="text-xs text-gray-500">
-                          {[countryLabel(order.delivery_country), formatDate(order.delivery_date)].filter(Boolean).join(' · ')}
+                      <td data-label="Livraison">
+                        <div>
+                          <div className="text-gray-900">{orderRecipient(order) || '—'}</div>
+                          <div className="text-xs text-gray-500">
+                            {[countryLabel(order.delivery_country), formatDate(order.delivery_date)].filter(Boolean).join(' · ')}
+                          </div>
                         </div>
                       </td>
-                      <td className="whitespace-nowrap font-semibold">{formatXAF(order.total)}</td>
-                      <td>
+                      <td className="whitespace-nowrap font-semibold" data-label="Total">{formatXAF(order.total)}</td>
+                      <td data-label="Paiement">
+                        <div>
                         <div className="mb-1 whitespace-nowrap text-xs text-gray-600">
                           {paymentMethodLabel(order.payment_method)}
                         </div>
@@ -186,8 +190,9 @@ const AllOrdersPage = () => {
                             <option key={option}>{option}</option>
                           ))}
                         </select>
+                        </div>
                       </td>
-                      <td>
+                      <td data-label="Statut">
                         <select
                           className={`badge cursor-pointer border-0 py-1 ${statusColor(status)}`}
                           value={status}
@@ -201,7 +206,7 @@ const AllOrdersPage = () => {
                           ))}
                         </select>
                       </td>
-                      <td>
+                      <td data-label="Actions">
                         <div className="flex gap-1">
                           <Link
                             to={`/admin/orders/${order.id}`}

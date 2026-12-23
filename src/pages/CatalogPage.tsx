@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { onValue, ref } from 'firebase/database';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import ProductCard, { Product } from '../components/ProductCard';
 import Spinner from '../components/Spinner';
 import { countryLabel, sameCountry } from '../config/countries';
-import { database } from '../firebase/firebaseConfig';
-import { toList } from '../lib/orders';
+import { fetchCategories, fetchCountries, fetchProducts, watch } from '../lib/data';
 
 interface Category {
   id: string;
@@ -40,16 +38,13 @@ const CatalogPage = () => {
   const search = searchParams.get('q') || '';
 
   useEffect(() => {
-    const offProducts = onValue(ref(database, 'products'), (snapshot) => {
-      setProducts(toList<Product>(snapshot.val()));
+    const done = (list: Product[]) => {
+      setProducts(list);
       setLoading(false);
-    });
-    const offCategories = onValue(ref(database, 'Category'), (snapshot) =>
-      setCategories(toList<Category>(snapshot.val())),
-    );
-    const offCountries = onValue(ref(database, 'Country'), (snapshot) =>
-      setCountries(toList<Country>(snapshot.val())),
-    );
+    };
+    const offProducts = watch('products', fetchProducts, done, { onError: () => setLoading(false) });
+    const offCategories = watch('categories', fetchCategories, setCategories);
+    const offCountries = watch('countries', fetchCountries, setCountries);
     return () => {
       offProducts();
       offCategories();

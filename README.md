@@ -2,9 +2,9 @@
 
 Boutique en ligne Son Cadeau : React 19, TypeScript, Vite, Tailwind CSS.
 
-- **Firebase** : authentification et base de données (Realtime Database).
+- **Supabase** : authentification et base de données (PostgreSQL).
 - **ImageKit** : tous les médias (photos, vidéos, fichiers envoyés par les clients).
-- **Netlify** : hébergement et fonctions serveur (signature ImageKit, paiements).
+- **Netlify** : hébergement et fonctions serveur (signature ImageKit, commandes, paiements).
 
 ## Démarrer
 
@@ -33,10 +33,63 @@ Toutes les variables sont décrites dans `.env.example`. Sur Netlify, déclarez-
 
 | Variable | Rôle |
 | --- | --- |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY` | Projet Supabase et sa clé publique (« publishable » ou « anon ») |
+| `SUPABASE_SECRET_KEY` | Clé secrète Supabase, lue uniquement par les fonctions serveur |
 | `VITE_IMAGEKIT_URL_ENDPOINT`, `VITE_IMAGEKIT_PUBLIC_KEY` | Compte ImageKit (côté navigateur) |
 | `IMAGEKIT_PRIVATE_KEY` | Clé privée ImageKit, lue uniquement par la fonction serveur |
-| Paiements | Notch Pay, PayPal (2 comptes), Interac, compte de service Firebase : voir « Paiement en ligne » |
+| Paiements | Notch Pay, PayPal (2 comptes), Interac : voir « Paiement en ligne » |
 | `VITE_WHATSAPP_*`, `VITE_CONTACT_EMAIL` | Contacts ; le widget WhatsApp n'apparaît que si un numéro est défini |
+
+## Supabase
+
+Le schéma complet (tables, règles d'accès, déclencheurs) est dans
+`supabase/migrations/`. Mise en place d'un projet neuf :
+
+1. Créer le projet sur supabase.com, puis appliquer le schéma : soit coller le contenu du
+   fichier de migration dans *SQL Editor*, soit avec la CLI :
+
+   ```bash
+   npx supabase link --project-ref <ref-du-projet>
+   ```
+
+   ```bash
+   npx supabase db push
+   ```
+
+2. *Project Settings > API Keys* : copier l'URL du projet et la clé publique dans
+   `VITE_SUPABASE_URL` / `VITE_SUPABASE_KEY`, la clé secrète dans `SUPABASE_SECRET_KEY`.
+3. *Authentication > URL Configuration* : mettre l'adresse du site dans **Site URL** et
+   ajouter `https://<votre-site>/**` (et `http://localhost:3000/**`) aux **Redirect URLs**.
+4. *Authentication > Providers > Google* : activer et renseigner l'identifiant et le secret
+   OAuth Google ; dans la console Google, ajouter l'adresse de rappel indiquée par Supabase.
+5. Premier administrateur : créer son compte sur le site, puis dans *SQL Editor* :
+
+   ```sql
+   update public.profiles set role = 'admin' where email = 'vous@exemple.com';
+   ```
+
+Qui peut faire quoi est décidé par la base (RLS), pas par le site : le catalogue est public
+en lecture ; chacun ne voit que son profil, son panier, ses souhaits et ses commandes ; un
+client ne peut modifier dans une commande que la date de livraison ; les commandes sont
+créées et passées à « Payé » uniquement par les fonctions serveur (clé secrète).
+
+### Reprendre les données de Firebase
+
+```bash
+VITE_SUPABASE_URL=… SUPABASE_SECRET_KEY=… node scripts/migrate-firebase-to-supabase.mjs --database export.json --auth users.json --dry-run
+```
+
+- `export.json` : console Firebase > Realtime Database > ⋮ > *Exporter au format JSON* ;
+- `users.json` : `firebase auth:export users.json --format=json` (facultatif) ;
+- retirer `--dry-run` pour écrire. Le script peut être relancé sans créer de doublons.
+
+Il reprend comptes, profils (rôle admin compris), catégories, pays, produits, commandes
+(avec leur numéro), paniers et listes de souhaits. **Les mots de passe ne sont pas
+transférables** : chaque client en choisit un nouveau avec « Mot de passe oublié », ou se
+connecte avec Google (même adresse e-mail).
+
+Développement sans toucher au projet en ligne : `npx supabase start` (Docker) lance une base
+locale avec le schéma ; `npx supabase status` affiche son URL et ses clés.
 
 ## Médias et ImageKit
 
@@ -83,7 +136,6 @@ Ce que fait le serveur :
 4. Interac : activer le dépôt automatique sur l'adresse dédiée, et donner l'accès IMAP à
    cette boîte. Elle doit recevoir les avis **directement** d'Interac (pas de redirection
    depuis une autre adresse).
-5. Appliquer les règles de sécurité ci-dessous.
 
 ### Virements Interac
 
@@ -104,45 +156,6 @@ Limites à connaître : pas de remboursement automatique (il faut renvoyer un vi
 de quelques minutes à 30 minutes, plafonds de réception selon la banque. Un compte
 d'entreprise est préférable à un compte personnel pour encaisser des ventes.
 
-### Règles de sécurité à ajouter
-
-Sans elles, un client pourrait écrire lui-même `payment_status: "Payé"` dans sa commande.
-À fusionner dans les règles existantes de la Realtime Database (les écritures du serveur,
-faites avec le compte de service, ne sont pas soumises aux règles) :
-
-```json
-{
-  "rules": {
-    "payments":        { ".read": false, ".write": false },
-    "paymentRefs":     { ".read": false, ".write": false },
-    "interacRefs":     { ".read": false, ".write": false },
-    "interacDeposits": { ".read": false, ".write": false },
-    "interacPending":  { ".read": "root.child('users/' + auth.uid + '/role').val() === 'admin'", ".write": false },
-    "interacInbox":    { ".read": "root.child('users/' + auth.uid + '/role').val() === 'admin'", ".write": false },
-    "interacState":    { ".read": "root.child('users/' + auth.uid + '/role').val() === 'admin'", ".write": false },
-    "orders": {
-      "$orderId": {
-        "payment_status": {
-          ".validate": "newData.val() === data.val() || newData.val() === 'En attente' || root.child('users/' + auth.uid + '/role').val() === 'admin'"
-        }
-      }
-    },
-    "users": {
-      "$uid": {
-        "role": { ".validate": "newData.val() === data.val() || newData.val() === 'client' || root.child('users/' + auth.uid + '/role').val() === 'admin'" },
-        "orders": {
-          "$orderId": {
-            "payment_status": {
-              ".validate": "newData.val() === data.val() || newData.val() === 'En attente' || root.child('users/' + auth.uid + '/role').val() === 'admin'"
-            }
-          }
-        }
-      }
-    }
-  }
-}
-```
-
 ### Tester sans argent réel
 
 `npm run dev` sert aussi les fonctions de paiement (variables lues dans `.env.local`).
@@ -155,8 +168,12 @@ en FCFA et affichés convertis à titre indicatif (`src/contexts/CurrencyContext
 
 ## Administration
 
-Accessible aux comptes dont la fiche `users/<uid>` porte `role: "admin"` : tableau de bord,
+Accessible aux comptes dont le profil (`profiles.role`) vaut `admin` : tableau de bord,
 produits, commandes (statut, paiement, facture imprimable) et clients (rôle, suppression).
 
 Le contrôle fait par le site est un confort d'affichage : la protection réelle des données
 doit être assurée par les règles de sécurité de la Realtime Database.
+
+Toutes les pages d'administration sont utilisables sur téléphone : sous 768 px, les
+tableaux (classe `data-table-stack`) deviennent des fiches, une par ligne, chaque valeur
+précédée de son intitulé (`data-label`).

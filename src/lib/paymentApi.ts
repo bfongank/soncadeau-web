@@ -1,8 +1,8 @@
-import { auth } from '../firebase/firebaseConfig';
+import { accessToken } from './supabase';
 
 /** Appelle une fonction serveur (netlify/functions) au nom de l'utilisateur connecté. */
 export const callFunction = async <T = Record<string, any>>(name: string, body: Record<string, unknown>): Promise<T> => {
-  const idToken = await auth.currentUser?.getIdToken();
+  const idToken = await accessToken();
   if (!idToken) throw new Error('Connexion requise.');
   let response: Response;
   try {

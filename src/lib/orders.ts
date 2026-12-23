@@ -1,9 +1,4 @@
-// Lecture des paniers et des commandes.
-// En base, les articles sont rangés directement dans l'objet panier/commande,
-// à côté des champs de la commande (total, statut…) et des compteurs écrits par
-// l'application mobile (« number of products »…). Selon l'origine, les clés
-// sont numériques (mobile) ou générées par Firebase (site) : on reconnaît donc
-// un article à sa forme, pas à sa clé.
+// Articles d'un panier ou d'une commande.
 
 export interface LineItem {
   key: string;
@@ -19,24 +14,22 @@ export interface LineItem {
   customPhoto?: string;
 }
 
-const isLineItem = (value: unknown): value is Record<string, any> =>
-  typeof value === 'object' && value !== null && 'name' in value && 'price' in value;
-
+/**
+ * Articles d'un panier (liste) ou d'une commande (champ `items`). Les
+ * quantités et les prix sont remis au propre, et chaque article reçoit une clé.
+ */
 export const getLineItems = (container: unknown): LineItem[] => {
-  if (!container || typeof container !== 'object') return [];
-  return Object.entries(container as Record<string, unknown>)
-    .filter(([, value]) => isLineItem(value))
-    .map(([key, value]) => {
-      const item = value as Record<string, any>;
-      return {
-        ...item,
-        key,
-        name: String(item.name),
-        price: Number(item.price) || 0,
-        quantity: Math.max(1, Number(item.quantity) || 1),
-        customDate: item.customDate ?? item.deliveryDate,
-      };
-    });
+  const list = Array.isArray(container) ? container : (container as { items?: unknown } | null)?.items;
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((item) => item && typeof item === 'object' && 'name' in item)
+    .map((item: Record<string, any>, index) => ({
+      ...item,
+      key: String(item.key ?? index),
+      name: String(item.name),
+      price: Number(item.price) || 0,
+      quantity: Math.max(1, Number(item.quantity) || 1),
+    }));
 };
 
 export const itemsSubtotal = (items: LineItem[]): number =>
@@ -44,14 +37,6 @@ export const itemsSubtotal = (items: LineItem[]): number =>
 
 export const itemsCount = (items: LineItem[]): number =>
   items.reduce((sum, item) => sum + item.quantity, 0);
-
-/** Transforme un objet Firebase { clé: valeur } ou un tableau en liste avec identifiant. */
-export const toList = <T = any>(data: unknown): (T & { id: string })[] => {
-  if (!data || typeof data !== 'object') return [];
-  return Object.entries(data as Record<string, unknown>)
-    .filter(([, value]) => typeof value === 'object' && value !== null)
-    .map(([id, value]) => ({ ...(value as T), id }));
-};
 
 /** Statut d'une commande enregistrée mais pas encore payée. */
 export const AWAITING_PAYMENT = 'En attente de paiement';

@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { signInWithEmailAndPassword } from 'firebase/auth';
 import AuthCard from '../components/AuthCard';
-import { auth } from '../firebase/firebaseConfig';
-import { authErrorMessage, signInWithGoogle } from '../lib/auth';
+import { authErrorMessage, signIn, signInWithGoogle } from '../lib/auth';
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
@@ -20,7 +18,7 @@ const LoginPage = () => {
     setLoading(true);
     setError('');
     try {
-      await signInWithEmailAndPassword(auth, email.trim(), password);
+      await signIn(email.trim(), password);
       navigate(from, { replace: true });
     } catch (err) {
       setError(authErrorMessage(err) || '');
@@ -32,8 +30,8 @@ const LoginPage = () => {
   const handleGoogle = async () => {
     setError('');
     try {
-      const { isNewProfile } = await signInWithGoogle();
-      navigate(isNewProfile ? '/account' : from, { replace: true });
+      // Le navigateur part chez Google, puis revient sur la page d'origine
+      await signInWithGoogle(from);
     } catch (err) {
       setError(authErrorMessage(err) || '');
     }

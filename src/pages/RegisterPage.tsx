@@ -1,11 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { ref, set } from 'firebase/database';
 import AuthCard from '../components/AuthCard';
 import { COUNTRIES, resolveCountry } from '../config/countries';
-import { auth, database } from '../firebase/firebaseConfig';
-import { authErrorMessage, signInWithGoogle } from '../lib/auth';
+import { authErrorMessage, signInWithGoogle, signUp } from '../lib/auth';
 import { todayISO } from '../lib/format';
 
 const RegisterPage = () => {
@@ -23,6 +20,7 @@ const RegisterPage = () => {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [confirmEmail, setConfirmEmail] = useState(false);
   const navigate = useNavigate();
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -39,21 +37,18 @@ const RegisterPage = () => {
     }
     setLoading(true);
     try {
-      const { user } = await createUserWithEmailAndPassword(auth, formData.email.trim(), formData.password);
-      await set(ref(database, `users/${user.uid}`), {
+      const { needsConfirmation } = await signUp(formData.email.trim(), formData.password, {
         name: formData.name.trim(),
         surname: formData.surname.trim(),
-        email: formData.email.trim(),
         town: formData.town.trim(),
         zipCode: formData.zipCode.trim(),
         street: formData.street.trim(),
         country: formData.country,
         mobileNumber: formData.mobileNumber.trim(),
         birthday: formData.birthday,
-        createdAt: new Date().toISOString(),
-        role: 'client',
       });
-      navigate('/');
+      if (needsConfirmation) setConfirmEmail(true);
+      else navigate('/');
     } catch (err) {
       setError(authErrorMessage(err) || '');
     } finally {
@@ -64,9 +59,8 @@ const RegisterPage = () => {
   const handleGoogle = async () => {
     setError('');
     try {
-      const { isNewProfile } = await signInWithGoogle();
-      // Nouveau compte : on envoie le client compléter ses coordonnées
-      navigate(isNewProfile ? '/account' : '/', { replace: true });
+      // Nouveau compte : au retour de Google, le client complète ses coordonnées
+      await signInWithGoogle('/account');
     } catch (err) {
       setError(authErrorMessage(err) || '');
     }
@@ -90,7 +84,13 @@ const RegisterPage = () => {
         </>
       }
     >
-      <form className="grid grid-cols-1 gap-4 sm:grid-cols-2" onSubmit={handleSubmit}>
+      {confirmEmail && (
+        <div className="alert alert-success">
+          Votre compte est créé. Un courriel vient d’être envoyé à {formData.email.trim()} : cliquez sur le lien qu’il
+          contient pour confirmer votre adresse, puis connectez-vous.
+        </div>
+      )}
+      <form className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${confirmEmail ? 'hidden' : ''}`} onSubmit={handleSubmit}>
         <div>
           <label htmlFor="name" className="field-label">Prénom</label>
           <input id="name" name="name" type="text" autoComplete="given-name" required className="field" value={formData.name} onChange={handleChange} />
