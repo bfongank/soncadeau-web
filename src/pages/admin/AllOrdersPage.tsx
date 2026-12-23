@@ -10,7 +10,7 @@ import { database } from '../../firebase/firebaseConfig';
 import { formatDate, formatXAF } from '../../lib/format';
 import { printInvoice } from '../../lib/invoice';
 import { updateOrder } from '../../lib/orderActions';
-import { getLineItems, normalizeStatus, ORDER_STATUSES, orderRecipient, statusColor, toList } from '../../lib/orders';
+import { AWAITING_PAYMENT, getLineItems, normalizeStatus, ORDER_STATUSES, orderRecipient, statusColor, toList } from '../../lib/orders';
 
 const AllOrdersPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -173,7 +173,13 @@ const AllOrdersPage = () => {
                           className={`badge cursor-pointer border-0 py-1 ${paymentStatusColor(paymentStatus)}`}
                           value={paymentStatus}
                           disabled={saving}
-                          onChange={(e) => changeOrder(order, { payment_status: e.target.value })}
+                          onChange={(e) =>
+                            changeOrder(order, {
+                              payment_status: e.target.value,
+                              // Paiement confirmé à la main : la commande part en traitement
+                              ...(e.target.value === 'Payé' && status === AWAITING_PAYMENT ? { status: 'En traitement' } : {}),
+                            })
+                          }
                           aria-label={`Paiement de la commande ${order.orderNumber ?? order.id}`}
                         >
                           {PAYMENT_STATUSES.map((option) => (

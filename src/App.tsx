@@ -21,12 +21,13 @@ import OrderDetailsPage from './pages/OrderDetailsPage';
 import OrdersPage from './pages/OrdersPage';
 import ProductPage from './pages/ProductPage';
 import RegisterPage from './pages/RegisterPage';
-import ThankYouPage from './pages/ThankYouPage';
+import PaymentPage from './pages/PaymentPage';
 import WishlistPage from './pages/WishlistPage';
 import AllCustomersPage from './pages/admin/AllCustomersPage';
 import AllOrdersPage from './pages/admin/AllOrdersPage';
 import AllProductsPage from './pages/admin/AllProductsPage';
 import DashboardPage from './pages/admin/DashboardPage';
+import PaymentsPage from './pages/admin/PaymentsPage';
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -59,9 +60,10 @@ function App() {
                 <Route path="/product/:id" element={<ProductPage />} />
                 <Route path="/cart" element={<CartPage />} />
                 <Route path="/checkout" element={<CheckoutPage />} />
-                <Route path="/thank-you" element={<ThankYouPage />} />
+                <Route path="/thank-you" element={<Navigate to="/orders" replace />} />
                 <Route path="/orders" element={<OrdersPage />} />
                 <Route path="/orders/:id" element={<OrderDetailsPage />} />
+                <Route path="/orders/:id/pay" element={<PaymentPage />} />
                 <Route path="/wishlist" element={<WishlistPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
@@ -75,6 +77,7 @@ function App() {
                   <Route path="products" element={<AllProductsPage />} />
                   <Route path="orders" element={<AllOrdersPage />} />
                   <Route path="orders/:id" element={<OrderDetailsPage admin />} />
+                  <Route path="payments" element={<PaymentsPage />} />
                   <Route path="customers" element={<AllCustomersPage />} />
                 </Route>
                 <Route path="*" element={<NotFoundPage />} />

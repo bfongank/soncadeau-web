@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react';
+import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import { Link } from 'react-router-dom';
 import { onValue, ref } from 'firebase/database';
 import Spinner from '../../components/Spinner';
 import { paymentStatusColor } from '../../config/payments';
 import { database } from '../../firebase/firebaseConfig';
 import { formatDate, formatXAF } from '../../lib/format';
-import { normalizeStatus, statusColor, toList } from '../../lib/orders';
+import { AWAITING_PAYMENT, normalizeStatus, statusColor, toList } from '../../lib/orders';
 
 const DashboardPage = () => {
   const [orders, setOrders] = useState<any[] | null>(null);
   const [productCount, setProductCount] = useState<number | null>(null);
   const [customerCount, setCustomerCount] = useState<number | null>(null);
+  const [toReview, setToReview] = useState(0);
+  const [mailboxError, setMailboxError] = useState('');
 
   useEffect(() => {
     const offOrders = onValue(ref(database, 'orders'), (snapshot) => setOrders(toList(snapshot.val())));
@@ -18,7 +21,20 @@ const DashboardPage = () => {
       setProductCount(toList(snapshot.val()).length),
     );
     const offUsers = onValue(ref(database, 'users'), (snapshot) => setCustomerCount(toList(snapshot.val()).length));
+    // Virements Interac à valider à la main et état de la relève de la boîte courriel
+    const offInbox = onValue(
+      ref(database, 'interacInbox'),
+      (snapshot) => setToReview(toList<{ status?: string }>(snapshot.val()).filter((entry) => entry.status === 'review').length),
+      () => setToReview(0),
+    );
+    const offState = onValue(
+      ref(database, 'interacState/lastError'),
+      (snapshot) => setMailboxError(snapshot.val() || ''),
+      () => setMailboxError(''),
+    );
     return () => {
+      offInbox();
+      offState();
       offOrders();
       offProducts();
       offUsers();
@@ -29,7 +45,11 @@ const DashboardPage = () => {
 
   const active = orders.filter((order) => !['Annulé', 'Remboursé'].includes(normalizeStatus(order.status)));
   const inProgress = active.filter((order) => normalizeStatus(order.status) === 'En traitement');
-  const awaitingPayment = inProgress.filter((order) => (order.payment_status || 'En attente') === 'En attente');
+  const awaitingPayment = active.filter(
+    (order) =>
+      normalizeStatus(order.status) === AWAITING_PAYMENT ||
+      (normalizeStatus(order.status) === 'En traitement' && (order.payment_status || 'En attente') === 'En attente'),
+  );
   const paidRevenue = active
     .filter((order) => order.payment_status === 'Payé')
     .reduce((sum, order) => sum + (Number(order.total) || 0), 0);
@@ -48,6 +68,20 @@ const DashboardPage = () => {
 
   return (
     <div className="space-y-8">
+      {(toReview > 0 || mailboxError) && (
+        <Link to="/admin/payments" className="alert alert-warning items-center hover:bg-amber-100">
+          <ExclamationTriangleIcon className="h-5 w-5 shrink-0" />
+          <span>
+            {toReview > 0 && (
+              <strong>
+                {toReview} courriel{toReview > 1 ? 's' : ''} Interac à vérifier.{' '}
+              </strong>
+            )}
+            {mailboxError && <>La boîte courriel des virements Interac n’a pas pu être relevée. </>}
+            Ouvrir la page Paiements →
+          </span>
+        </Link>
+      )}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
         {stats.map((stat) => (
           <Link key={stat.label} to={stat.to} className="card p-5 transition-shadow hover:shadow-md">

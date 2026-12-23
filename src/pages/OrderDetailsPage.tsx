@@ -4,15 +4,14 @@ import { onValue, ref } from 'firebase/database';
 import { CheckIcon, PencilIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import LoginPrompt from '../components/LoginPrompt';
 import MediaImage from '../components/MediaImage';
-import PaymentInstructions from '../components/PaymentInstructions';
 import Spinner from '../components/Spinner';
 import { countryLabel } from '../config/countries';
-import { paymentMethodLabel, paymentStatusColor } from '../config/payments';
+import { formatAmount, paymentMethodLabel, paymentStatusColor } from '../config/payments';
 import { useUser } from '../contexts/UserContext';
 import { database } from '../firebase/firebaseConfig';
 import { formatDate, formatXAF, todayISO } from '../lib/format';
 import { updateOrder } from '../lib/orderActions';
-import { getLineItems, normalizeStatus, orderRecipient, statusColor } from '../lib/orders';
+import { canPayOnline, getLineItems, normalizeStatus, orderRecipient, statusColor } from '../lib/orders';
 import { ItemOptions } from './CartPage';
 
 const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
@@ -76,8 +75,7 @@ const OrderDetailsPage = ({ admin = false }: { admin?: boolean }) => {
 
   const items = getLineItems(order);
   const status = normalizeStatus(order.status);
-  const canEditDate = status === 'En traitement';
-  const awaitingPayment = (order.payment_status || 'En attente') === 'En attente' && status === 'En traitement';
+  const canEditDate = status === 'En traitement' || canPayOnline(order);
 
   const saveDate = async () => {
     if (!dateValue) return;
@@ -130,19 +128,26 @@ const OrderDetailsPage = ({ admin = false }: { admin?: boolean }) => {
                 </span>
               </Row>
               {order.payment_country && <Row label="Payé depuis">{countryLabel(order.payment_country)}</Row>}
+              {order.paid_at && <Row label="Payé le">{formatDate(order.paid_at)}</Row>}
+              {order.payment_amount != null && order.payment_currency && (
+                <Row label="Montant encaissé">{formatAmount(Number(order.payment_amount), order.payment_currency)}</Row>
+              )}
+              {admin && order.payment_transaction && <Row label="Transaction">{order.payment_transaction}</Row>}
+              {admin && order.payment_note && <Row label="Note">{order.payment_note}</Row>}
               {admin && order.payment_phone && <Row label="Compte Mobile Money">{order.payment_phone}</Row>}
               <Row label="Frais de livraison">{formatXAF(order.deliveryFee ?? 0)}</Row>
               <Row label="Total">
                 <span className="text-base font-bold">{formatXAF(order.total)}</span>
               </Row>
             </dl>
-            {!admin && awaitingPayment && (
-              <div className="mt-4">
-                <PaymentInstructions
-                  methodId={order.payment_method}
-                  total={Number(order.total)}
-                  orderNumber={order.orderNumber}
-                />
+            {!admin && canPayOnline(order) && (
+              <div className="mt-4 space-y-3">
+                <p className="alert alert-warning">
+                  Cette commande n’est pas encore payée : elle sera lancée dès la confirmation du paiement.
+                </p>
+                <Link to={`/orders/${order.id}/pay`} className="btn btn-primary w-full">
+                  Payer maintenant
+                </Link>
               </div>
             )}
           </section>

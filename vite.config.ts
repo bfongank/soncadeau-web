@@ -1,45 +1,64 @@
-import { defineConfig, loadEnv, type Plugin } from 'vite';
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { defineConfig, loadEnv, Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
-const FUNCTION_PATH = '/.netlify/functions/imagekit-auth';
+const FUNCTIONS_URL = '/.netlify/functions/';
+const FUNCTIONS_DIR = path.resolve('netlify/functions');
 
 /**
- * En développement (`npm run dev`), sert la fonction Netlify `imagekit-auth`
- * directement depuis Vite, pour que l'envoi de fichiers vers ImageKit fonctionne
- * sans Netlify CLI. Les variables sans préfixe VITE_ (IMAGEKIT_PRIVATE_KEY) sont
- * lues dans .env / .env.local et restent côté serveur.
+ * En développement (`npm run dev`), sert les fonctions Netlify du dossier
+ * netlify/functions (signature ImageKit, paiements…) pour que tout fonctionne
+ * sans Netlify CLI. Les variables serveur sont lues dans `.env.local`.
  */
-const imagekitAuthDev = (): Plugin => ({
-  name: 'imagekit-auth-dev',
+const netlifyFunctionsDev = (): Plugin => ({
+  name: 'netlify-functions-dev',
   apply: 'serve',
   configureServer(server) {
     const env = loadEnv(server.config.mode, process.cwd(), '');
-    for (const key of ['IMAGEKIT_PRIVATE_KEY', 'FIREBASE_WEB_API_KEY']) {
-      if (env[key] && !process.env[key]) process.env[key] = env[key];
+    for (const [key, value] of Object.entries(env)) {
+      if (process.env[key] === undefined) process.env[key] = value;
     }
 
-    server.middlewares.use(FUNCTION_PATH, async (req, res) => {
+    server.middlewares.use(async (req, res, next) => {
+      const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+      if (!url.pathname.startsWith(FUNCTIONS_URL)) return next();
+      const name = url.pathname.slice(FUNCTIONS_URL.length).replace(/\/$/, '');
+      const file = path.join(FUNCTIONS_DIR, `${name}.mjs`);
+      if (!/^[\w-]+$/.test(name) || !fs.existsSync(file)) {
+        res.statusCode = 404;
+        res.end(JSON.stringify({ error: `Fonction inconnue : ${name}` }));
+        return;
+      }
       try {
-        const { default: handler } = await import('./netlify/functions/imagekit-auth.mjs');
+        const chunks: Buffer[] = [];
+        for await (const chunk of req) chunks.push(chunk as Buffer);
+        const headers = new Headers();
+        for (const [key, value] of Object.entries(req.headers)) {
+          if (value !== undefined) headers.set(key, Array.isArray(value) ? value.join(', ') : value);
+        }
+        const hasBody = !['GET', 'HEAD'].includes(req.method || 'GET');
+        const { default: handler } = await import(/* @vite-ignore */ pathToFileURL(file).href);
         const response: Response = await handler(
-          new Request(`http://localhost${FUNCTION_PATH}`, {
-            headers: { authorization: String(req.headers.authorization || '') },
-          }),
+          new Request(url, { method: req.method, headers, body: hasBody ? Buffer.concat(chunks) : undefined }),
+          {},
         );
         res.statusCode = response.status;
-        response.headers.forEach((value, name) => res.setHeader(name, value));
+        response.headers.forEach((value, key) => res.setHeader(key, value));
         res.end(await response.text());
       } catch (error) {
+        console.error(`[fonction ${name}]`, error);
         res.statusCode = 500;
         res.setHeader('content-type', 'application/json');
-        res.end(JSON.stringify({ error: `Fonction imagekit-auth : ${(error as Error).message}` }));
+        res.end(JSON.stringify({ error: 'Erreur de la fonction serveur (voir le terminal).' }));
       }
     });
   },
 });
 
 export default defineConfig({
-  plugins: [react(), imagekitAuthDev()],
+  plugins: [react(), netlifyFunctionsDev()],
   server: { port: 3000 },
   build: { outDir: 'build' },
 });
