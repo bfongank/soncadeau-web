@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react';
 import { ArrowPathIcon, PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
 import MediaImage from '../../components/MediaImage';
 import Spinner from '../../components/Spinner';
-import { addReview, updateReview, deleteReview, fetchReviews, invalidate, Review, setReviewPublished, watch } from '../../lib/data';
+import { formatReviewDate, addReview, updateReview, deleteReview, fetchReviews, invalidate, Review, setReviewPublished, watch } from '../../lib/data';
 import { IMAGEKIT_FOLDERS, uploadToImageKit } from '../../lib/imagekit';
 import { callFunction } from '../../lib/paymentApi';
 
-const EMPTY = { name: '', location: '', comment: '' };
+const EMPTY = { name: '', location: '', comment: '', date: '' };
 
 /**
  * Avis clients de la page d'accueil : quatre avis publiés y sont tirés au
@@ -33,7 +33,7 @@ const ReviewsPage = () => {
     setSaving(true);
     try {
       const photoUrl = photo ? (await uploadToImageKit(photo, { folder: IMAGEKIT_FOLDERS.reviews })).url : '';
-      const values = { name: form.name.trim(), location: form.location.trim(), comment: form.comment.trim(), photoUrl };
+      const values = { name: form.name.trim(), location: form.location.trim(), comment: form.comment.trim(), date: form.date, photoUrl };
       if (editingId) await updateReview(editingId, values);
       else await addReview(values);
       const edited = Boolean(editingId);
@@ -59,6 +59,10 @@ const ReviewsPage = () => {
         {},
       );
       invalidate('reviews');
+      // Une ancienne version de la fonction (serveur non redémarré ou site non redéployé) ne renvoie pas le détail
+      if (result.withText === undefined) {
+        throw new Error("La fonction d'import en service est une ancienne version : redémarrez « npm run dev » en local, ou redéployez le site sur Netlify, puis réessayez.");
+      }
       const summary = `${result.found} avis trouvé(s) sur Facebook : ${result.withText} avec un texte, ${result.withName} avec le nom de la personne, ${result.negative} négatif(s). ${result.imported} repris ici.`;
       setNotice(
         result.drafts
@@ -122,6 +126,10 @@ const ReviewsPage = () => {
           <textarea id="review-comment" className="field" rows={4} required maxLength={1200} value={form.comment} onChange={(e) => setForm({ ...form, comment: e.target.value })} />
         </div>
         <div>
+          <label htmlFor="review-date" className="field-label">Date de publication de l’avis (facultatif)</label>
+          <input id="review-date" type="date" className="field sm:max-w-xs" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+        </div>
+        <div>
           <label htmlFor="review-photo" className="field-label">Photo de la personne (facultatif)</label>
           <input id="review-photo" type="file" accept="image/*" className="block w-full text-sm" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
         </div>
@@ -145,6 +153,7 @@ const ReviewsPage = () => {
               <tr>
                 <th>Personne</th>
                 <th>Commentaire</th>
+                <th>Date</th>
                 <th>Origine</th>
                 <th>Publié</th>
                 <th>Actions</th>
@@ -163,6 +172,7 @@ const ReviewsPage = () => {
                     </div>
                   </td>
                   <td data-label="Commentaire" className="max-w-md text-sm text-gray-600">{review.comment}</td>
+                  <td data-label="Date" className="whitespace-nowrap">{formatReviewDate(review.date) || '—'}</td>
                   <td data-label="Origine" className="capitalize">{review.source}</td>
                   <td data-label="Publié">
                     <input
@@ -181,7 +191,7 @@ const ReviewsPage = () => {
                       className="mr-2 text-sm font-semibold text-primary hover:underline"
                       onClick={() => {
                         setEditingId(review.id);
-                        setForm({ name: review.name, location: review.location, comment: review.comment });
+                        setForm({ name: review.name, location: review.location, comment: review.comment, date: review.date });
                         document.getElementById('review-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                       }}
                     >

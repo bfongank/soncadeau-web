@@ -9,7 +9,7 @@ import Reveal from '../components/Reveal';
 import Spinner from '../components/Spinner';
 import { FacebookIcon } from '../components/icons';
 import { CUSTOMER_PHOTOS, SITE, TESTIMONIALS } from '../config/site';
-import { fetchCategories, fetchProducts, fetchReviews, watch } from '../lib/data';
+import { fetchCategories, fetchProducts, fetchReviews, formatReviewDate, watch } from '../lib/data';
 
 interface Category {
   id: string;
@@ -24,6 +24,7 @@ interface Testimonial {
   location: string;
   comment: string;
   imageUrl: string;
+  date?: string;
 }
 
 /** `count` éléments pris au hasard, sans répétition. */
@@ -87,7 +88,7 @@ const HomePage = () => {
     const offReviews = watch('reviews', fetchReviews, (list) => {
       const published = list
         .filter((review) => review.published && review.name)
-        .map((review) => ({ id: review.id, name: review.name, location: review.location, comment: review.comment, imageUrl: review.photoUrl }));
+        .map((review) => ({ id: review.id, name: review.name, location: review.location, comment: review.comment, imageUrl: review.photoUrl, date: review.date }));
       if (published.length) setReviews(pickRandom(published, 4));
     });
     return () => {
@@ -240,6 +241,11 @@ const HomePage = () => {
                 <figcaption className="mt-4">
                   <p className="font-semibold text-gray-900">{testimonial.name}</p>
                   <p className="text-sm text-gray-500">{testimonial.location}</p>
+                  {testimonial.date && (
+                    <p className="mt-1 text-xs text-gray-400">
+                      Publié le <time dateTime={testimonial.date}>{formatReviewDate(testimonial.date)}</time>
+                    </p>
+                  )}
                 </figcaption>
               </figure>
             ))}

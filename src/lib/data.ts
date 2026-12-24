@@ -432,6 +432,8 @@ export interface Review {
   photoUrl: string;
   source: string;
   published: boolean;
+  /** Date de publication de l'avis (AAAA-MM-JJ), vide si inconnue. */
+  date: string;
 }
 
 const reviewFromRow = (row: any): Review => ({
@@ -442,26 +444,32 @@ const reviewFromRow = (row: any): Review => ({
   photoUrl: row.photo_url || '',
   source: row.source || '',
   published: Boolean(row.published),
+  date: row.reviewed_at ? String(row.reviewed_at).slice(0, 10) : '',
 });
 
 /** Avis visibles : les avis publiés (tous les avis pour un administrateur). */
-export const fetchReviews = async (): Promise<Review[]> =>
-  unwrap<any[]>(await supabase.from('reviews').select('*').order('created_at', { ascending: false })).map(reviewFromRow);
+/** « 26 novembre 2026 », ou vide sans date. */
+export const formatReviewDate = (date: string) =>
+  date ? new Date(`${date}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 
-export const addReview = async (review: Pick<Review, 'name' | 'location' | 'comment' | 'photoUrl'>) => {
+export const fetchReviews = async (): Promise<Review[]> =>
+  unwrap<any[]>(await supabase.from('reviews').select('*').order('reviewed_at', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false })).map(reviewFromRow);
+
+export const addReview = async (review: Pick<Review, 'name' | 'location' | 'comment' | 'photoUrl' | 'date'>) => {
   unwrap(
     await supabase.from('reviews').insert({
       name: review.name,
       location: review.location,
       comment: review.comment,
       photo_url: review.photoUrl,
+      reviewed_at: review.date || null,
       source: 'manuel',
     }),
   );
   invalidate('reviews');
 };
 
-export const updateReview = async (id: string, review: Pick<Review, 'name' | 'location' | 'comment'> & { photoUrl?: string }) => {
+export const updateReview = async (id: string, review: Pick<Review, 'name' | 'location' | 'comment' | 'date'> & { photoUrl?: string }) => {
   unwrap(
     await supabase
       .from('reviews')
@@ -469,6 +477,7 @@ export const updateReview = async (id: string, review: Pick<Review, 'name' | 'lo
         name: review.name,
         location: review.location,
         comment: review.comment,
+        reviewed_at: review.date || null,
         ...(review.photoUrl ? { photo_url: review.photoUrl } : {}),
       })
       .eq('id', id),
