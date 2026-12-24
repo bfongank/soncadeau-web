@@ -27,19 +27,24 @@ const transactionOf = (data) =>
 
 /** Crée un paiement et renvoie l'adresse de la page de paiement. */
 export const createNotchPayment = async ({ amount, currency, reference, description, callback, customer }) => {
-  const { ok, status, data } = await call('POST', '/payments', {
-    amount,
-    currency,
-    reference,
-    description,
-    callback,
-    customer,
-  });
+  const send = (client) => call('POST', '/payments', { amount, currency, reference, description, callback, customer: client });
+  let { ok, status, data } = await send(customer);
+  // Le téléphone est facultatif : si Notch Pay refuse son format, le paiement est créé sans lui
+  // (le client saisit de toute façon son numéro Mobile Money sur la page de paiement)
+  if (!ok && customer?.phone && /phone/i.test(JSON.stringify(data?.errors || data?.message || ''))) {
+    const { phone: _phone, ...withoutPhone } = customer;
+    ({ ok, status, data } = await send(withoutPhone));
+  }
   const transaction = transactionOf(data);
   const url = data?.authorization_url || data?.data?.authorization_url;
   if (!ok || !url || !transaction?.reference) {
-    console.error('Notch Pay : création refusée', status, data);
-    throw new HttpError(502, "Notch Pay n'a pas pu démarrer le paiement. Réessayez dans un instant.");
+    console.error('Notch Pay : création refusée', status, JSON.stringify(data));
+    // La raison donnée par Notch Pay (clé refusée, devise non activée, client incomplet…) est affichée telle quelle
+    const reason = [data?.message, ...Object.values(data?.errors || {}).flat()].filter(Boolean).join(' ').slice(0, 300);
+    throw new HttpError(
+      502,
+      `Notch Pay n'a pas pu démarrer le paiement${reason ? ` (réponse ${status} : ${reason})` : ` (réponse ${status})`}. Réessayez dans un instant ou contactez-nous.`,
+    );
   }
   return { url, gatewayReference: String(transaction.reference) };
 };
