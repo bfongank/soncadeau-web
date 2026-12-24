@@ -461,6 +461,21 @@ export const addReview = async (review: Pick<Review, 'name' | 'location' | 'comm
   invalidate('reviews');
 };
 
+export const updateReview = async (id: string, review: Pick<Review, 'name' | 'location' | 'comment'> & { photoUrl?: string }) => {
+  unwrap(
+    await supabase
+      .from('reviews')
+      .update({
+        name: review.name,
+        location: review.location,
+        comment: review.comment,
+        ...(review.photoUrl ? { photo_url: review.photoUrl } : {}),
+      })
+      .eq('id', id),
+  );
+  invalidate('reviews');
+};
+
 export const setReviewPublished = async (id: string, published: boolean) => {
   unwrap(await supabase.from('reviews').update({ published }).eq('id', id));
   invalidate('reviews');
