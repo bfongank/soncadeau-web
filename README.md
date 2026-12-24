@@ -225,6 +225,14 @@ Un clic sur le cadeau 3D de la page d'accueil (ou sur le bouton placé dessous) 
 en plein écran. Le jeu est une page autonome, `public/jeu/la-tournee.html`, avec sa copie de
 Three.js (`public/jeu/three.min.js`) : on peut le remplacer sans toucher au reste du site.
 
+### Scores du jeu
+
+Chaque partie terminée est enregistrée (table `game_scores`, migration
+`supabase/migrations/…_scores_du_jeu.sql`, fonction `game-score`) : un client connecté joue
+sous le nom de son profil, un visiteur sous un nom amusant tiré au hasard et gardé dans son
+navigateur. La localisation est celle que Netlify déduit de la connexion (ville, pays), sinon
+le pays connu du site. Les scores se consultent dans Administration > Jeu.
+
 ## Avis clients
 
 La page d'accueil affiche quatre avis publiés, tirés au hasard à chaque visite. Ils se

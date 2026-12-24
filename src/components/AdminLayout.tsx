@@ -9,6 +9,7 @@ const tabs = [
   { to: '/admin/payments', label: 'Paiements' },
   { to: '/admin/customers', label: 'Clients' },
   { to: '/admin/reviews', label: 'Avis' },
+  { to: '/admin/game', label: 'Jeu' },
 ];
 
 const AdminLayout = () => {

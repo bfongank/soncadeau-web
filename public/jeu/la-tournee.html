@@ -120,6 +120,7 @@ button{font:inherit;color:inherit}
     <div><b id="o-best">0</b><span>record</span></div>
   </div>
   <p id="o-msg"></p>
+  <p class="small" id="o-player"></p>
   <button class="cta" id="again" type="button">Rejouer</button>
   <a class="link" href="/products" target="_top">Organiser une vraie surprise</a>
 </section>
@@ -407,8 +408,13 @@ function gameOver(){
   S.mode='over';if(S.score>best){best=S.score;try{localStorage.setItem('soncadeau-tournee-best',best);}catch(e){}}
   $('o-score').textContent=S.score;$('o-del').textContent=S.delivered;$('o-best').textContent=best;
   $('o-msg').textContent=S.delivered?'Vous avez émerveillé '+S.delivered+' personne'+(S.delivered>1?'s':'')+' et atteint « '+LEVELS[S.level-1].name+' ».':'La prochaine surprise sera la bonne.';
+  $('o-player').textContent='';
+  // Intégré au site : le score est transmis à la page, qui l'enregistre
+  try{if(parent!==window)parent.postMessage({type:'soncadeau:game-over',score:S.score,delivered:S.delivered,level:S.level},location.origin);}catch(e){}
   say('');setTimeout(()=>{$('over').hidden=false;$('again').focus();},700);
 }
+addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='soncadeau:score-saved')return;
+  $('o-player').textContent='Score enregistré pour '+e.data.playerName+(e.data.location?' · '+e.data.location:'');});
 $('play').addEventListener('click',startGame);$('again').addEventListener('click',startGame);
 
 /* ---------- Boucle ---------- */

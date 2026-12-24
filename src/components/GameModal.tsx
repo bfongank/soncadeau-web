@@ -1,5 +1,20 @@
 import { useEffect, useRef } from 'react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
+import { useCurrency } from '../contexts/CurrencyContext';
+import { funPlayerName } from '../lib/funName';
+import { accessToken } from '../lib/supabase';
+
+/** Enregistre la partie : sous le nom du client connecté, sinon sous un nom tiré au hasard. */
+const saveScore = async (game: { score: number; delivered: number; level: number }, country: string) => {
+  const token = await accessToken();
+  const response = await fetch('/.netlify/functions/game-score', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify({ ...game, country, playerName: token ? '' : funPlayerName() }),
+  });
+  if (!response.ok) throw new Error('score non enregistré');
+  return (await response.json()) as { playerName: string; location: string };
+};
 
 /**
  * Jeu « La Tournée Son Cadeau » en plein écran. Le jeu est une page autonome
@@ -8,6 +23,25 @@ import { XMarkIcon } from '@heroicons/react/24/outline';
  */
 const GameModal = ({ onClose }: { onClose: () => void }) => {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const { country } = useCurrency();
+  const countryRef = useRef('');
+  countryRef.current = country?.label ?? '';
+
+  // Fin de partie signalée par le jeu : le score est enregistré, puis le jeu
+  // affiche sous quel nom
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== frameRef.current?.contentWindow) return;
+      if (event.data?.type !== 'soncadeau:game-over') return;
+      const { score, delivered, level } = event.data;
+      saveScore({ score, delivered, level }, countryRef.current)
+        .then((saved) => frameRef.current?.contentWindow?.postMessage({ type: 'soncadeau:score-saved', ...saved }, window.location.origin))
+        .catch(() => undefined);
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -26,6 +60,7 @@ const GameModal = ({ onClose }: { onClose: () => void }) => {
   return (
     <div className="game-modal fixed inset-0 z-[70] bg-[#22060c]" role="dialog" aria-modal="true" aria-label="Jeu La Tournée Son Cadeau">
       <iframe
+        ref={frameRef}
         src="/jeu/la-tournee.html"
         title="La Tournée Son Cadeau"
         className="h-full w-full border-0"

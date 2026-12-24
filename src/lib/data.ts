@@ -18,7 +18,8 @@ export type Topic =
   | 'countries'
   | 'profiles'
   | 'payments'
-  | 'reviews';
+  | 'reviews'
+  | 'scores';
 
 const listeners = new Map<Topic, Set<() => void>>();
 
@@ -494,3 +495,32 @@ export const deleteReview = async (id: string) => {
   unwrap(await supabase.from('reviews').delete().eq('id', id));
   invalidate('reviews');
 };
+
+// ---------------------------------------------------------------------------
+// Scores du jeu (lecture réservée aux administrateurs)
+// ---------------------------------------------------------------------------
+export interface GameScore {
+  id: string;
+  userId: string | null;
+  playerName: string;
+  location: string;
+  score: number;
+  delivered: number;
+  level: number;
+  createdAt: string;
+}
+
+export const fetchGameScores = async (): Promise<GameScore[]> =>
+  unwrap<any[]>(
+    await supabase.from('game_scores').select('*').order('score', { ascending: false }).order('created_at', { ascending: false }).limit(500),
+  ).map((row) => ({
+    id: row.id,
+    userId: row.user_id,
+    playerName: row.player_name,
+    location: row.location || '',
+    score: row.score,
+    delivered: row.delivered,
+    level: row.level,
+    createdAt: row.created_at,
+  }));
+
