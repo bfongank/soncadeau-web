@@ -139,9 +139,10 @@ const HomePage = () => {
             </button>
           </div>
           <div className="order-2 text-center lg:order-1 lg:text-left">
-            <h1 className="mb-6 text-4xl font-bold leading-tight text-gray-900 sm:text-5xl lg:text-6xl">
-              Cadeaux exceptionnels pour vos proches
-            </h1>
+            <h1 className="mb-4 font-script text-6xl leading-none text-primary sm:text-7xl lg:text-8xl">Émerveillons-les</h1>
+            <p className="mx-auto mb-8 max-w-xl text-lg leading-relaxed text-gray-700 sm:text-xl lg:mx-0">
+              Loin des yeux et pourtant si près du cœur ! Ensemble, offrons un cadeau mémorable à vos proches.
+            </p>
             <Link to="/products" className="btn btn-primary px-7 py-3.5 text-base shadow-lg shadow-pink-300/50">
               Acheter maintenant
             </Link>

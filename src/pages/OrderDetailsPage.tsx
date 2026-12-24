@@ -10,7 +10,7 @@ import { useUser } from '../contexts/UserContext';
 import { fetchOrder, Order, updateOrder, watch } from '../lib/data';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { formatInCountry } from '../lib/currency';
-import { formatDate, todayISO } from '../lib/format';
+import { formatDate, minDeliveryISO, todayISO } from '../lib/format';
 import { printInvoice } from '../lib/invoice';
 import { canPayOnline, getLineItems, normalizeStatus, orderRecipient, statusColor } from '../lib/orders';
 import { ItemOptions } from './CartPage';
@@ -75,6 +75,11 @@ const OrderDetailsPage = ({ admin = false }: { admin?: boolean }) => {
 
   const saveDate = async () => {
     if (!dateValue) return;
+    // Le client ne peut pas rapprocher la livraison à moins de 3 jours
+    if (!admin && dateValue < minDeliveryISO()) {
+      setError('La livraison doit être prévue au moins 3 jours à l’avance.');
+      return;
+    }
     setSaving(true);
     setError('');
     try {
@@ -172,7 +177,7 @@ const OrderDetailsPage = ({ admin = false }: { admin?: boolean }) => {
                     <input
                       type="date"
                       value={dateValue}
-                      min={todayISO()}
+                      min={admin ? todayISO() : minDeliveryISO()}
                       onChange={(e) => setDateValue(e.target.value)}
                       className="field w-auto py-1"
                       aria-label="Nouvelle date de livraison"
