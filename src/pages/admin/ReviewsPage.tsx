@@ -48,9 +48,17 @@ const ReviewsPage = () => {
     setNotice('');
     setImporting(true);
     try {
-      const result = await callFunction<{ found: number; imported: number }>('facebook-reviews', {});
+      const result = await callFunction<{ found: number; imported: number; withText: number; withName: number; negative: number }>(
+        'facebook-reviews',
+        {},
+      );
       invalidate('reviews');
-      setNotice(`${result.found} avis trouvé(s) sur Facebook, ${result.imported} avec un texte repris ici.`);
+      const summary = `${result.found} avis trouvé(s) sur Facebook : ${result.withText} avec un texte, ${result.withName} avec le nom de la personne, ${result.negative} négatif(s). ${result.imported} repris ici.`;
+      if (result.found > 0 && result.withName === 0) {
+        setError(`${summary} Facebook ne communique pas le nom des auteurs à cette application : les avis ne peuvent pas être repris automatiquement.`);
+      } else {
+        setNotice(summary);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "L'import depuis Facebook a échoué.");
     } finally {

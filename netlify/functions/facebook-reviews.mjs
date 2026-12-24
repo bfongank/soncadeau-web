@@ -21,20 +21,36 @@ export default handler(async (request) => {
   url.searchParams.set('limit', '100');
   url.searchParams.set('access_token', token);
 
-  let payload;
-  try {
-    const response = await fetch(url);
-    payload = await response.json();
-  } catch {
-    throw new HttpError(502, 'Facebook est injoignable pour le moment.');
+  // Facebook renvoie les avis par pages : on les suit toutes (dans la limite de 10)
+  const entries = [];
+  let next = url;
+  for (let page = 0; next && page < 10; page += 1) {
+    let payload;
+    try {
+      const response = await fetch(next);
+      payload = await response.json();
+    } catch {
+      throw new HttpError(502, 'Facebook est injoignable pour le moment.');
+    }
+    if (payload?.error) {
+      console.error('Import des avis Facebook refusé :', payload.error);
+      throw new HttpError(
+        502,
+        `Facebook a refusé l'import (${payload.error.message || 'erreur inconnue'}). Vérifiez le jeton de la page, ou saisissez les avis à la main.`,
+      );
+    }
+    entries.push(...(payload?.data || []));
+    next = payload?.paging?.next || null;
   }
-  if (payload?.error) {
-    console.error('Import des avis Facebook refusé :', payload.error);
-    throw new HttpError(
-      502,
-      `Facebook a refusé l'import (${payload.error.message || 'erreur inconnue'}). Vérifiez le jeton de la page, ou saisissez les avis à la main.`,
-    );
-  }
+  const payload = { data: entries };
+
+  // Décompte pour expliquer, dans l'administration, pourquoi un avis n'est pas repris
+  const stats = {
+    found: entries.length,
+    withText: entries.filter((entry) => entry.review_text).length,
+    withName: entries.filter((entry) => entry.reviewer?.name).length,
+    negative: entries.filter((entry) => entry.recommendation_type === 'negative').length,
+  };
 
   // Seuls les avis positifs accompagnés d'un texte sont repris
   const reviews = (payload?.data || [])
@@ -55,5 +71,5 @@ export default handler(async (request) => {
       'enregistrement des avis',
     );
   }
-  return { found: (payload?.data || []).length, imported: reviews.length };
+  return { ...stats, imported: reviews.length };
 });
