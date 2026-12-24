@@ -86,7 +86,7 @@ const HomePage = () => {
     );
     const offReviews = watch('reviews', fetchReviews, (list) => {
       const published = list
-        .filter((review) => review.published)
+        .filter((review) => review.published && review.name)
         .map((review) => ({ id: review.id, name: review.name, location: review.location, comment: review.comment, imageUrl: review.photoUrl }));
       if (published.length) setReviews(pickRandom(published, 4));
     });

@@ -232,6 +232,8 @@ gèrent dans Administration > Avis (table `reviews`, migration `supabase/migrati
 
 - **à la main** : nom, ville, commentaire recopié tel quel et photo ;
 - **Importer depuis Facebook** : reprend les recommandations de la page qui ont un texte.
+  Facebook ne communique pas l'auteur : ces avis arrivent en brouillon, à compléter (nom, photo)
+  avec le bouton « Compléter » avant de les publier.
   Il faut `FACEBOOK_PAGE_ID` et `FACEBOOK_PAGE_TOKEN` (jeton de la page avec la permission
   `pages_read_user_content`). Facebook restreint cet accès selon les versions de son API :
   si l'import est refusé, le message l'indique et la saisie à la main reste possible.

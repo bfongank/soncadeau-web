@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowPathIcon, PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
 import MediaImage from '../../components/MediaImage';
 import Spinner from '../../components/Spinner';
-import { addReview, deleteReview, fetchReviews, invalidate, Review, setReviewPublished, watch } from '../../lib/data';
+import { addReview, updateReview, deleteReview, fetchReviews, invalidate, Review, setReviewPublished, watch } from '../../lib/data';
 import { IMAGEKIT_FOLDERS, uploadToImageKit } from '../../lib/imagekit';
 import { callFunction } from '../../lib/paymentApi';
 
@@ -17,6 +17,8 @@ const ReviewsPage = () => {
   const [reviews, setReviews] = useState<Review[] | null>(null);
   const [form, setForm] = useState(EMPTY);
   const [photo, setPhoto] = useState<File | null>(null);
+  // Avis en cours de modification (sinon le formulaire ajoute un avis)
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [importing, setImporting] = useState(false);
   const [error, setError] = useState('');
@@ -31,11 +33,15 @@ const ReviewsPage = () => {
     setSaving(true);
     try {
       const photoUrl = photo ? (await uploadToImageKit(photo, { folder: IMAGEKIT_FOLDERS.reviews })).url : '';
-      await addReview({ name: form.name.trim(), location: form.location.trim(), comment: form.comment.trim(), photoUrl });
+      const values = { name: form.name.trim(), location: form.location.trim(), comment: form.comment.trim(), photoUrl };
+      if (editingId) await updateReview(editingId, values);
+      else await addReview(values);
+      const edited = Boolean(editingId);
+      setEditingId(null);
       setForm(EMPTY);
       setPhoto(null);
       event.currentTarget?.reset();
-      setNotice('Avis ajouté.');
+      setNotice(edited ? 'Avis modifié.' : 'Avis ajouté.');
     } catch (err) {
       setError(err instanceof Error ? err.message : "L'avis n'a pas pu être enregistré.");
     } finally {
@@ -48,9 +54,17 @@ const ReviewsPage = () => {
     setNotice('');
     setImporting(true);
     try {
-      const result = await callFunction<{ found: number; imported: number }>('facebook-reviews', {});
+      const result = await callFunction<{ found: number; imported: number; withText: number; withName: number; negative: number; drafts: number }>(
+        'facebook-reviews',
+        {},
+      );
       invalidate('reviews');
-      setNotice(`${result.found} avis trouvé(s) sur Facebook, ${result.imported} avec un texte repris ici.`);
+      const summary = `${result.found} avis trouvé(s) sur Facebook : ${result.withText} avec un texte, ${result.withName} avec le nom de la personne, ${result.negative} négatif(s). ${result.imported} repris ici.`;
+      setNotice(
+        result.drafts
+          ? `${summary} Facebook ne communique pas le nom des auteurs : ${result.drafts} avis sont en brouillon, cliquez sur « Compléter » pour ajouter le nom et la photo, puis publiez-les.`
+          : summary,
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "L'import depuis Facebook a échoué.");
     } finally {
@@ -92,7 +106,7 @@ const ReviewsPage = () => {
       </div>
 
       <form onSubmit={handleSubmit} className="card space-y-4 p-5">
-        <h2 className="text-lg font-bold">Ajouter un avis</h2>
+        <h2 id="review-form" className="text-lg font-bold">{editingId ? 'Compléter ou modifier l’avis' : 'Ajouter un avis'}</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="review-name" className="field-label">Nom de la personne</label>
@@ -113,8 +127,13 @@ const ReviewsPage = () => {
         </div>
         <button type="submit" className="btn btn-primary" disabled={saving}>
           <PlusIcon className="h-5 w-5" />
-          {saving ? 'Enregistrement…' : 'Ajouter l’avis'}
+          {saving ? 'Enregistrement…' : editingId ? 'Enregistrer l’avis' : 'Ajouter l’avis'}
         </button>
+        {editingId && (
+          <button type="button" className="btn btn-outline ml-2" onClick={() => { setEditingId(null); setForm(EMPTY); }}>
+            Annuler
+          </button>
+        )}
       </form>
 
       <div className="card overflow-hidden">
@@ -128,7 +147,7 @@ const ReviewsPage = () => {
                 <th>Commentaire</th>
                 <th>Origine</th>
                 <th>Publié</th>
-                <th>Supprimer</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -138,7 +157,7 @@ const ReviewsPage = () => {
                     <div className="flex items-center gap-3">
                       <MediaImage src={review.photoUrl} alt="" width={96} height={96} className="h-11 w-11 shrink-0 rounded-full object-cover" />
                       <div>
-                        <div className="font-medium text-gray-900">{review.name}</div>
+                        <div className="font-medium text-gray-900">{review.name || <span className="badge bg-amber-100 text-amber-800">Nom à compléter</span>}</div>
                         {review.location && <div className="text-xs text-gray-500">{review.location}</div>}
                       </div>
                     </div>
@@ -150,11 +169,24 @@ const ReviewsPage = () => {
                       type="checkbox"
                       className="h-5 w-5 accent-pink-600"
                       checked={review.published}
+                      disabled={!review.name}
+                      title={review.name ? undefined : 'Complétez le nom avant de publier'}
                       aria-label={`Publier l'avis de ${review.name}`}
                       onChange={(e) => act(() => setReviewPublished(review.id, e.target.checked))}
                     />
                   </td>
-                  <td data-label="Supprimer">
+                  <td data-label="Actions">
+                    <button
+                      type="button"
+                      className="mr-2 text-sm font-semibold text-primary hover:underline"
+                      onClick={() => {
+                        setEditingId(review.id);
+                        setForm({ name: review.name, location: review.location, comment: review.comment });
+                        document.getElementById('review-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                      }}
+                    >
+                      {review.name ? 'Modifier' : 'Compléter'}
+                    </button>
                     <button
                       type="button"
                       className="rounded p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600"

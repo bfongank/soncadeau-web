@@ -5,6 +5,7 @@
 // avec la permission pages_read_user_content). FACEBOOK_GRAPH_VERSION est
 // facultative. Facebook restreint cet accès selon les versions de son API : si
 // l'import est refusé, les avis se saisissent à la main dans l'administration.
+import { createHash } from 'node:crypto';
 import { handler, HttpError, requireEnv } from '../lib/http.mjs';
 import { db, requireAdmin, rows } from '../lib/supabase.mjs';
 
@@ -21,32 +22,56 @@ export default handler(async (request) => {
   url.searchParams.set('limit', '100');
   url.searchParams.set('access_token', token);
 
-  let payload;
-  try {
-    const response = await fetch(url);
-    payload = await response.json();
-  } catch {
-    throw new HttpError(502, 'Facebook est injoignable pour le moment.');
+  // Facebook renvoie les avis par pages : on les suit toutes (dans la limite de 10)
+  const entries = [];
+  let next = url;
+  for (let page = 0; next && page < 10; page += 1) {
+    let payload;
+    try {
+      const response = await fetch(next);
+      payload = await response.json();
+    } catch {
+      throw new HttpError(502, 'Facebook est injoignable pour le moment.');
+    }
+    if (payload?.error) {
+      console.error('Import des avis Facebook refusé :', payload.error);
+      throw new HttpError(
+        502,
+        `Facebook a refusé l'import (${payload.error.message || 'erreur inconnue'}). Vérifiez le jeton de la page, ou saisissez les avis à la main.`,
+      );
+    }
+    entries.push(...(payload?.data || []));
+    next = payload?.paging?.next || null;
   }
-  if (payload?.error) {
-    console.error('Import des avis Facebook refusé :', payload.error);
-    throw new HttpError(
-      502,
-      `Facebook a refusé l'import (${payload.error.message || 'erreur inconnue'}). Vérifiez le jeton de la page, ou saisissez les avis à la main.`,
-    );
-  }
+  const payload = { data: entries };
 
-  // Seuls les avis positifs accompagnés d'un texte sont repris
+  // Décompte pour expliquer, dans l'administration, pourquoi un avis n'est pas repris
+  const stats = {
+    found: entries.length,
+    withText: entries.filter((entry) => entry.review_text).length,
+    withName: entries.filter((entry) => entry.reviewer?.name).length,
+    negative: entries.filter((entry) => entry.recommendation_type === 'negative').length,
+  };
+
+  // Les avis positifs accompagnés d'un texte sont repris. Facebook ne communique
+  // en général pas l'auteur : l'avis arrive alors en brouillon (non publié), à
+  // compléter avec le nom et la photo dans l'administration.
   const reviews = (payload?.data || [])
-    .filter((entry) => entry.review_text && entry.reviewer?.name && entry.recommendation_type !== 'negative')
-    .map((entry) => ({
-      name: String(entry.reviewer.name).slice(0, 120),
-      comment: String(entry.review_text).trim().slice(0, 1200),
-      photo_url: entry.reviewer.picture?.data?.is_silhouette ? '' : entry.reviewer.picture?.data?.url || '',
-      source: 'facebook',
-      external_id: `fb-${entry.open_graph_story?.id || `${entry.reviewer.id || entry.reviewer.name}-${entry.created_time}`}`,
-      reviewed_at: entry.created_time || null,
-    }));
+    .filter((entry) => entry.review_text && entry.recommendation_type !== 'negative')
+    .map((entry) => {
+      const name = entry.reviewer?.name ? String(entry.reviewer.name).slice(0, 120) : '';
+      const comment = String(entry.review_text).trim().slice(0, 1200);
+      const key = entry.open_graph_story?.id || `${entry.created_time}-${createHash('sha1').update(comment).digest('hex').slice(0, 12)}`;
+      return {
+        name,
+        comment,
+        photo_url: entry.reviewer?.picture?.data?.is_silhouette ? '' : entry.reviewer?.picture?.data?.url || '',
+        source: 'facebook',
+        external_id: `fb-${key}`,
+        published: Boolean(name),
+        reviewed_at: entry.created_time || null,
+      };
+    });
 
   if (reviews.length) {
     // Un avis déjà importé garde ses réglages (publié ou non, photo remplacée)
@@ -55,5 +80,5 @@ export default handler(async (request) => {
       'enregistrement des avis',
     );
   }
-  return { found: (payload?.data || []).length, imported: reviews.length };
+  return { ...stats, imported: reviews.length, drafts: reviews.filter((review) => !review.name).length };
 });
