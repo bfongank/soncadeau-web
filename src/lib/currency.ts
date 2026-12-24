@@ -26,6 +26,14 @@ export const CURRENCIES: Record<CurrencyCode, CurrencyData> = {
 export const currencyForCountry = (country?: string | null): CurrencyData =>
   CURRENCIES[resolveCountry(country)?.currency ?? 'XAF'];
 
+/** Montant en francs CFA, affiché dans la devise du pays donné (pays d'origine d'un produit, pays de livraison d'une commande). */
+export const formatInCountry = (xafAmount: unknown, country?: string | null): string =>
+  formatMoney(xafAmount, currencyForCountry(country));
+
+/** Montant saisi dans une devise, converti en francs CFA entiers. */
+export const toXAF = (amount: number, currency: CurrencyData): number =>
+  currency.rate === 1 ? Math.round(amount) : Math.round(amount / currency.rate);
+
 /** Montant en francs CFA converti dans la devise donnée. */
 export const convertXAF = (xafAmount: number, currency: CurrencyData): number =>
   currency.rate === 1 ? xafAmount : Math.round(xafAmount * currency.rate * 100) / 100;

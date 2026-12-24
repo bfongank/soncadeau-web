@@ -9,7 +9,8 @@ import { formatAmount, paymentMethodLabel, paymentStatusColor } from '../config/
 import { useUser } from '../contexts/UserContext';
 import { fetchOrder, Order, updateOrder, watch } from '../lib/data';
 import { useCurrency } from '../contexts/CurrencyContext';
-import { formatDate, formatXAF, todayISO } from '../lib/format';
+import { formatInCountry } from '../lib/currency';
+import { formatDate, todayISO } from '../lib/format';
 import { printInvoice } from '../lib/invoice';
 import { canPayOnline, getLineItems, normalizeStatus, orderRecipient, statusColor } from '../lib/orders';
 import { ItemOptions } from './CartPage';
@@ -27,10 +28,11 @@ const Row = ({ label, children }: { label: string; children: React.ReactNode }) 
 const OrderDetailsPage = ({ admin = false }: { admin?: boolean }) => {
   const { id } = useParams();
   const { currentUser, loading: userLoading } = useUser();
-  // Le client voit sa commande dans la devise de son pays ; l'administration, en francs CFA
+  // Le client voit sa commande dans la devise de son pays ; l'administration,
+  // dans celle du pays de livraison (pays d'origine des produits)
   const { formatPrice } = useCurrency();
-  const money = admin ? formatXAF : formatPrice;
   const [order, setOrder] = useState<any>(null);
+  const money = admin ? (amount: unknown) => formatInCountry(amount, order?.delivery_country) : formatPrice;
   const [loading, setLoading] = useState(true);
   const [editingDate, setEditingDate] = useState(false);
   const [dateValue, setDateValue] = useState('');

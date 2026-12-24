@@ -5,7 +5,8 @@ import Spinner from '../../components/Spinner';
 import { countryLabel } from '../../config/countries';
 import { useUser } from '../../contexts/UserContext';
 import { fetchAllOrders, fetchProfiles, fetchWishlistCounts, invalidate, setProfileRole, watch } from '../../lib/data';
-import { formatDate, formatXAF } from '../../lib/format';
+import { formatInCountry } from '../../lib/currency';
+import { formatDate } from '../../lib/format';
 import { getLineItems, normalizeStatus, orderRecipient, statusColor } from '../../lib/orders';
 import { callFunction } from '../../lib/paymentApi';
 
@@ -214,7 +215,7 @@ const AllCustomersPage = () => {
                                       <p className="text-xs text-gray-500">{formatDate(order.order_date)}</p>
                                     </div>
                                     <div className="text-right">
-                                      <p className="font-semibold">{formatXAF(order.total)}</p>
+                                      <p className="font-semibold">{formatInCountry(order.total, order.delivery_country)}</p>
                                       <span className={`badge ${statusColor(order.status)}`}>
                                         {normalizeStatus(order.status)}
                                       </span>

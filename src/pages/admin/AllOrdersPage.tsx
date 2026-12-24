@@ -6,7 +6,8 @@ import Spinner from '../../components/Spinner';
 import { countryLabel } from '../../config/countries';
 import { PAYMENT_STATUSES, paymentMethodLabel, paymentStatusColor } from '../../config/payments';
 import { fetchAllOrders, Order, updateOrder, watch } from '../../lib/data';
-import { formatDate, formatXAF } from '../../lib/format';
+import { formatInCountry } from '../../lib/currency';
+import { formatDate } from '../../lib/format';
 import { printInvoice } from '../../lib/invoice';
 import { AWAITING_PAYMENT, getLineItems, normalizeStatus, ORDER_STATUSES, orderRecipient, statusColor } from '../../lib/orders';
 
@@ -167,7 +168,7 @@ const AllOrdersPage = () => {
                           </div>
                         </div>
                       </td>
-                      <td className="whitespace-nowrap font-semibold" data-label="Total">{formatXAF(order.total)}</td>
+                      <td className="whitespace-nowrap font-semibold" data-label="Total">{formatInCountry(order.total, order.delivery_country)}</td>
                       <td data-label="Paiement">
                         <div>
                         <div className="mb-1 whitespace-nowrap text-xs text-gray-600">

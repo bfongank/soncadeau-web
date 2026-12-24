@@ -1,7 +1,7 @@
 // Enregistre la commande du client connecté à partir de son panier.
 // Les articles et les prix sont relus dans la base : rien de ce qui fixe le
 // montant ne vient du navigateur.
-import { COUNTRY_NAMES, DELIVERY_FEE } from '../../shared/payment-rules.mjs';
+import { COUNTRY_NAMES, deliveryFeeFor } from '../../shared/payment-rules.mjs';
 import { handler, HttpError, readJson } from '../lib/http.mjs';
 import { assertMethodAllowed, AWAITING_PAYMENT } from '../lib/orders.mjs';
 import { db, requireUser, rows } from '../lib/supabase.mjs';
@@ -46,7 +46,9 @@ export default handler(async (request) => {
     ...(line.custom_date ? { customDate: line.custom_date } : {}),
     ...(line.custom_photo ? { customPhoto: line.custom_photo } : {}),
   }));
-  const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0) + DELIVERY_FEE;
+  // Les frais de livraison dépendent du pays de livraison
+  const deliveryFee = deliveryFeeFor(deliveryCountry);
+  const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0) + deliveryFee;
 
   const profile =
     (await rows(db().from('profiles').select('*').eq('id', user.uid).maybeSingle(), 'lecture du profil')) || {};
@@ -60,7 +62,7 @@ export default handler(async (request) => {
         status: AWAITING_PAYMENT,
         items,
         total,
-        delivery_fee: DELIVERY_FEE,
+        delivery_fee: deliveryFee,
         delivery_type: text(body.deliveryType, 80),
         delivery_date: deliveryDate,
         delivery_country: deliveryCountry,

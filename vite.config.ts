@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { defineConfig, loadEnv, Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -39,7 +38,9 @@ const netlifyFunctionsDev = (): Plugin => ({
           if (value !== undefined) headers.set(key, Array.isArray(value) ? value.join(', ') : value);
         }
         const hasBody = !['GET', 'HEAD'].includes(req.method || 'GET');
-        const { default: handler } = await import(/* @vite-ignore */ pathToFileURL(file).href);
+        // Chargée par Vite : une fonction modifiée (ou un de ses fichiers) est relue
+        // sans redémarrer le serveur de développement
+        const { default: handler } = await server.ssrLoadModule(file);
         const response: Response = await handler(
           new Request(url, { method: req.method, headers, body: hasBody ? Buffer.concat(chunks) : undefined }),
           {},

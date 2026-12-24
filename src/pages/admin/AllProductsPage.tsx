@@ -12,6 +12,7 @@ import MediaImage from '../../components/MediaImage';
 import { Product } from '../../components/ProductCard';
 import Spinner from '../../components/Spinner';
 import { countryLabel } from '../../config/countries';
+import { convertXAF, currencyForCountry, formatInCountry, toXAF } from '../../lib/currency';
 import {
   deleteProduct,
   fetchCategories,
@@ -23,7 +24,6 @@ import {
   saveProduct,
   watch,
 } from '../../lib/data';
-import { formatXAF } from '../../lib/format';
 import {
   IMAGEKIT_FOLDERS,
   isFirebaseStorageUrl,
@@ -35,6 +35,7 @@ import {
 interface ProductForm {
   name: string;
   description: string;
+  /** Prix saisi dans la devise du pays du produit */
   price: string;
   category: string;
   country: string;
@@ -75,7 +76,7 @@ const toForm = (product: Product): ProductForm => {
   return {
     name: product.name || '',
     description: product.description || '',
-    price: String(product.price ?? ''),
+    price: String(convertXAF(Number(product.price) || 0, currencyForCountry(product.country))),
     category: product.category || '',
     country: product.country || '',
     images,
@@ -236,11 +237,20 @@ const AllProductsPage = () => {
   const makeMain = (url: string) => setField('images', [url, ...form.images.filter((image) => image !== url)]);
   const removeImage = (url: string) => setField('images', form.images.filter((image) => image !== url));
 
+  const editing = editingId ? products.find((product) => product.id === editingId) : undefined;
+  const priceCurrency = currencyForCountry(form.country);
+
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError('');
-    const price = Number(form.price);
-    if (!Number.isFinite(price) || price < 0) {
+    // Le prix est saisi dans la devise du pays du produit et enregistré en francs CFA.
+    // Un prix non modifié garde sa valeur exacte (pas d'arrondi de conversion).
+    const currency = currencyForCountry(form.country);
+    const typed = Number(form.price);
+    const unchanged =
+      editing && editing.country === form.country && typed === convertXAF(Number(editing.price) || 0, currency);
+    const price = unchanged ? Number(editing.price) : toXAF(typed, currency);
+    if (!Number.isFinite(typed) || typed < 0) {
       setError('Indiquez un prix valide.');
       return;
     }
@@ -376,8 +386,10 @@ const AllProductsPage = () => {
             <input id="product-name" type="text" className="field" value={form.name} onChange={(e) => setField('name', e.target.value)} required />
           </div>
           <div>
-            <label htmlFor="product-price" className="field-label">Prix (FCFA)</label>
-            <input id="product-price" type="number" min="0" step="1" inputMode="numeric" className="field" value={form.price} onChange={(e) => setField('price', e.target.value)} required />
+            <label htmlFor="product-price" className="field-label">
+              Prix ({priceCurrency.rate === 1 ? 'FCFA' : priceCurrency.code}, devise du pays du produit)
+            </label>
+            <input id="product-price" type="number" min="0" step={priceCurrency.rate === 1 ? '1' : '0.01'} inputMode="decimal" className="field" value={form.price} onChange={(e) => setField('price', e.target.value)} required />
           </div>
           <div>
             <label htmlFor="product-category" className="field-label">Catégorie</label>
@@ -597,7 +609,7 @@ const AllProductsPage = () => {
                         </div>
                       </div>
                     </td>
-                    <td className="whitespace-nowrap font-medium" data-label="Prix">{formatXAF(product.price)}</td>
+                    <td className="whitespace-nowrap font-medium" data-label="Prix">{formatInCountry(product.price, product.country)}</td>
                     <td className="capitalize" data-label="Catégorie">{product.category || '—'}</td>
                     <td data-label="Pays">{countryLabel(product.country) || '—'}</td>
                     <td data-label="Options">

@@ -14,6 +14,7 @@ const ADMIN_LINKS = [
   { path: '/admin/payments', label: 'Paiements' },
   { path: '/admin/customers', label: 'Clients' },
   { path: '/admin/reviews', label: 'Avis' },
+  { path: '/admin/game', label: 'Scores du jeu' },
 ];
 
 const Navbar = () => {

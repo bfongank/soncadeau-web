@@ -32,6 +32,7 @@ import AllProductsPage from './pages/admin/AllProductsPage';
 import DashboardPage from './pages/admin/DashboardPage';
 import PaymentsPage from './pages/admin/PaymentsPage';
 import ReviewsPage from './pages/admin/ReviewsPage';
+import GameScoresPage from './pages/admin/GameScoresPage';
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -86,6 +87,7 @@ function App() {
                   <Route path="orders/:id" element={<OrderDetailsPage admin />} />
                   <Route path="payments" element={<PaymentsPage />} />
                   <Route path="reviews" element={<ReviewsPage />} />
+                  <Route path="game" element={<GameScoresPage />} />
                   <Route path="customers" element={<AllCustomersPage />} />
                 </Route>
                 <Route path="*" element={<NotFoundPage />} />

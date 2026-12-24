@@ -18,7 +18,8 @@ export type Topic =
   | 'countries'
   | 'profiles'
   | 'payments'
-  | 'reviews';
+  | 'reviews'
+  | 'scores';
 
 const listeners = new Map<Topic, Set<() => void>>();
 
@@ -432,6 +433,8 @@ export interface Review {
   photoUrl: string;
   source: string;
   published: boolean;
+  /** Date de publication de l'avis (AAAA-MM-JJ), vide si inconnue. */
+  date: string;
 }
 
 const reviewFromRow = (row: any): Review => ({
@@ -442,26 +445,32 @@ const reviewFromRow = (row: any): Review => ({
   photoUrl: row.photo_url || '',
   source: row.source || '',
   published: Boolean(row.published),
+  date: row.reviewed_at ? String(row.reviewed_at).slice(0, 10) : '',
 });
 
 /** Avis visibles : les avis publiés (tous les avis pour un administrateur). */
-export const fetchReviews = async (): Promise<Review[]> =>
-  unwrap<any[]>(await supabase.from('reviews').select('*').order('created_at', { ascending: false })).map(reviewFromRow);
+/** « 26 novembre 2026 », ou vide sans date. */
+export const formatReviewDate = (date: string) =>
+  date ? new Date(`${date}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 
-export const addReview = async (review: Pick<Review, 'name' | 'location' | 'comment' | 'photoUrl'>) => {
+export const fetchReviews = async (): Promise<Review[]> =>
+  unwrap<any[]>(await supabase.from('reviews').select('*').order('reviewed_at', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false })).map(reviewFromRow);
+
+export const addReview = async (review: Pick<Review, 'name' | 'location' | 'comment' | 'photoUrl' | 'date'>) => {
   unwrap(
     await supabase.from('reviews').insert({
       name: review.name,
       location: review.location,
       comment: review.comment,
       photo_url: review.photoUrl,
+      reviewed_at: review.date || null,
       source: 'manuel',
     }),
   );
   invalidate('reviews');
 };
 
-export const updateReview = async (id: string, review: Pick<Review, 'name' | 'location' | 'comment'> & { photoUrl?: string }) => {
+export const updateReview = async (id: string, review: Pick<Review, 'name' | 'location' | 'comment' | 'date'> & { photoUrl?: string }) => {
   unwrap(
     await supabase
       .from('reviews')
@@ -469,6 +478,7 @@ export const updateReview = async (id: string, review: Pick<Review, 'name' | 'lo
         name: review.name,
         location: review.location,
         comment: review.comment,
+        reviewed_at: review.date || null,
         ...(review.photoUrl ? { photo_url: review.photoUrl } : {}),
       })
       .eq('id', id),
@@ -485,3 +495,32 @@ export const deleteReview = async (id: string) => {
   unwrap(await supabase.from('reviews').delete().eq('id', id));
   invalidate('reviews');
 };
+
+// ---------------------------------------------------------------------------
+// Scores du jeu (lecture réservée aux administrateurs)
+// ---------------------------------------------------------------------------
+export interface GameScore {
+  id: string;
+  userId: string | null;
+  playerName: string;
+  location: string;
+  score: number;
+  delivered: number;
+  level: number;
+  createdAt: string;
+}
+
+export const fetchGameScores = async (): Promise<GameScore[]> =>
+  unwrap<any[]>(
+    await supabase.from('game_scores').select('*').order('score', { ascending: false }).order('created_at', { ascending: false }).limit(500),
+  ).map((row) => ({
+    id: row.id,
+    userId: row.user_id,
+    playerName: row.player_name,
+    location: row.location || '',
+    score: row.score,
+    delivered: row.delivered,
+    level: row.level,
+    createdAt: row.created_at,
+  }));
+

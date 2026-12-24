@@ -225,6 +225,14 @@ Un clic sur le cadeau 3D de la page d'accueil (ou sur le bouton placé dessous) 
 en plein écran. Le jeu est une page autonome, `public/jeu/la-tournee.html`, avec sa copie de
 Three.js (`public/jeu/three.min.js`) : on peut le remplacer sans toucher au reste du site.
 
+### Scores du jeu
+
+Chaque partie terminée est enregistrée (table `game_scores`, migration
+`supabase/migrations/…_scores_du_jeu.sql`, fonction `game-score`) : un client connecté joue
+sous le nom de son profil, un visiteur sous un nom amusant tiré au hasard et gardé dans son
+navigateur. La localisation est celle que Netlify déduit de la connexion (ville, pays), sinon
+le pays connu du site. Les scores se consultent dans Administration > Jeu.
+
 ## Avis clients
 
 La page d'accueil affiche quatre avis publiés, tirés au hasard à chaque visite. Ils se
@@ -255,4 +263,16 @@ IMAGEKIT_PRIVATE_KEY=… VITE_SUPABASE_URL=… SUPABASE_SECRET_KEY=… node scri
 
 Sans `--dry-run`, le script envoie les photos sur ImageKit et les rattache à tous les
 produits concernés. Il peut être relancé à mesure que les photos arrivent.
+
+## Devises dans l'administration et frais de livraison
+
+- **Administration** : chaque prix s'affiche dans la devise du pays du produit (FCFA au
+  Cameroun, euros en France, dollars canadiens au Canada…), et chaque commande dans la devise
+  de son pays de livraison. Dans la fiche produit, le prix se saisit dans cette devise ; il
+  reste enregistré en francs CFA. Le total « Encaissé » du tableau de bord additionne des
+  commandes de pays différents : il reste en FCFA.
+- **Frais de livraison** : ils dépendent du pays de livraison. Le tableau `DELIVERY_FEES` de
+  `shared/payment-rules.mjs` les fixe (9,90 € en France et en Allemagne, 14,99 $ CA au Canada,
+  12,99 $ US aux États-Unis) ; les autres pays gardent le forfait `DELIVERY_FEE` de 5 000 FCFA.
+  Les commandes déjà passées gardent les frais qu'elles avaient.
 

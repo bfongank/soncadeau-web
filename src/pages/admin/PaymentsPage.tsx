@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { ArrowPathIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import Spinner from '../../components/Spinner';
 import { formatAmount } from '../../config/payments';
+import { formatInCountry } from '../../lib/currency';
 import { fetchAllOrders, fetchInteracInbox, fetchInteracPending, fetchInteracState, watch } from '../../lib/data';
-import { formatXAF } from '../../lib/format';
 import { callFunction } from '../../lib/paymentApi';
 
 interface InboxEntry {
@@ -250,7 +250,7 @@ const PaymentsPage = () => {
                     </td>
                     <td data-label="Client">{item.order.billing_name || '—'}</td>
                     <td className="whitespace-nowrap font-medium" data-label="Attendu">{formatAmount(item.amount, 'CAD')}</td>
-                    <td className="whitespace-nowrap" data-label="Total">{formatXAF(item.order.total)}</td>
+                    <td className="whitespace-nowrap" data-label="Total">{formatInCountry(item.order.total, item.order.delivery_country)}</td>
                     <td className="font-mono" data-label="Code">{item.code}</td>
                   </tr>
                 ))}
