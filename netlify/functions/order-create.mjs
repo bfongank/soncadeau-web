@@ -1,7 +1,7 @@
 // Enregistre la commande du client connecté à partir de son panier.
 // Les articles et les prix sont relus dans la base : rien de ce qui fixe le
 // montant ne vient du navigateur.
-import { COUNTRY_NAMES, deliveryFeeFor } from '../../shared/payment-rules.mjs';
+import { COUNTRY_NAMES, countryCode as isoCode, deliveryFeeFor } from '../../shared/payment-rules.mjs';
 import { handler, HttpError, readJson } from '../lib/http.mjs';
 import { assertMethodAllowed, AWAITING_PAYMENT } from '../lib/orders.mjs';
 import { db, requireUser, rows } from '../lib/supabase.mjs';
@@ -33,6 +33,16 @@ export default handler(async (request) => {
   );
   const lines = cart.filter((line) => line.product);
   if (lines.length === 0) throw new HttpError(409, 'Votre panier est vide.');
+
+  // Une commande ne concerne qu'un pays : celui de ses produits, où elle est livrée
+  const key = (country) => isoCode(country) || String(country || '').trim().toLowerCase();
+  const productCountries = new Set(lines.map((line) => key(line.product.country)).filter(Boolean));
+  if (productCountries.size > 1) {
+    throw new HttpError(409, 'Votre panier contient des cadeaux de plusieurs pays : gardez ceux d’un seul pays pour commander.');
+  }
+  if (productCountries.size === 1 && !productCountries.has(key(deliveryCountry))) {
+    throw new HttpError(409, 'Le pays de livraison doit être celui des cadeaux de votre panier.');
+  }
 
   const items = lines.map((line) => ({
     id: line.product.id,

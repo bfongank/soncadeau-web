@@ -1,5 +1,6 @@
 // Accès aux données (Supabase). Les lignes de la base sont converties ici dans
 // les formes utilisées par les pages : aucun composant ne manipule de requête.
+import { countryLabel, sameCountry } from '../config/countries';
 import type { Product } from '../components/ProductCard';
 import type { LineItem } from './orders';
 import { supabase } from './supabase';
@@ -228,7 +229,22 @@ export interface CartOptions {
   customPhoto?: string;
 }
 
+/** Pays des produits du panier (un panier ne contient que des produits d'un même pays) ; '' si le panier est vide. */
+export const cartCountry = (items: LineItem[]): string => items.find((item) => item.country)?.country || '';
+
 export const addToCart = async (productId: string, options: CartOptions): Promise<void> => {
+  // Un panier ne mélange pas les pays : la livraison se fait dans un seul pays
+  const [cart, product] = await Promise.all([
+    fetchCart(),
+    supabase.from('products').select('country').eq('id', productId).maybeSingle(),
+  ]);
+  const current = cartCountry(cart);
+  const wanted = product.data?.country || '';
+  if (current && wanted && !sameCountry(current, wanted)) {
+    throw new Error(
+      `Votre panier contient déjà des cadeaux pour ${countryLabel(current)}. Terminez cette commande ou videz le panier avant de choisir des cadeaux pour ${countryLabel(wanted)}.`,
+    );
+  }
   unwrap(
     await supabase.from('cart_items').insert({
       product_id: productId,

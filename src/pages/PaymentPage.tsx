@@ -371,10 +371,7 @@ const PaymentPage = () => {
         </section>
 
         <p className="text-center text-sm text-gray-500">
-          Votre commande est enregistrée et reste en attente tant que le paiement n’est pas confirmé.{' '}
-          <Link to={`/orders/${id}`} className="font-medium text-primary hover:underline">
-            Payer plus tard
-          </Link>
+          Votre commande n’est prise en charge qu’une fois le paiement confirmé.
         </p>
       </div>
     </div>

@@ -5,12 +5,14 @@ import { HeartIcon as HeartSolid } from '@heroicons/react/24/solid';
 import MediaImage from '../components/MediaImage';
 import { Product } from '../components/ProductCard';
 import Spinner from '../components/Spinner';
-import { countryLabel } from '../config/countries';
+import { countryLabel, sameCountry } from '../config/countries';
 import { brandFor } from '../config/brands';
 import { usePageBrand } from '../contexts/BrandContext';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { useUser } from '../contexts/UserContext';
 import {
+  cartCountry,
+  fetchCart,
   addToCart as addCartItem,
   addToWishlist,
   CartOptions,
@@ -32,6 +34,8 @@ const ProductPage = () => {
 
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
+  const [lockedCountry, setLockedCountry] = useState('');
+  useEffect(() => watch('cart', fetchCart, (items) => setLockedCountry(cartCountry(items)), { onError: () => setLockedCountry('') }), []);
   const [selectedMedia, setSelectedMedia] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [selectedSize, setSelectedSize] = useState('');
@@ -101,6 +105,8 @@ const ProductPage = () => {
   }
 
   const currentMedia = gallery[selectedMedia] || gallery[0];
+  // Panier commencé avec un autre pays : ce produit ne peut pas s'y ajouter
+  const otherCountry = lockedCountry && product.country && !sameCountry(lockedCountry, product.country) ? lockedCountry : '';
   const addToCart = async () => {
     if (!currentUser) return;
     setError('');
@@ -310,6 +316,12 @@ const ProductPage = () => {
           </div>
 
           {error && <div className="alert alert-error mt-5">{error}</div>}
+          {currentUser && otherCountry && (
+            <div className="alert alert-info mt-5">
+              Votre panier contient déjà des cadeaux pour {countryLabel(otherCountry)}. Un panier ne peut réunir que des cadeaux d’un même pays :{' '}
+              <Link to="/cart" className="font-semibold underline">terminez ou videz votre panier</Link> pour commander celui-ci.
+            </div>
+          )}
 
           {currentUser ? (
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -317,7 +329,7 @@ const ProductPage = () => {
                 type="button"
                 onClick={addToCart}
                 className="btn btn-primary flex-1 py-3"
-                disabled={cartStatus !== 'idle'}
+                disabled={cartStatus !== 'idle' || Boolean(otherCountry)}
               >
                 {cartStatus === 'idle' && 'Ajouter au panier'}
                 {cartStatus === 'adding' && 'Ajout en cours…'}

@@ -10,7 +10,7 @@ import { brandFor } from '../config/brands';
 import { usePageBrand } from '../contexts/BrandContext';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { useUser } from '../contexts/UserContext';
-import { fetchCart, fetchCountries, invalidate, watch } from '../lib/data';
+import { cartCountry, fetchCart, fetchCountries, invalidate, watch } from '../lib/data';
 import { todayISO } from '../lib/format';
 import { itemsSubtotal, LineItem } from '../lib/orders';
 import { callFunction } from '../lib/paymentApi';
@@ -232,6 +232,8 @@ const CheckoutPage = () => {
                   className="field"
                   value={deliveryCountry}
                   onChange={(e) => setDeliveryCountry(e.target.value)}
+                  // Les cadeaux du panier sont livrés dans leur pays
+                  disabled={Boolean(cartCountry(items))}
                   required
                 >
                   {deliveryCountries.map((name) => (
