@@ -17,6 +17,8 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
+        // Écriture cursive du jeu « La Tournée Son Cadeau », reprise pour le titre de l'accueil
+        script: ['"Great Vibes"', '"Snell Roundhand"', '"Apple Chancery"', 'cursive'],
       },
     },
   },

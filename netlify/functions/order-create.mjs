@@ -20,6 +20,15 @@ export default handler(async (request) => {
   if (!recipient || !phone || !deliveryCountry || !deliveryTown || !/^\d{4}-\d{2}-\d{2}$/.test(deliveryDate)) {
     throw new HttpError(400, 'Renseignez le destinataire, son téléphone, le lieu et la date de livraison.');
   }
+  // Livraison au plus tôt dans 3 jours (un jour de marge pour le décalage horaire du client)
+  const earliest = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+  if (deliveryDate < earliest) {
+    throw new HttpError(400, 'La livraison doit être prévue au moins 3 jours à l’avance : choisissez une date plus éloignée.');
+  }
+  // En Afrique, la livraison se fait uniquement par un agent Son Cadeau
+  const AFRICA = ['CM', 'GA', 'CG', 'TD', 'CF', 'GQ', 'CI', 'SN'];
+  const deliveryType = AFRICA.includes(isoCode(deliveryCountry)) ? 'Agent Son Cadeau' : text(body.deliveryType, 80);
+
   const countryCode = /^[A-Z]{2}$/.test(body.paymentCountryCode || '') ? body.paymentCountryCode : 'ZZ';
   assertMethodAllowed(countryCode, body.paymentMethod);
 
@@ -73,7 +82,7 @@ export default handler(async (request) => {
         items,
         total,
         delivery_fee: deliveryFee,
-        delivery_type: text(body.deliveryType, 80),
+        delivery_type: deliveryType,
         delivery_date: deliveryDate,
         delivery_country: deliveryCountry,
         delivery_name: recipient,

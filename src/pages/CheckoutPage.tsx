@@ -11,7 +11,7 @@ import { usePageBrand } from '../contexts/BrandContext';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { useUser } from '../contexts/UserContext';
 import { cartCountry, fetchCart, fetchCountries, invalidate, watch } from '../lib/data';
-import { todayISO } from '../lib/format';
+import { minDeliveryISO } from '../lib/format';
 import { itemsSubtotal, LineItem } from '../lib/orders';
 import { callFunction } from '../lib/paymentApi';
 
@@ -23,6 +23,9 @@ const METHOD_ICONS: Record<PaymentMethodId, typeof WalletIcon> = {
 };
 
 const DELIVERY_TYPES = ['Agent Son Cadeau', 'Envoi par poste'];
+/** En Afrique (zone franc CFA), la livraison se fait uniquement par un agent Son Cadeau. */
+const deliveryTypesFor = (country: string) =>
+  ['XAF', 'XOF'].includes(resolveCountry(country)?.currency ?? '') ? DELIVERY_TYPES.slice(0, 1) : DELIVERY_TYPES;
 const FALLBACK_DELIVERY_COUNTRIES = ['Cameroun', 'France', 'Canada', 'États-Unis', 'Allemagne'];
 
 const CheckoutPage = () => {
@@ -119,6 +122,9 @@ const CheckoutPage = () => {
 
   const subtotal = itemsSubtotal(items);
   const deliveryFee = deliveryFeeFor(deliveryCountry);
+  const deliveryTypes = deliveryTypesFor(deliveryCountry);
+  // Le type choisi n'existe pas pour ce pays : retour à l'agent Son Cadeau
+  const effectiveDeliveryType = deliveryTypes.includes(deliveryType) ? deliveryType : deliveryTypes[0];
   const total = subtotal + deliveryFee;
   const payerCountry = resolveCountry(payerCountryCode);
   const profileIncomplete = !userData?.name || !userData?.country || !userData?.mobileNumber;
@@ -138,7 +144,7 @@ const CheckoutPage = () => {
       // Le serveur relit le panier, calcule le total avec les prix du catalogue,
       // enregistre la commande et vide le panier.
       const { orderId } = await callFunction<{ orderId: string }>('order-create', {
-        deliveryType,
+        deliveryType: effectiveDeliveryType,
         deliveryDate,
         deliveryCountry,
         recipientName: recipientName.trim(),
@@ -270,21 +276,21 @@ const CheckoutPage = () => {
                 <select
                   id="delivery-type"
                   className="field"
-                  value={deliveryType}
+                  value={effectiveDeliveryType}
                   onChange={(e) => setDeliveryType(e.target.value)}
                 >
-                  {DELIVERY_TYPES.map((type) => (
+                  {deliveryTypes.map((type) => (
                     <option key={type}>{type}</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label htmlFor="delivery-date" className="field-label">Date de livraison souhaitée</label>
+                <label htmlFor="delivery-date" className="field-label">Date de livraison souhaitée (au plus tôt dans 3 jours)</label>
                 <input
                   id="delivery-date"
                   type="date"
                   className="field"
-                  min={todayISO()}
+                  min={minDeliveryISO()}
                   value={deliveryDate}
                   onChange={(e) => setDeliveryDate(e.target.value)}
                   required
