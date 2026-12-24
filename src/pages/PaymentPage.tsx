@@ -102,7 +102,16 @@ const loadPayPal = (clientId: string, currency: string, namespace: string): Prom
     script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(clientId)}&currency=${currency}&intent=capture`;
     script.dataset.namespace = namespace;
     script.onload = () => resolve((window as any)[namespace]);
-    script.onerror = () => reject(new Error('PayPal est injoignable. Vérifiez votre connexion ou votre bloqueur de publicités.'));
+    // PayPal répond par une erreur quand le Client ID ou la devise sont refusés : le
+    // navigateur ne distingue pas ce cas d'un blocage, d'où les deux pistes du message
+    script.onerror = () => {
+      script.remove();
+      reject(
+        new Error(
+          'PayPal n’a pas pu se charger : il est bloqué par le navigateur (bloqueur de publicités, connexion) ou il a refusé l’identifiant du compte marchand. Réessayez ou contactez-nous.',
+        ),
+      );
+    };
     document.head.appendChild(script);
   });
 
@@ -110,11 +119,15 @@ const PayPalPanel = ({ orderId, method }: { orderId: string; method: 'paypal_eu'
   const container = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [message, setMessage] = useState('');
-  const clientId = (method === 'paypal_eu' ? env.VITE_PAYPAL_CLIENT_ID_EU : env.VITE_PAYPAL_CLIENT_ID_US) as string | undefined;
+  const rawClientId = (method === 'paypal_eu' ? env.VITE_PAYPAL_CLIENT_ID_EU : env.VITE_PAYPAL_CLIENT_ID_US) as string | undefined;
+  // Espaces et guillemets recopiés par erreur dans la variable
+  const clientId = rawClientId?.trim().replace(/^["']|["']$/g, '');
+  // Un Client ID PayPal est une longue suite de lettres, chiffres, tirets : ni courriel ni secret tronqué
+  const invalidClientId = Boolean(clientId) && !/^[A-Za-z0-9_-]{40,}$/.test(clientId as string);
   const currency = method === 'paypal_eu' ? 'EUR' : 'USD';
 
   useEffect(() => {
-    if (!clientId) return;
+    if (!clientId || invalidClientId) return;
     let cancelled = false;
     let buttons: any;
     loadPayPal(clientId, currency, `paypal_${currency}`)
@@ -146,6 +159,14 @@ const PayPalPanel = ({ orderId, method }: { orderId: string; method: 'paypal_eu'
   }, [clientId, currency, method, orderId]);
 
   if (!clientId) return <p className="alert alert-error">Le paiement PayPal n’est pas encore configuré pour cette région.</p>;
+  if (invalidClientId) {
+    return (
+      <p className="alert alert-error">
+        Le paiement PayPal est mal configuré pour cette région : l’identifiant enregistré n’est pas un Client ID PayPal.
+        Contactez-nous pour finaliser votre commande.
+      </p>
+    );
+  }
 
   return (
     <div className="space-y-4">
