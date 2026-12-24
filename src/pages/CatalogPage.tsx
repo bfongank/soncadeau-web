@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import ProductCard, { Product } from '../components/ProductCard';
 import Spinner from '../components/Spinner';
@@ -7,7 +7,7 @@ import { brandFor } from '../config/brands';
 import { countryLabel, sameCountry } from '../config/countries';
 import { usePageBrand } from '../contexts/BrandContext';
 import { useCurrency } from '../contexts/CurrencyContext';
-import { fetchCategories, fetchCountries, fetchProducts, watch } from '../lib/data';
+import { cartCountry, fetchCart, fetchCategories, fetchCountries, fetchProducts, watch } from '../lib/data';
 
 interface Category {
   id: string;
@@ -39,7 +39,10 @@ const CatalogPage = () => {
   const [countries, setCountries] = useState<Country[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const selectedCountry = searchParams.get('country') || '';
+  // Panier déjà commencé : seuls les produits du même pays restent proposés
+  const [lockedCountry, setLockedCountry] = useState('');
+  useEffect(() => watch('cart', fetchCart, (items) => setLockedCountry(cartCountry(items)), { onError: () => setLockedCountry('') }), []);
+  const selectedCountry = lockedCountry || searchParams.get('country') || '';
   // Client au Canada qui choisit des cadeaux livrés au Canada : enseigne GMT Elite
   const { country: visitorCountry } = useCurrency();
   usePageBrand(brandFor(visitorCountry?.code, selectedCountry));
@@ -112,19 +115,27 @@ const CatalogPage = () => {
         />
       </div>
 
+      {lockedCountry && (
+        <p className="alert alert-info mb-4">
+          Votre panier contient des cadeaux pour {countryLabel(lockedCountry)} : seuls les produits de ce pays sont proposés.{' '}
+          <Link to="/cart" className="font-semibold underline">Voir le panier</Link> pour le terminer ou le vider.
+        </p>
+      )}
+
       {countries.length > 0 && (
         <div className="mb-4">
           <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-gray-500">Pays de livraison</h2>
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2">
-            <button type="button" className={chip(!selectedCountry)} onClick={() => setFilter('country', '')}>
+            <button type="button" className={chip(!selectedCountry)} onClick={() => setFilter('country', '')} disabled={Boolean(lockedCountry)}>
               🌍 Tous
             </button>
             {countries.map((country) => (
               <button
                 key={country.id}
                 type="button"
-                className={chip(sameCountry(country.country, selectedCountry))}
+                className={`${chip(sameCountry(country.country, selectedCountry))} disabled:cursor-not-allowed disabled:opacity-40`}
                 onClick={() => setFilter('country', country.country)}
+                disabled={Boolean(lockedCountry) && !sameCountry(country.country, lockedCountry)}
               >
                 {country.url && (
                   <img src={country.url} alt="" className="h-5 w-5 rounded-full object-cover" />

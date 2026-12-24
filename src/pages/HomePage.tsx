@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckIcon, ChevronRightIcon, CreditCardIcon, TruckIcon } from '@heroicons/react/24/outline';
+import { resolveCountry } from '../config/countries';
 import GameModal from '../components/GameModal';
 import GiftCanvas from '../components/GiftCanvas';
 import MediaImage from '../components/MediaImage';
@@ -80,7 +81,17 @@ const HomePage = () => {
       'products',
       fetchProducts,
       (list) => {
-        setFeatured(list.filter((product) => product.starred));
+        // Un seul produit vedette par pays ; les autres se trouvent dans « Voir tout »
+        const seen = new Set<string>();
+        setFeatured(
+          list.filter((product) => {
+            if (!product.starred) return false;
+            const key = resolveCountry(product.country)?.code || product.country || '';
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          }),
+        );
         setLoading((prev) => ({ ...prev, products: false }));
       },
       { onError: () => setLoading((prev) => ({ ...prev, products: false })) },

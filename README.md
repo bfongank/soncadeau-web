@@ -276,3 +276,14 @@ produits concernés. Il peut être relancé à mesure que les photos arrivent.
   12,99 $ US aux États-Unis) ; les autres pays gardent le forfait `DELIVERY_FEE` de 5 000 FCFA.
   Les commandes déjà passées gardent les frais qu'elles avaient.
 
+## Un panier, un pays
+
+Un panier ne réunit que des cadeaux d'un même pays. Dès qu'il contient un produit, le
+catalogue ne propose plus que les produits de ce pays, la fiche d'un produit d'un autre pays
+ne permet pas de l'ajouter, et le pays de livraison de la commande est celui du panier. Le
+serveur refuse aussi une commande qui mélangerait les pays. Pour changer de pays, le client
+termine ou vide son panier.
+
+La page d'accueil affiche un seul produit vedette par pays (le premier marqué « vedette ») ;
+les autres se trouvent par « Voir tout ».
+
