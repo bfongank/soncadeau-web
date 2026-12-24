@@ -14,6 +14,12 @@ const siteUrl = (request) => {
   return origin.replace(/\/$/, '');
 };
 
+/** Téléphone au format international (+ et 8 à 15 chiffres) ; '' s'il n'est pas exploitable. */
+const notchPhone = (value) => {
+  const digits = String(value || '').replace(/[^\d+]/g, '').replace(/^00/, '+');
+  return /^\+[1-9]\d{7,14}$/.test(digits) ? digits : '';
+};
+
 export default handler(async (request) => {
   const user = await requireUser(request);
   const { orderId, method } = await readJson(request);
@@ -53,7 +59,7 @@ export default handler(async (request) => {
       customer: {
         email: order.customer_email || user.email,
         ...(order.billing_name ? { name: order.billing_name } : {}),
-        ...(order.billing_phone ? { phone: String(order.billing_phone).replace(/[^\d+]/g, '') } : {}),
+        ...(notchPhone(order.billing_phone) ? { phone: notchPhone(order.billing_phone) } : {}),
       },
     });
     await save({ ref, gateway_ref: gatewayReference });

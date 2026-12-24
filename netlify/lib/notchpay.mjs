@@ -27,14 +27,14 @@ const transactionOf = (data) =>
 
 /** Crée un paiement et renvoie l'adresse de la page de paiement. */
 export const createNotchPayment = async ({ amount, currency, reference, description, callback, customer }) => {
-  const { ok, status, data } = await call('POST', '/payments', {
-    amount,
-    currency,
-    reference,
-    description,
-    callback,
-    customer,
-  });
+  const send = (client) => call('POST', '/payments', { amount, currency, reference, description, callback, customer: client });
+  let { ok, status, data } = await send(customer);
+  // Le téléphone est facultatif : si Notch Pay refuse son format, le paiement est créé sans lui
+  // (le client saisit de toute façon son numéro Mobile Money sur la page de paiement)
+  if (!ok && customer?.phone && /phone/i.test(JSON.stringify(data?.errors || data?.message || ''))) {
+    const { phone: _phone, ...withoutPhone } = customer;
+    ({ ok, status, data } = await send(withoutPhone));
+  }
   const transaction = transactionOf(data);
   const url = data?.authorization_url || data?.data?.authorization_url;
   if (!ok || !url || !transaction?.reference) {
