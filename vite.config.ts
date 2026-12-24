@@ -11,6 +11,12 @@ const FUNCTIONS_DIR = path.resolve('netlify/functions');
  * netlify/functions (signature ImageKit, paiements…) pour que tout fonctionne
  * sans Netlify CLI. Les variables serveur sont lues dans `.env.local`.
  */
+/** Adresse du site (fournie par Netlify à la construction) pour l'image d'aperçu des liens partagés. */
+const siteUrl = (): Plugin => ({
+  name: 'site-url',
+  transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', (process.env.URL || '').replace(/\/$/, '')),
+});
+
 const netlifyFunctionsDev = (): Plugin => ({
   name: 'netlify-functions-dev',
   apply: 'serve',
@@ -59,7 +65,7 @@ const netlifyFunctionsDev = (): Plugin => ({
 });
 
 export default defineConfig({
-  plugins: [react(), netlifyFunctionsDev()],
+  plugins: [react(), siteUrl(), netlifyFunctionsDev()],
   server: { port: 3000 },
   build: { outDir: 'build' },
 });
