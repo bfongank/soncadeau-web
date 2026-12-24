@@ -138,7 +138,8 @@ const PaymentsPage = () => {
           <div>
             <h2 className="text-lg font-bold">Virements Interac</h2>
             <p className="mt-1 text-sm text-gray-500">
-              Dernière relève de la boîte courriel : {dateTime(state.lastRunAt)}
+              Dernière relève de la boîte courriel : {dateTime(state.lastRunAt)}. La boîte est relevée toutes les
+              2 minutes pendant l’heure qui suit l’ouverture d’un paiement Interac par un client, et une fois par jour sinon.
             </p>
           </div>
           <button type="button" className="btn btn-outline btn-sm" onClick={sync} disabled={busy === 'sync'}>

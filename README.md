@@ -123,7 +123,11 @@ Ce que fait le serveur :
   crée le paiement Notch Pay / PayPal ou attribue la référence Interac.
 - `payment-verify` et `notchpay-webhook` : relisent l'état du paiement chez le prestataire
   et comparent montant, devise et commande avant de valider.
-- `interac-sync` (toutes les 2 minutes) : relève la boîte courriel du dépôt automatique.
+- `interac-sync` : relève la boîte courriel du dépôt automatique. Déclenchée toutes les 2 minutes,
+  elle n'ouvre la boîte que si un client a ouvert la page de paiement Interac d'une commande non
+  payée depuis moins d'une heure (rouvrir la page par « Payer maintenant » relance cette heure),
+  et une fois par jour en rattrapage. Le bouton « Relever maintenant » de l'administration
+  reste disponible à tout moment.
 - `payment-admin` : actions de la page Administration > Paiements.
 
 ### Mise en service
