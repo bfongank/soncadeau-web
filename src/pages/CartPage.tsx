@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
+import { deliveryFeeFor } from '../../shared/payment-rules.mjs';
 import { Link } from 'react-router-dom';
 import { TrashIcon } from '@heroicons/react/24/outline';
 import LoginPrompt from '../components/LoginPrompt';
 import MediaImage from '../components/MediaImage';
 import Spinner from '../components/Spinner';
 import { countryLabel } from '../config/countries';
-import { SITE } from '../config/site';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { useUser } from '../contexts/UserContext';
 import { fetchCart, removeFromCart, setCartQuantity, watch } from '../lib/data';
@@ -63,7 +63,9 @@ const CartPage = () => {
   };
 
   const subtotal = itemsSubtotal(items);
-  const total = subtotal + SITE.deliveryFee;
+  // Frais du pays de livraison : celui des produits du panier
+  const deliveryFee = deliveryFeeFor(items.find((item) => item.country)?.country);
+  const total = subtotal + deliveryFee;
 
   if (items.length === 0) {
     return (
@@ -146,7 +148,7 @@ const CartPage = () => {
             </div>
             <div className="flex justify-between">
               <dt>Frais de livraison</dt>
-              <dd>{formatPrice(SITE.deliveryFee)}</dd>
+              <dd>{formatPrice(deliveryFee)}</dd>
             </div>
             <div className="flex justify-between border-t border-gray-200 pt-3 text-base font-bold">
               <dt>Total</dt>

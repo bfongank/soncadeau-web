@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
+import { deliveryFeeFor } from '../../shared/payment-rules.mjs';
 import { Link, useNavigate } from 'react-router-dom';
 import { BuildingLibraryIcon, DevicePhoneMobileIcon, WalletIcon } from '@heroicons/react/24/outline';
 import LoginPrompt from '../components/LoginPrompt';
 import Spinner from '../components/Spinner';
 import { COUNTRIES, countryLabel, resolveCountry } from '../config/countries';
 import { getPaymentMethods, PaymentMethodId } from '../config/payments';
-import { SITE } from '../config/site';
 import { brandFor } from '../config/brands';
 import { usePageBrand } from '../contexts/BrandContext';
 import { useCurrency } from '../contexts/CurrencyContext';
@@ -118,7 +118,8 @@ const CheckoutPage = () => {
   }
 
   const subtotal = itemsSubtotal(items);
-  const total = subtotal + SITE.deliveryFee;
+  const deliveryFee = deliveryFeeFor(deliveryCountry);
+  const total = subtotal + deliveryFee;
   const payerCountry = resolveCountry(payerCountryCode);
   const profileIncomplete = !userData?.name || !userData?.country || !userData?.mobileNumber;
 
@@ -378,7 +379,7 @@ const CheckoutPage = () => {
             </div>
             <div className="flex justify-between">
               <dt>Livraison</dt>
-              <dd>{formatPrice(SITE.deliveryFee)}</dd>
+              <dd>{formatPrice(deliveryFee)}</dd>
             </div>
             <div className="flex justify-between border-t border-gray-200 pt-3 text-base font-bold">
               <dt>Total</dt>

@@ -1,6 +1,6 @@
 // Commandes vues du serveur : montant à encaisser recalculé à partir du
 // catalogue, et passage d'une commande à « Payé ».
-import { convertFromXAF, DELIVERY_FEE, METHOD_CURRENCY, methodsForCountry, XAF_PER_UNIT } from '../../shared/payment-rules.mjs';
+import { convertFromXAF, DELIVERY_FEE, deliveryFeeFor, METHOD_CURRENCY, methodsForCountry, XAF_PER_UNIT } from '../../shared/payment-rules.mjs';
 import { HttpError } from './http.mjs';
 import { db, rows } from './supabase.mjs';
 
@@ -56,7 +56,10 @@ export const computeTotalXAF = async (order) => {
     }
     subtotal += price * quantity;
   }
-  const total = subtotal + DELIVERY_FEE;
+  // Frais du pays de livraison ; une commande passée avant les frais par pays garde l'ancien forfait
+  const expectedFee = deliveryFeeFor(order.delivery_country);
+  const fee = Number(order.delivery_fee) === DELIVERY_FEE ? DELIVERY_FEE : expectedFee;
+  const total = subtotal + fee;
   if (Number(order.total) !== total) {
     throw new HttpError(409, 'Le total de cette commande est incohérent : merci de la repasser ou de nous contacter.');
   }

@@ -12,6 +12,7 @@ import {
   Order,
   watch,
 } from '../../lib/data';
+import { formatInCountry } from '../../lib/currency';
 import { formatDate, formatXAF } from '../../lib/format';
 import { AWAITING_PAYMENT, normalizeStatus, statusColor } from '../../lib/orders';
 
@@ -134,7 +135,7 @@ const DashboardPage = () => {
                     </td>
                     <td className="whitespace-nowrap" data-label="Date">{formatDate(order.order_date)}</td>
                     <td data-label="Client">{order.billing_name || '—'}</td>
-                    <td className="whitespace-nowrap font-medium" data-label="Total">{formatXAF(order.total)}</td>
+                    <td className="whitespace-nowrap font-medium" data-label="Total">{formatInCountry(order.total, order.delivery_country)}</td>
                     <td data-label="Paiement">
                       <span className={`badge justify-self-start ${paymentStatusColor(order.payment_status)}`}>
                         {order.payment_status || 'En attente'}

@@ -2,8 +2,32 @@
 // (netlify/functions/). C'est le seul endroit à modifier pour changer les pays
 // couverts par un prestataire, les frais de livraison ou les taux de conversion.
 
-/** Frais de livraison, en francs CFA. */
+/** Frais de livraison par défaut, en francs CFA (pays absents du tableau ci-dessous). */
 export const DELIVERY_FEE = 5000;
+
+/**
+ * Frais de livraison par pays de livraison, en francs CFA. Ils sont choisis
+ * pour donner un montant rond dans la devise du pays :
+ * 9,90 € en France et en Allemagne, 14,99 $ CA au Canada, 12,99 $ US aux États-Unis.
+ */
+export const DELIVERY_FEES = { FR: 6494, DE: 6494, CA: 6575, US: 7872 };
+
+const COUNTRY_ALIASES = {
+  cameroun: 'CM', allemagne: 'DE', 'etats-unis': 'US', 'united states': 'US', 'cote d ivoire': 'CI',
+  "cote d'ivoire": 'CI', tchad: 'TD', espagne: 'ES', italie: 'IT', belgique: 'BE', suisse: 'CH', 'royaume-uni': 'GB',
+};
+
+/** Code ISO d'un pays donné par son code ou son nom (français ou anglais) ; '' si inconnu. */
+export const countryCode = (country) => {
+  const value = String(country ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  if (!value) return '';
+  if (COUNTRY_NAMES[value.toUpperCase()]) return value.toUpperCase();
+  if (COUNTRY_ALIASES[value]) return COUNTRY_ALIASES[value];
+  return Object.keys(COUNTRY_NAMES).find((code) => COUNTRY_NAMES[code].toLowerCase() === value) || '';
+};
+
+/** Frais de livraison (en francs CFA) pour un pays de livraison. */
+export const deliveryFeeFor = (country) => DELIVERY_FEES[countryCode(country)] ?? DELIVERY_FEE;
 
 /**
  * Pays où le paiement passe par Notch Pay (Mobile Money, carte…).
